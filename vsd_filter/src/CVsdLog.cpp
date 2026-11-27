@@ -464,7 +464,7 @@ static double JsArrayGetNumber(JSContext* ctx, const qjsb::Value& arr, uint32_t 
 
 /*** ログリード *************************************************************/
 
-int CVsdLog::ReadLog(const char *szFileName, const char *szReaderFunc, std::unique_ptr<CLapLog> &pLapLog){
+int CVsdLog::ReadLog(LPCWSTR szFileName, LPCWSTR szReaderFunc, std::unique_ptr<CLapLog> &pLapLog){
 	{
 		// JavaScript オブジェクト初期化
 		CScript Script(m_pVsd, true);
@@ -473,7 +473,7 @@ int CVsdLog::ReadLog(const char *szFileName, const char *szReaderFunc, std::uniq
 		}
 		
 		// スクリプト実行
-		Script.Call<void>("ReadLog", AnsiToUtf8(szFileName), std::string(szReaderFunc ? szReaderFunc : ""));
+		Script.Call<void>("ReadLog", WideToUtf8(szFileName), szReaderFunc ? WideToUtf8(szReaderFunc) : "");
 		
 		if(Script.m_uError != ERR_OK){
 			m_pVsd->DispErrorMessage(Script.GetErrorMessage());
@@ -808,7 +808,7 @@ void CVsdLog::RotateMap(double dAngle){
 
 /*** チャートリード *********************************************************/
 
-int CLapLogAll::LapChartRead(const char* szFileName) {
+int CLapLogAll::LapChartRead(const wchar_t* szFileName) {
 	m_iLapMode = LAPMODE_CHART;
 	m_iLapSrc = LAPSRC_VIDEO;
 
@@ -816,9 +816,9 @@ int CLapLogAll::LapChartRead(const char* szFileName) {
 		// JavaScript オブジェクト初期化
 		CScript Script(m_pVsd, true);
 
-		if (Script.RunFile("_system/InitLapChartReader.js") == ERR_OK) {
+		if (Script.RunFile(L"_system/InitLapChartReader.js") == ERR_OK) {
 			// スクリプト実行
-			Script.Call<void>("ReadLapChart", AnsiToUtf8(szFileName));
+			Script.Call<void>("ReadLapChart", WideToUtf8(szFileName));
 		}
 
 		if (Script.m_uError != ERR_OK) {

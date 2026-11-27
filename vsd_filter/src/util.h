@@ -27,7 +27,7 @@ inline std::string AnsiToUtf8(const std::string& text) { return AnsiToUtf8(text.
 inline std::string Utf8ToAnsi(const char* text) { return WideToAnsi(Utf8ToWide(text)); }
 inline std::string Utf8ToAnsi(const std::string& text) { return Utf8ToAnsi(text.c_str()); }
 
-std::string GetModuleFileNameDirectString(HMODULE hModule = nullptr);
+std::wstring GetModuleFileNameDirectString(HMODULE hModule = nullptr);
 
 enum{
 	STF_DRV		= 1 << 0,
@@ -54,28 +54,28 @@ inline std::string StrTokFile(const std::string& filename, UINT mode, const std:
 	);
 }
 
-bool IsExt(const std::string& file, const std::string& ext);
+bool IsExt(const std::wstring& file, const std::wstring& ext);
 
 BOOL ListTree(
-	std::string szBasePath,
-	const std::string& szPattern,
-	BOOL (*CallbackFunc)(const std::string&, const std::string&, void*),
+	std::wstring szBasePath,
+	const std::wstring& szPattern,
+	BOOL (*CallbackFunc)(const std::wstring&, const std::wstring&, void*),
 	void* pParam
 );
 
 class CPushDir {
 public:
-	CPushDir(const char* szPath) {
-		int iBufSize = GetCurrentDirectoryA(0, nullptr);
+	CPushDir(LPCWSTR szPath) {
+		int iBufSize = GetCurrentDirectory(0, nullptr);
 		m_szCurDir.resize(iBufSize, '\0');
-		GetCurrentDirectoryA(iBufSize, &m_szCurDir[0]);
-		SetCurrentDirectoryA(szPath);
+		GetCurrentDirectory(iBufSize, &m_szCurDir[0]);
+		SetCurrentDirectory(szPath);
 	}
 
 	~CPushDir() {
-		SetCurrentDirectoryA(m_szCurDir.c_str());
+		SetCurrentDirectory(m_szCurDir.c_str());
 	}
 
 private:
-	std::string m_szCurDir;
+	std::wstring m_szCurDir;
 };

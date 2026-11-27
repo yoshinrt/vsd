@@ -19,6 +19,6 @@ public:
 	CVsdParam() { Initialize(); }
 
 	void Initialize();
-	bool Load(const char *szCfgFile);
-	bool Save(const char* szCfgFile, const char* szMovieFile, int fpsDivident, int fpsDivisor) const;
+	bool Load(const wchar_t *szCfgFile);
+	bool Save(const wchar_t* szCfgFile, const wchar_t* szMovieFile, int fpsDivident, int fpsDivisor) const;
 };

@@ -472,53 +472,47 @@ class CVsdFilter
 	int DispLap(void){return m_Param.m_bShowLapTime;}	// !js_var:Config_lap_time
 	int DispGraph(void){return m_Param.m_bShowGraph;}	// !js_var:Config_graph
 	
-	std::string	m_szSkinDirA;
-	std::string	m_SkinDirU;	// !js_const:SkinDir
-	std::string	m_szPluginDirA;
-	std::string m_PluginDirU;	// !js_const:VsdRootDir
+	std::wstring	m_szSkinDirW;
+	std::wstring	m_szPluginDirW;
+	
+	std::string GetSkinDirU(){	return WideToUtf8(m_szSkinDirW);}	// !js_const:SkinDir
+	std::string GetPluginDirU(){return WideToUtf8(m_szPluginDirW);}	// !js_const:VsdRootDir
 	
 	// リビジョン番号
 	static const int	m_iRevision;	// !js_const:Revision
 	static const int	m_iPrivateBuild;	// !js_const:PrivateBuild
 	
 	// ログリードヘルパ
-	int ReadLog(std::unique_ptr<CVsdLog> &pLog, const char *szFileName, const char *szReaderFunc);
+	int ReadLog(std::unique_ptr<CVsdLog> &pLog, LPCWSTR szFileName, LPCWSTR szReaderFunc);
 	double LapNum2LogNum(CVsdLog *Log, int iLapNum);
 	std::unique_ptr<CLapLog> CreateLapTimeHand(int iLapSrc);
 	std::unique_ptr<CLapLog> CreateLapTimeAuto(void);
 	void CalcLapTime(void);
 	
 	// ラップチャートリーダ
-	int LapChartRead(const char *szFileName);
+	int LapChartRead(const wchar_t *szFileName);
 	
 	// スキン dir 取得
-	std::string &SetSkinFileDir(const std::string& szSkinFile){
+	std::wstring &SetSkinFileDir(const std::wstring& szSkinFile){
 		if(szSkinFile.empty()){
-			m_SkinDirU = "";
-			m_szSkinDirA.clear();
-			return m_szSkinDirA;
+			m_szSkinDirW.clear();
+			return m_szSkinDirW;
 		}
 		
 		m_Param.m_strSkinFile = szSkinFile;
 		
-		// スキンファイル名を CWD=m_szPluginDirA とみなしフルパスに変換
-		auto skinPath = StrTokFile(szSkinFile, STF_FULL | STF_PATH2, m_szPluginDirA);
+		// スキンファイル名を CWD=m_szPluginDirW とみなしフルパスに変換
+		auto skinPath = StrTokFile(szSkinFile, STF_FULL | STF_PATH2, m_szPluginDirW);
 		
 		// ↑のディレクトリ名を得る
-		m_szSkinDirA = skinPath;
-		m_SkinDirU = AnsiToUtf8(m_szSkinDirA);
-		return m_szSkinDirA;
+		m_szSkinDirW = skinPath;
+		return m_szSkinDirW;
 	}
 	
 	// プラグイン dll dir 取得
-	std::string &SetPluginDir(void){
-		auto s = StrTokFile(GetModuleFileNameDirectString(m_hInst), STF_PATH2);
-		s += PLUGIN_DIR "\\";
-		
-		m_szPluginDirA = s;
-		m_PluginDirU = AnsiToUtf8(m_szPluginDirA);
-		
-		return m_szPluginDirA;
+	std::wstring &SetPluginDir(void){
+		m_szPluginDirW = StrTokFile(GetModuleFileNameDirectString(m_hInst), STF_PATH2) + WIDEN(PLUGIN_DIR "\\");
+		return m_szPluginDirW;
 	}
 	
 	CVsdParam m_Param;
@@ -558,7 +552,6 @@ class CVsdFilter
 	
 	static void OpenConsole(void);
 	static void Print(LPCWSTR szMsg);
-	static void Print(const char *szFormat, ...);
 	
 	qjsb::Runtime m_JsRuntime;
 	std::unique_ptr<CScript> m_Script;
@@ -636,18 +629,18 @@ class CVsdFilter
 	
 	int GetIndex(int x, int y){return fpip->max_w * y + x;}
 	
-	bool ConfigSave(const char *szFileName);
-	bool ConfigLoad(const char *szFileName);
+	bool ConfigSave(const wchar_t *szFileName);
+	bool ConfigLoad(const wchar_t *szFileName);
 	
 	BOOL ReadVsdLog(HWND hwnd);
 	BOOL ReadGPSLog(HWND hwnd);
-	void SetSkinName(const char *szSkinFile, HWND hwnd);
+	void SetSkinName(const wchar_t *szSkinFile, HWND hwnd);
 
 	// ログリーダ用
 	BOOL CreateFilter(void);
-	BOOL FileOpenDialog(std::string &szOut, std::string &szReaderFunc);
-	std::unique_ptr<char[]>		m_szLogFilter;
-	std::vector<std::string>	m_vecReaderFunc;
+	BOOL FileOpenDialog(std::wstring &szOut, std::wstring &szReaderFunc);
+	std::unique_ptr<wchar_t[]>	m_szLogFilter;
+	std::vector<std::wstring>	m_vecReaderFunc;
 	
 	// 仮想関数
 	int	GetWidth(void)		{return fpip->w;}

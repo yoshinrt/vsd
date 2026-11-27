@@ -63,11 +63,11 @@ std::string WideToMultiByte(const wchar_t* text, UINT codePage) {
 //////////////////////////////////////////////////////////////////////////////
 // ファイル名操作
 
-std::string GetModuleFileNameDirectString(HMODULE hModule) {
-	std::string path(MAX_PATH, '\0');
+std::wstring GetModuleFileNameDirectString(HMODULE hModule) {
+	std::wstring path(MAX_PATH, '\0');
 
 	while (true) {
-		DWORD copied = ::GetModuleFileNameA(
+		DWORD copied = ::GetModuleFileName(
 			hModule,
 			path.data(), // C++17以降。C++11/14なら &path[0]
 			static_cast<DWORD>(path.size())
@@ -218,16 +218,16 @@ std::wstring StrTokFile(const std::wstring& filename, UINT mode, const std::wstr
 }
 
 namespace {
-constexpr char ascii_to_lower(char c) noexcept {
-	return (c >= 'A' && c <= 'Z') ? static_cast<char>(c + ('a' - 'A')) : c;
+constexpr wchar_t ascii_to_lower(wchar_t c) noexcept {
+	return (c >= L'A' && c <= L'Z') ? static_cast<wchar_t>(c + (L'a' - L'A')) : c;
 }
 
-void to_lower_ascii_inplace(std::string& s) noexcept {
+void to_lower_ascii_inplace(std::wstring& s) noexcept {
 	std::ranges::transform(s, s.begin(), ascii_to_lower);
 }
 }
 
-bool IsExt(const std::string& file, const std::string& ext){
+bool IsExt(const std::wstring& file, const std::wstring& ext){
 	auto file_ext = StrTokFile(file, STF_EXT);
 	to_lower_ascii_inplace(file_ext);
 	return file_ext == ext;
@@ -242,9 +242,9 @@ bool IsExt(const std::string& file, const std::string& ext){
 //   戻り値が false の場合は探索を中断します
 
 BOOL ListTree(
-	std::string szBasePath,
-	const std::string& szPattern,
-	BOOL (*CallbackFunc)(const std::string&, const std::string&, void*),
+	std::wstring szBasePath,
+	const std::wstring& szPattern,
+	BOOL (*CallbackFunc)(const std::wstring&, const std::wstring&, void*),
 	void* pParam)
 {
 	// szBasePath が '\' で終わっていない場合の対処
@@ -252,24 +252,24 @@ BOOL ListTree(
 		szBasePath.push_back('\\');
 	}
 
-	const std::string searchPath = szBasePath + szPattern;
+	const std::wstring searchPath = szBasePath + szPattern;
 
-	WIN32_FIND_DATAA FindData{};
-	const HANDLE hFindFile = FindFirstFileA(searchPath.c_str(), &FindData);
+	WIN32_FIND_DATA FindData{};
+	const HANDLE hFindFile = FindFirstFile(searchPath.c_str(), &FindData);
 
 	BOOL bSuccess = TRUE;
 
 	if (hFindFile != INVALID_HANDLE_VALUE) {
 		do {
-			const char* fileName = FindData.cFileName;
+			const wchar_t* fileName = FindData.cFileName;
 
 			// '_' で始まる名前、"."、".." を除外
-			if (fileName[0] != '_' &&
-				strcmp(fileName, ".") != 0 &&
-				strcmp(fileName, "..") != 0) {
+			if (fileName[0] != L'_' &&
+				wcscmp(fileName, L".") != 0 &&
+				wcscmp(fileName, L"..") != 0) {
 
 				if (FindData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-					std::string subDir = szBasePath + fileName;
+					std::wstring subDir = szBasePath + fileName;
 					if (!ListTree(std::move(subDir), szPattern, CallbackFunc, pParam)) {
 						bSuccess = FALSE;
 						break;
@@ -281,7 +281,7 @@ BOOL ListTree(
 					}
 				}
 			}
-		} while (FindNextFileA(hFindFile, &FindData));
+		} while (FindNextFile(hFindFile, &FindData));
 
 		FindClose(hFindFile);
 	}

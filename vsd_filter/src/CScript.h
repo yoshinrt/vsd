@@ -32,7 +32,7 @@ class CScript {
 	
 	void RegisterJsClass();
 	UINT Initialize();
-	UINT RunFile(LPCSTR szFileName);
+	UINT RunFile(LPCWSTR szFileName);
 	UINT RunScript(LPCSTR szScript, bool bModule = false);
 
 	template<typename Ret, typename... Args>

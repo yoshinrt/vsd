@@ -35,7 +35,7 @@ void CVsdFilter::Constructor(void){
 	
 	// SkinDir セット
 	SetSkinFileDir(m_Param.m_strSkinFile);
-	m_Param.m_strSkinFile = DEFAULT_SKIN;
+	m_Param.m_strSkinFile = WIDEN(DEFAULT_SKIN);
 	
 	m_Script	= nullptr;
 	
@@ -61,7 +61,7 @@ void CVsdFilter::Destructor(void){
 
 /*** ログリード ************************************************************/
 
-int CVsdFilter::ReadLog(std::unique_ptr<CVsdLog> &pLog, const char *szFileName, const char *szReaderFunc){
+int CVsdFilter::ReadLog(std::unique_ptr<CVsdLog> &pLog, LPCWSTR szFileName, LPCWSTR szReaderFunc){
 	pLog = std::make_unique<CVsdLog>(this);
 	
 	std::unique_ptr<CLapLog> pLapLog;
@@ -307,7 +307,7 @@ std::unique_ptr<CLapLog> CVsdFilter::CreateLapTimeAuto(void){
 
 constexpr auto NAME_BUF_SIZE = 64;
 
-int CVsdFilter::LapChartRead(const char *szFileName){
+int CVsdFilter::LapChartRead(const wchar_t *szFileName){
 	
 	// 既に優先度の高い Log があればリターン (今はない)
 	if(m_LapLog && m_LapLog->m_iLapMode > LAPMODE_CHART){
@@ -343,28 +343,19 @@ void CVsdFilter::OpenConsole(void){
 		
 		SetConsoleCtrlHandler(HandlerRoutine, TRUE);
 		// ウィンドウタイトル変更
-		SetConsoleTitle("VSD for GPS コンソール");
+		SetConsoleTitle(L"VSD for GPS コンソール");
 		
 		// 閉じるボタン無効化
 		HMENU hmenu = GetSystemMenu(GetConsoleWindow(), FALSE);
 		RemoveMenu(hmenu, SC_CLOSE, MF_BYCOMMAND);
 		
-		Print("このウィンドウを閉じるには Ctrl+C を押してください\n");
+		Print(L"このウィンドウを閉じるには Ctrl+C を押してください\n");
 	}
 }
 
 void CVsdFilter::Print(LPCWSTR szMsg){
 	OpenConsole();
 	fputws(szMsg, stdout);
-}
-
-void CVsdFilter::Print(const char *szFormat, ...){
-	OpenConsole();
-	
-	va_list	arg;
-	va_start(arg, szFormat);
-	vprintf(szFormat, arg);
-	va_end(arg);
 }
 
 /****************************************************************************/

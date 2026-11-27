@@ -155,7 +155,7 @@ UINT CVsdImage::Load(LPCWSTR szFileName, UINT uFlag){
 						/* WININET初期化 */
 						hInternet = InternetOpen(
 							//"WININET Sample Program",
-							"Mozilla/5.0 (compatible; MSIE 10.0; Windows NT 6.1; Trident/6.0)",
+							L"Mozilla/5.0 (compatible; MSIE 10.0; Windows NT 6.1; Trident/6.0)",
 							INTERNET_OPEN_TYPE_PRECONFIG,
 							nullptr, nullptr, 0
 						)

@@ -53,7 +53,7 @@ int CScript::MessageBox(
 	const std::string& caption,
 	UINT	uType
 ){
-	return MessageBoxW(nullptr, Utf8ToWide(msg).c_str(),
+	return ::MessageBox(nullptr, Utf8ToWide(msg).c_str(),
 		caption.empty() ? L"VSD filter JavaScript message" : Utf8ToWide(caption).c_str(),
 		uType
 	);
@@ -91,9 +91,11 @@ UINT CScript::Initialize(){
 
 /*** スクリプトファイルの実行 ***********************************************/
 
-UINT CScript::RunFile(LPCSTR szFileName){
-	CPushDir push_dir(m_pVsd->m_szPluginDirA.c_str());
+UINT CScript::RunFile(LPCWSTR szFileName){
+	CPushDir push_dir(m_pVsd->m_szPluginDirW.c_str());
 	
+	std::string FileNameU8 = WideToUtf8(szFileName);
+
 	m_ErrorMsg.clear();
 
 	if ((m_uError = Initialize()) != ERR_OK) {
@@ -102,20 +104,20 @@ UINT CScript::RunFile(LPCSTR szFileName){
 
 	std::ifstream ifs(szFileName, std::ios::binary);
 	if (!ifs) {
-		m_ErrorMsg = std::format("Failed to open script file: {}", szFileName);
+		m_ErrorMsg = std::format("Failed to open script file: {}", FileNameU8);
 		return m_uError = ERR_CANT_OPEN_FILE;
 	}
 
 	std::vector<char> source((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
 	if (source.empty()) {
-		m_ErrorMsg = std::format("Script file is empty: {}", szFileName);
+		m_ErrorMsg = std::format("Script file is empty: {}", FileNameU8);
 		return m_uError = ERR_SCRIPT;
 	}
 
 	source.push_back('\0');
 
 	try {
-		m_JsContext.eval(source.data(), szFileName);
+		m_JsContext.eval(source.data(), FileNameU8);
 	}
 	catch (const qjsb::JSException& e) {
 		m_ErrorMsg = ReportException(e);
@@ -176,12 +178,12 @@ qjsb::Value CScript::CallRaw(
 
 /*** ログリード by JavaScript **********************************************/
 
-BOOL LogReaderCallback(const std::string& strPath, const std::string& strFile, void *pParam){
-	if(!IsExt(strFile, ".js")) return true;
+BOOL LogReaderCallback(const std::wstring& strPath, const std::wstring& strFile, void *pParam){
+	if(!IsExt(strFile, L".js")) return true;
 	
 	CScript &Script = *(CScript *)pParam;
 	
-	std::string path(strPath);
+	std::wstring path(strPath);
 	path += strFile;
 	Script.RunFile(path.c_str());
 	
@@ -192,13 +194,13 @@ UINT CScript::InitLogReader(void){
 	m_uError = ERR_OK;
 
 	do {
-		if (RunFile("_system/InitLogReader.js") != ERR_OK) break;
+		if (RunFile(L"_system/InitLogReader.js") != ERR_OK) break;
 
 		// スクリプトロード
-		std::string path(m_pVsd->m_szPluginDirA);
-		path += LOG_READER_DIR;
+		std::wstring path(m_pVsd->m_szPluginDirW);
+		path += WIDEN(LOG_READER_DIR);
 		
-		if (!ListTree(path, "*", LogReaderCallback, this)) {
+		if (!ListTree(path, L"*", LogReaderCallback, this)) {
 			m_uError = ERR_CANT_OPEN_FILE;
 			break;
 		}

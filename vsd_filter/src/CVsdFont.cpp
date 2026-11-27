@@ -61,7 +61,7 @@ void CVsdFont::CreateFont(const char *szFontName, int iSize, UINT uAttr){
 	m_LogFont.lfClipPrecision	= CLIP_DEFAULT_PRECIS;			// クリッピングの精度
 	m_LogFont.lfQuality			= PROOF_QUALITY;				// 出力品質
 	m_LogFont.lfPitchAndFamily	= FIXED_PITCH | FF_DONTCARE;	// ピッチとファミリ
-	strcpy(m_LogFont.lfFaceName, szFontName);					// フォント名
+	wcscpy(m_LogFont.lfFaceName, Utf8ToWide(szFontName).c_str());	// フォント名
 	
 	CreateFont();
 }

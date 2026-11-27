@@ -44,7 +44,7 @@ CVsdFilter::CVsdFilter(
 	if(!GenericVideoFilter::vi.IsYUY2()) env->ThrowError(PROG_NAME ": requires YUY2 input.");
 	
 	// 引数指定により初期化
-	#define DEF_PARAM_STR(name, type, var, init, ...)	if(args[ARGID_ ## name].Defined()) m_Param.var = args[ARGID_ ## name].AsString("");
+	#define DEF_PARAM_STR(name, type, var, init, ...)	if(args[ARGID_ ## name].Defined()) m_Param.var = AnsiToWide(args[ARGID_ ## name].AsString(""));
 	#define DEF_PARAM_TRK(name, type, var, init, ...)	if(args[ARGID_ ## name].Defined()) m_Param.var = args[ARGID_ ## name].AsInt();
 	#define DEF_PARAM_CHK	DEF_PARAM_TRK
 	#define DEF_PARAM_SDW	DEF_PARAM_TRK
@@ -78,7 +78,7 @@ CVsdFilter::CVsdFilter(
 	if(!m_Param.m_strSkinFile.empty()){
 		SetSkinFileDir(m_Param.m_strSkinFile.c_str());
 	}else{
-		SetSkinFileDir(DEFAULT_SKIN);
+		SetSkinFileDir(WIDEN(DEFAULT_SKIN));
 	}
 }
 

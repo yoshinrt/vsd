@@ -123,7 +123,7 @@ class CLapLogAll : public CLapLog {
 	}
 	
 	std::vector<int>& CamCarLap(void){return m_LapTable[m_iCamCarIdx];}
-	int LapChartRead(const char *szFileName);
+	int LapChartRead(const wchar_t *szFileName);
 	void MakeCamLapData(int iStartFrame, int iEndFrame);
 	void CalcLapInfo(int iFrameCnt, double dFPS);
 	
@@ -360,7 +360,7 @@ class CVsdLog {
 		return 0 <= iLogNum && iLogNum < GetCnt();
 	}
 	
-	int ReadLog(const char *szFileName, const char *szReaderFunc, std::unique_ptr<CLapLog> &pLapLog);
+	int ReadLog(LPCWSTR szFileName, LPCWSTR szReaderFunc, std::unique_ptr<CLapLog> &pLapLog);
 	
 	static double GPSLogGetLength(
 		double dLong0, double dLati0,

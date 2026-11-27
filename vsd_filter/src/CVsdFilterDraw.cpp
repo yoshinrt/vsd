@@ -1873,7 +1873,7 @@ BOOL CVsdFilter::DrawVSD(void){
 		m_Script = std::make_unique<CScript>(this);
 		m_LogJs = std::make_unique<CVsdLogJs>(this);
 
-		if(m_Script->RunFile("_system/InitSkin.js") == ERR_OK){
+		if(m_Script->RunFile(L"_system/InitSkin.js") == ERR_OK){
 			m_Script->RunFile(m_Param.m_strSkinFile.c_str());
 			
 			if(m_Script->m_uError == ERR_OK){

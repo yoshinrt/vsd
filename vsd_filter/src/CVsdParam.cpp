@@ -1,5 +1,6 @@
 ﻿#include "StdAfx.h"
 #include "CVsdParam.h"
+#include "util.h"
 
 namespace {
 
@@ -150,11 +151,11 @@ template <typename T>
 bool AssignValue(T& dst, const std::string& rawVal, bool isQuoted);
 
 template <>
-bool AssignValue<std::string>(std::string& dst, const std::string& rawVal, bool isQuoted) {
+bool AssignValue<std::wstring>(std::wstring& dst, const std::string& rawVal, bool isQuoted) {
 	if (!isQuoted) {
 		return false;
 	}
-	dst = rawVal;
+	dst = AnsiToWide(rawVal);
 	return true;
 }
 
@@ -182,8 +183,8 @@ template <typename T>
 std::string FormatValue(const T& val);
 
 template <>
-std::string FormatValue<std::string>(const std::string& val) {
-	return "\"" + val + "\"";
+std::string FormatValue<std::wstring>(const std::wstring& val) {
+	return "\"" + WideToAnsi(val) + "\"";
 }
 
 template <>
@@ -238,7 +239,7 @@ void CVsdParam::Initialize(){
 	m_Mark.clear();
 }
 
-bool CVsdParam::Load(const char* szCfgFile) {
+bool CVsdParam::Load(const wchar_t* szCfgFile) {
 	if (!szCfgFile) {
 		return false;
 	}
@@ -314,7 +315,7 @@ bool CVsdParam::Load(const char* szCfgFile) {
 	return true;
 }
 
-bool CVsdParam::Save(const char* szCfgFile, const char* szMovieFile, int fpsDivident, int fpsDivisor) const {
+bool CVsdParam::Save(const wchar_t* szCfgFile, const wchar_t* szMovieFile, int fpsDivident, int fpsDivisor) const {
 	if (!szCfgFile || !szMovieFile || fpsDivisor == 0) {
 		return false;
 	}
@@ -342,7 +343,7 @@ bool CVsdParam::Save(const char* szCfgFile, const char* szMovieFile, int fpsDivi
 
 	ofs << std::format(
 		"DirectShowSource( \"{}\", pixel_type=\"YUY2\", fps={}.0/{} )\nVSDFilter( \\\n",
-		szMovieFile,
+		WideToAnsi(szMovieFile),
 		fpsDivident,
 		fpsDivisor
 	);
