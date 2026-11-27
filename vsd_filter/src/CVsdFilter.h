@@ -560,8 +560,6 @@ class CVsdFilter
 	static void Print(LPCWSTR szMsg);
 	static void Print(const char *szFormat, ...);
 	
-	BOOL	m_bConsoleOn;
-	
 	qjsb::Runtime m_JsRuntime;
 	std::unique_ptr<CScript> m_Script;
 	
@@ -608,35 +606,31 @@ class CVsdFilter
 	/////////////
 	
 	int GetIndex(int x, int y){return m_iBytesPerLine * y + x * 2;}
-	
-	// 仮想関数
 	void PutPixelC(int iIndex, CPixelArg yc, int iAlfa);
 	
-	int	GetWidth(void)	{return m_SrcFrame->GetRowSize()>>1;}	// !js_var:Width
-	int	GetHeight(void)	{return m_SrcFrame->GetHeight();}	// !js_var:Height
-	int	GetFrameMax(void)	{return vi.num_frames;}	// !js_var:MaxFrameCnt
-	int	GetFrameCnt(void)	{return m_iFrameCnt;}	// !js_var:FrameCnt
-	double GetFPS(void)	{return (double)vi.fps_numerator / vi.fps_denominator;} // !js_var:FramePerSecond
-	int IsSaving(void)	{return m_Param.m_bSaving;}	// !js_var:IsSaving
+	// 仮想関数
+	int	GetWidth(void)		{return m_SrcFrame->GetRowSize()>>1;}					// !js_var:Width
+	int	GetHeight(void)		{return m_SrcFrame->GetHeight();}						// !js_var:Height
+	int	GetFrameMax(void)	{return vi.num_frames;}									// !js_var:MaxFrameCnt
+	int	GetFrameCnt(void)	{return m_iFrameCnt;}									// !js_var:FrameCnt
+	double GetFPS(void)		{return (double)vi.fps_numerator / vi.fps_denominator;} // !js_var:FramePerSecond
+	int IsSaving(void)		{return m_Param.m_bSaving;}								// !js_var:IsSaving
 	
 	// パラメータ
-	int	m_iFrameCnt, m_iFrameMax;
+	int	m_iFrameCnt;
 	int m_iBytesPerLine;
 	std::vector<int> m_iMark;
-	int m_iMarkCnt;
 	
-	BYTE	*m_pPlane;
-	const char *m_szMark;
-	IScriptEnvironment* m_env;
+	BYTE		*m_pPlane;
 	PVideoFrame	m_SrcFrame;
 #else
 	/*** AviUtl *************************************************************/
 	
   public:
-	void				*editp;
-	FILTER				*filter;
-	std::unique_ptr<FILE_INFO> fileinfo;
-	FILTER_PROC_INFO	*fpip;
+	void						*editp;
+	FILTER						*filter;
+	std::unique_ptr<FILE_INFO>	fileinfo;
+	FILTER_PROC_INFO			*fpip;
 	
 	CVsdFilter(FILTER *filter, void *editp);
 	
@@ -647,28 +641,25 @@ class CVsdFilter
 	
 	BOOL ReadVsdLog(HWND hwnd);
 	BOOL ReadGPSLog(HWND hwnd);
-	char *IsConfigParamStr(const char *szParamName, char *szBuf, std::string &szDst);
-	char *IsConfigParam(const char *szParamName, char *szBuf, int &iVal);
 	void SetSkinName(const char *szSkinFile, HWND hwnd);
 
 	// ログリーダ用
 	BOOL CreateFilter(void);
 	BOOL FileOpenDialog(std::string &szOut, std::string &szReaderFunc);
-	std::unique_ptr<char[]> m_szLogFilter;
-	std::vector<std::string> m_vecReaderFunc;
+	std::unique_ptr<char[]>		m_szLogFilter;
+	std::vector<std::string>	m_vecReaderFunc;
 	
 	// 仮想関数
-	int	GetWidth(void)	{return fpip->w;}
-	int	GetHeight(void)	{return fpip->h;}
+	int	GetWidth(void)		{return fpip->w;}
+	int	GetHeight(void)		{return fpip->h;}
 	int	GetFrameMax(void)	{return filter->exfunc->get_frame_n(editp);}
 	int	GetFrameCnt(void)	{return fpip->frame;}
 	double	GetFPS(void)	{return (double)fileinfo->video_rate / fileinfo->video_scale;}
-	int IsSaving(void)	{return filter->exfunc->is_saving(editp);}
+	int IsSaving(void)		{return filter->exfunc->is_saving(editp);}
 	
 	// 同期情報表示
-	WCHAR *DrawSyncInfoFormatTime(
-		WCHAR	*pBuf, UINT uBufSize, INT64 &iBaseTime, int iTime
-	);
+	WCHAR *DrawSyncInfoFormatTime(WCHAR	*pBuf, UINT uBufSize, INT64 &iBaseTime, int iTime);
+	
 	void DrawSyncInfoSub(
 		int x, int y, CVsdFont& Font,
 		LPCWSTR	szCaption,
@@ -683,10 +674,6 @@ class CVsdFilter
 	int	m_iAdjustPointVid[2];
 	int	m_iAdjustPointVsd[2];
 	int	m_iAdjustPointGPS[2];
-	
-	static const char *m_szTrackbarName[];
-	static const char *m_szCheckboxName[];
-	static const char *m_szShadowParamName[];
 	
 	void GetFileCreationTime(void);
 

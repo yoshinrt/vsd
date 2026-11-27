@@ -43,10 +43,6 @@ CVsdFilter::CVsdFilter(
 	
 	if(!GenericVideoFilter::vi.IsYUY2()) env->ThrowError(PROG_NAME ": requires YUY2 input.");
 	
-	// パラメータ初期化
-	m_iMarkCnt	= 0;
-	m_env = nullptr;
-	
 	// 引数指定により初期化
 	#define DEF_PARAM_STR(name, type, var, init, ...)	if(args[ARGID_ ## name].Defined()) m_Param.var = args[ARGID_ ## name].AsString("");
 	#define DEF_PARAM_TRK(name, type, var, init, ...)	if(args[ARGID_ ## name].Defined()) m_Param.var = args[ARGID_ ## name].AsInt();
@@ -233,7 +229,6 @@ PVideoFrame __stdcall CVsdFilter::GetFrame(int n, IScriptEnvironment* env){
 	
 	m_iBytesPerLine		= m_SrcFrame->GetPitch();
 	m_iFrameCnt			= n;
-	m_env				= env;
 	
 	m_pPlane			= m_SrcFrame->GetWritePtr();
 	

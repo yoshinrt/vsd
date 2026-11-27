@@ -30,8 +30,6 @@ void CVsdFilter::Constructor(void){
 
 	m_bCalcLapTimeReq	= TRUE;
 	
-	m_bConsoleOn		= FALSE;
-	
 	// plugin dll path 取得
 	SetPluginDir();
 	
