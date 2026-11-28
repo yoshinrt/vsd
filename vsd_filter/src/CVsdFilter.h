@@ -170,27 +170,27 @@ class CVsdFilter
 	int DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, CPixelArg yc);
 	int DrawFont(int x, int y, WCHAR c, CVsdFont& Font, CPixelArg yc, CPixelArg ycOutline = color_black);
 	void DrawText(// !js_func
-		int x, int y, LPCWSTR szMsg, CVsdFont& Font,
+		int x, int y, LPCWSTR wszMsg, CVsdFont& Font,
 		CPixelArg yc,						// !default:color_white
 		CPixelArg ycOutline = color_black	// !default:color_black
 	);
 	void DrawTextAlign(// !js_func
-		int x, int y, UINT uAlign, LPCWSTR szMsg, CVsdFont& Font,
+		int x, int y, UINT uAlign, LPCWSTR wszMsg, CVsdFont& Font,
 		CPixelArg yc,						// !default:color_white
 		CPixelArg ycOutline = color_black	// !default:color_black
 	);
 	
 	void DrawGraphSingle(	// !js_func
 		int x1, int y1, int x2, int y2,
-		const std::string& strKey,
-		LPCWSTR szFormat,
+		const std::string& u8strKey,
+		LPCWSTR wszFormat,
 		CVsdFont& Font,
 		CPixelArg yc
 	);
 	
 	void DrawGraphSub(
 		int x1, int y1, int x2, int y2,
-		LPCWSTR szFormat,
+		LPCWSTR wszFormat,
 		CVsdFont& Font,
 		CPixelArg yc,
 		CVsdLog& Log,
@@ -387,7 +387,7 @@ class CVsdFilter
 		return m_LapLog ? m_LapLog->m_Lap[m_LapLog->m_iLapNum - 1].uLap : 0;
 	}
 	
-	void DispErrorMessage(LPCWSTR szMsg){Print(szMsg);}
+	void DispErrorMessage(LPCWSTR wszMsg){Print(wszMsg);}
 	void DispErrorMessage(LPCSTR szMsg){DispErrorMessage(Utf8ToWide(szMsg).c_str());}
 
 	enum {
@@ -472,47 +472,47 @@ class CVsdFilter
 	int DispLap(void){return m_Param.m_bShowLapTime;}	// !js_var:Config_lap_time
 	int DispGraph(void){return m_Param.m_bShowGraph;}	// !js_var:Config_graph
 	
-	std::wstring	m_szSkinDirW;
-	std::wstring	m_szPluginDirW;
+	std::wstring	m_wstrSkinDir;
+	std::wstring	m_wstrPluginDir;
 	
-	std::string GetSkinDirU(){	return WideToUtf8(m_szSkinDirW);}	// !js_const:SkinDir
-	std::string GetPluginDirU(){return WideToUtf8(m_szPluginDirW);}	// !js_const:VsdRootDir
+	std::string GetSkinDirU(){	return WideToUtf8(m_wstrSkinDir);}	// !js_const:SkinDir
+	std::string GetPluginDirU(){return WideToUtf8(m_wstrPluginDir);}	// !js_const:VsdRootDir
 	
 	// リビジョン番号
 	static const int	m_iRevision;	// !js_const:Revision
 	static const int	m_iPrivateBuild;	// !js_const:PrivateBuild
 	
 	// ログリードヘルパ
-	int ReadLog(std::unique_ptr<CVsdLog> &pLog, LPCWSTR szFileName, LPCWSTR szReaderFunc);
+	int ReadLog(std::unique_ptr<CVsdLog> &pLog, LPCWSTR wszFileName, LPCWSTR wszReaderFunc);
 	double LapNum2LogNum(CVsdLog *Log, int iLapNum);
 	std::unique_ptr<CLapLog> CreateLapTimeHand(int iLapSrc);
 	std::unique_ptr<CLapLog> CreateLapTimeAuto(void);
 	void CalcLapTime(void);
 	
 	// ラップチャートリーダ
-	int LapChartRead(const wchar_t *szFileName);
+	int LapChartRead(const wchar_t *wszFileName);
 	
 	// スキン dir 取得
-	std::wstring &SetSkinFileDir(const std::wstring& szSkinFile){
-		if(szSkinFile.empty()){
-			m_szSkinDirW.clear();
-			return m_szSkinDirW;
+	std::wstring &SetSkinFileDir(const std::wstring& wstrSkinFile){
+		if(wstrSkinFile.empty()){
+			m_wstrSkinDir.clear();
+			return m_wstrSkinDir;
 		}
 		
-		m_Param.m_strSkinFile = szSkinFile;
+		m_Param.m_wstrSkinFile = wstrSkinFile;
 		
-		// スキンファイル名を CWD=m_szPluginDirW とみなしフルパスに変換
-		auto skinPath = StrTokFile(szSkinFile, STF_FULL | STF_PATH2, m_szPluginDirW);
+		// スキンファイル名を CWD=m_wstrPluginDir とみなしフルパスに変換
+		auto wstrSkinPath = StrTokFile(wstrSkinFile, STF_FULL | STF_PATH2, m_wstrPluginDir);
 		
 		// ↑のディレクトリ名を得る
-		m_szSkinDirW = skinPath;
-		return m_szSkinDirW;
+		m_wstrSkinDir = wstrSkinPath;
+		return m_wstrSkinDir;
 	}
 	
 	// プラグイン dll dir 取得
 	std::wstring &SetPluginDir(void){
-		m_szPluginDirW = StrTokFile(GetModuleFileNameDirectString(m_hInst), STF_PATH2) + WIDEN(PLUGIN_DIR "\\");
-		return m_szPluginDirW;
+		m_wstrPluginDir = StrTokFile(GetModuleFileNameDirectString(m_hInst), STF_PATH2) + WIDEN(PLUGIN_DIR "\\");
+		return m_wstrPluginDir;
 	}
 	
 	CVsdParam m_Param;
@@ -551,7 +551,7 @@ class CVsdFilter
 	}
 	
 	static void OpenConsole(void);
-	static void Print(LPCWSTR szMsg);
+	static void Print(LPCWSTR wszMsg);
 	
 	qjsb::Runtime m_JsRuntime;
 	std::unique_ptr<CScript> m_Script;
@@ -629,17 +629,17 @@ class CVsdFilter
 	
 	int GetIndex(int x, int y){return fpip->max_w * y + x;}
 	
-	bool ConfigSave(const wchar_t *szFileName);
-	bool ConfigLoad(const wchar_t *szFileName);
+	bool ConfigSave(const wchar_t *wszFileName);
+	bool ConfigLoad(const wchar_t *wszFileName);
 	
 	BOOL ReadVsdLog(HWND hwnd);
 	BOOL ReadGPSLog(HWND hwnd);
-	void SetSkinName(const wchar_t *szSkinFile, HWND hwnd);
+	void SetSkinName(const wchar_t *wszSkinFile, HWND hwnd);
 
 	// ログリーダ用
-	BOOL CreateFilter(void);
-	BOOL FileOpenDialog(std::wstring &szOut, std::wstring &szReaderFunc);
-	std::unique_ptr<wchar_t[]>	m_szLogFilter;
+	BOOL CreateLogFileNameFilter(void);
+	BOOL FileOpenDialog(std::wstring &wstrOut, std::wstring &wszReaderFunc);
+	std::wstring				m_wstrLogFilter;
 	std::vector<std::wstring>	m_vecReaderFunc;
 	
 	// 仮想関数
@@ -655,7 +655,7 @@ class CVsdFilter
 	
 	void DrawSyncInfoSub(
 		int x, int y, CVsdFont& Font,
-		LPCWSTR	szCaption,
+		LPCWSTR	wszCaption,
 		INT64	&iBaseTime,
 		int		iCurTime,
 		int		iStartTime,

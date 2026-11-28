@@ -54,29 +54,29 @@ CVsdFilter::CVsdFilter(
 	if (p = args[ARGID_MARK].AsString("")) ParseMarkStr(p);
 	
 	// ラップチャート
-	if(!m_Param.m_strLapChart.empty()){
-		if(!LapChartRead(m_Param.m_strLapChart.c_str())){
-			env->ThrowError(PROG_NAME ": read lap chart \"%s\" failed.", m_Param.m_strLapChart.c_str());
+	if(!m_Param.m_wstrLapChart.empty()){
+		if(!LapChartRead(m_Param.m_wstrLapChart.c_str())){
+			env->ThrowError(PROG_NAME ": read lap chart \"%s\" failed.", m_Param.m_wstrLapChart.c_str());
 		}
 	}
 	
 	// ログリード
-	if(!m_Param.m_strLogFile.empty()){
-		if(!ReadLog(m_VsdLog, m_Param.m_strLogFile.c_str(), m_Param.m_strLogFileReader.c_str())){
-			env->ThrowError(PROG_NAME ": read log \"%s\" failed.", m_Param.m_strLogFile.c_str());
+	if(!m_Param.m_wstrLogFile.empty()){
+		if(!ReadLog(m_VsdLog, m_Param.m_wstrLogFile.c_str(), m_Param.m_wstrLogFileReader.c_str())){
+			env->ThrowError(PROG_NAME ": read log \"%s\" failed.", m_Param.m_wstrLogFile.c_str());
 		}
 	}
 	
 	// GPS ログリード
-	if (!m_Param.m_strGPSLogFile.empty()) {
-		if (!ReadLog(m_GpsLog, m_Param.m_strGPSLogFile.c_str(), m_Param.m_strGPSLogFileReader.c_str())) {
-			env->ThrowError(PROG_NAME ": read GPS log \"%s\" failed.", m_Param.m_strGPSLogFile.c_str());
+	if (!m_Param.m_wstrGPSLogFile.empty()) {
+		if (!ReadLog(m_GpsLog, m_Param.m_wstrGPSLogFile.c_str(), m_Param.m_wstrGPSLogFileReader.c_str())) {
+			env->ThrowError(PROG_NAME ": read GPS log \"%s\" failed.", m_Param.m_wstrGPSLogFile.c_str());
 		}
 	}
 
 	// スキンロード
-	if(!m_Param.m_strSkinFile.empty()){
-		SetSkinFileDir(m_Param.m_strSkinFile.c_str());
+	if(!m_Param.m_wstrSkinFile.empty()){
+		SetSkinFileDir(m_Param.m_wstrSkinFile.c_str());
 	}else{
 		SetSkinFileDir(WIDEN(DEFAULT_SKIN));
 	}

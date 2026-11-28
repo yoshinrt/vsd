@@ -32,11 +32,11 @@ class CScript {
 	
 	void RegisterJsClass();
 	UINT Initialize();
-	UINT RunFile(LPCWSTR szFileName);
-	UINT RunScript(LPCSTR szScript, bool bModule = false);
+	UINT RunFile(LPCWSTR wszFileName);
+	UINT RunScript(LPCSTR u8szScript, bool bModule = false);
 
 	template<typename Ret, typename... Args>
-	Ret Call(const char* name, Args&&... args){
+	Ret Call(const char* u8szName, Args&&... args){
 		std::array<qjsb::Value, sizeof...(Args)> jsArgs = {
 			qjsb::Value(
 				m_JsContext.get(),
@@ -55,7 +55,7 @@ class CScript {
 
 
 		qjsb::Value result = CallRaw(
-			name,
+			u8szName,
 			static_cast<int>(argv.size()),
 			argv.empty() ? nullptr : argv.data()
 		);
@@ -71,20 +71,20 @@ class CScript {
 	static std::string ReportException(const qjsb::JSException& e);
 	
 	LPCSTR GetErrorMessage(void){
-		return m_ErrorMsg.empty() ? m_szErrorMsgID[m_uError] : m_ErrorMsg.c_str();
+		return m_u8strErrorMsg.empty() ? m_szErrorMsgID[m_uError] : m_u8strErrorMsg.c_str();
 	}
 	
 	UINT InitLogReader(void);
 	
 	// Global オブジェクト
-	static void DebugPrint(const std::string& msg);	// !js_func
+	static void DebugPrint(const std::string& u8strMsg);	// !js_func
 	static int MessageBox(	// !js_func
-		const std::string& msg,
-		const std::string& caption,	// !default:""
+		const std::string& u8strMsg,
+		const std::string& u8strCaption,	// !default:""
 		UINT	uType		// !default:MB_OK
 	);
 	
-	static void Print(const std::string& msg);	// !js_func
+	static void Print(const std::string& u8strMsg);	// !js_func
 	
 	// 距離取得
 	static double GetDistanceByLngLat(	// !js_func
@@ -105,7 +105,7 @@ class CScript {
 	
   private:
 	static LPCSTR m_szErrorMsgID[];
-	std::string m_ErrorMsg;
+	std::string m_u8strErrorMsg;
 	bool m_bInitialized = false;
 	
 	CVsdFilter *m_pVsd;
@@ -115,7 +115,7 @@ class CScript {
 	bool m_bNoVsdObject = false;
 
 	qjsb::Value CallRaw(
-		const char* name,
+		const char* u8szName,
 		int argc,
 		JSValueConst* argv
 	);

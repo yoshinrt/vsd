@@ -13,12 +13,12 @@
 
 
 //				config 名			type			変数名					初期値	Avu表示名			スライダmin,max
-DEF_PARAM_STR(	log_file,			std::wstring,	m_strLogFile,			L""											)	// VSD ログ
-DEF_PARAM_STR(	log_file_reader,	std::wstring,	m_strLogFileReader,		L""											)	// VSD ログ
-DEF_PARAM_STR(	gps_file,			std::wstring,	m_strGPSLogFile,		L""											)	// GPS ログ
-DEF_PARAM_STR(	gps_file_reader,	std::wstring,	m_strGPSLogFileReader,	L""											)	// GPS ログ
-DEF_PARAM_STR(	lap_chart,			std::wstring,	m_strLapChart,			L""											)	// LAP チャート
-DEF_PARAM_STR(	skin_file,			std::wstring,	m_strSkinFile,			L""											)	// スキン名
+DEF_PARAM_STR(	log_file,			std::wstring,	m_wstrLogFile,			L""											)	// VSD ログ
+DEF_PARAM_STR(	log_file_reader,	std::wstring,	m_wstrLogFileReader,	L""											)	// VSD ログ
+DEF_PARAM_STR(	gps_file,			std::wstring,	m_wstrGPSLogFile,		L""											)	// GPS ログ
+DEF_PARAM_STR(	gps_file_reader,	std::wstring,	m_wstrGPSLogFileReader,	L""											)	// GPS ログ
+DEF_PARAM_STR(	lap_chart,			std::wstring,	m_wstrLapChart,			L""											)	// LAP チャート
+DEF_PARAM_STR(	skin_file,			std::wstring,	m_wstrSkinFile,			L""											)	// スキン名
 
 DEF_PARAM_TRK(	video_start,		int,			m_iVideoStart,			0,		"Video先頭",		0,		9999	)
 DEF_PARAM_TRK(	video_end,			int,			m_iVideoEnd,			0,		"Video最後",		0,		9999	)

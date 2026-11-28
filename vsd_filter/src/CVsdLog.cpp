@@ -130,8 +130,8 @@ void CVsdLog::Dump(const char *szFileName){
 
 /*** key 生成 ***************************************************************/
 
-CLog *CVsdLog::GenerateElement(const std::string& strKey, size_t size){
-	auto* pLog = GetLog(strKey);
+CLog *CVsdLog::GenerateElement(const std::string& u8strKey, size_t size){
+	auto* pLog = GetLog(u8strKey);
 	if(pLog) return pLog;
 	
 	std::unique_ptr<CLog> upLog;
@@ -140,14 +140,14 @@ CLog *CVsdLog::GenerateElement(const std::string& strKey, size_t size){
 	if(0);
 	#define DEF_LOG(name)	DEF_LOG_T(name, CLogFloat)
 	#define DEF_LOG_T(name, type)	\
-		else if(strKey == #name) { upLog = std::make_unique<type>(this, size); m_pLog##name = static_cast<type *>(upLog.get()); }
+		else if(u8strKey == #name) { upLog = std::make_unique<type>(this, size); m_pLog##name = static_cast<type *>(upLog.get()); }
 	#include "def_log.h"
 	else{
 		upLog = std::make_unique<CLogFloat>(this, size);
 	}
 	
 	CLog *pRaw = upLog.get();
-	m_Logs[strKey] = std::move(upLog);
+	m_Logs[u8strKey] = std::move(upLog);
 	return pRaw;
 }
 
@@ -464,7 +464,7 @@ static double JsArrayGetNumber(JSContext* ctx, const qjsb::Value& arr, uint32_t 
 
 /*** ログリード *************************************************************/
 
-int CVsdLog::ReadLog(LPCWSTR szFileName, LPCWSTR szReaderFunc, std::unique_ptr<CLapLog> &pLapLog){
+int CVsdLog::ReadLog(LPCWSTR wszFileName, LPCWSTR wszReaderFunc, std::unique_ptr<CLapLog> &pLapLog){
 	{
 		// JavaScript オブジェクト初期化
 		CScript Script(m_pVsd, true);
@@ -473,7 +473,7 @@ int CVsdLog::ReadLog(LPCWSTR szFileName, LPCWSTR szReaderFunc, std::unique_ptr<C
 		}
 		
 		// スクリプト実行
-		Script.Call<void>("ReadLog", WideToUtf8(szFileName), szReaderFunc ? WideToUtf8(szReaderFunc) : "");
+		Script.Call<void>("ReadLog", WideToUtf8(wszFileName), wszReaderFunc ? WideToUtf8(wszReaderFunc) : "");
 		
 		if(Script.m_uError != ERR_OK){
 			m_pVsd->DispErrorMessage(Script.GetErrorMessage());
@@ -516,28 +516,28 @@ int CVsdLog::ReadLog(LPCWSTR szFileName, LPCWSTR szReaderFunc, std::unique_ptr<C
 			
 			UINT	uIdx = 0;
 			for(UINT u = 0; u < Keys.size(); ++u){
-				const char *strKey = Keys[u].c_str();
+				const char *u8strKey = Keys[u].c_str();
 				
-				qjsb::Value JsArr(ctx, JS_GetPropertyStr(ctx, logObj.get(), strKey));
+				qjsb::Value JsArr(ctx, JS_GetPropertyStr(ctx, logObj.get(), u8strKey));
 				if (JS_IsException(JsArr.get()) || !JS_IsArray(ctx, JsArr.get())) {
 					continue;
 				}
 
-				if     (!strcmp(strKey, "Time"		)) uIdxTime			= uIdx;
-				else if(!strcmp(strKey, "Distance"	)) uIdxDistance		= uIdx;
-				else if(!strcmp(strKey, "Direction"	)) uIdxDirection	= uIdx;
-				else if(!strcmp(strKey, "Speed"		)) uIdxSpeed		= uIdx;
-				else if(!strcmp(strKey, "Tacho"		)) uIdxTacho		= uIdx;
-				else if(!strcmp(strKey, "Longitude"	)) uIdxLong			= uIdx;
-				else if(!strcmp(strKey, "Latitude"	)) uIdxLati			= uIdx;
-				else if(!strcmp(strKey, "LapTime")){
+				if     (!strcmp(u8strKey, "Time"		)) uIdxTime			= uIdx;
+				else if(!strcmp(u8strKey, "Distance"	)) uIdxDistance		= uIdx;
+				else if(!strcmp(u8strKey, "Direction"	)) uIdxDirection	= uIdx;
+				else if(!strcmp(u8strKey, "Speed"		)) uIdxSpeed		= uIdx;
+				else if(!strcmp(u8strKey, "Tacho"		)) uIdxTacho		= uIdx;
+				else if(!strcmp(u8strKey, "Longitude"	)) uIdxLong			= uIdx;
+				else if(!strcmp(u8strKey, "Latitude"	)) uIdxLati			= uIdx;
+				else if(!strcmp(u8strKey, "LapTime")){
 					uIdxLapTime	= uIdx;
 					CArrays.push_back(nullptr);
 					goto Skip;	// LapTime は CVsdLog には積まない
 				}
 				
-				// strKey で vector 作成
-				CArrays.push_back(GenerateElement(strKey));
+				// u8strKey で vector 作成
+				CArrays.push_back(GenerateElement(u8strKey));
 				
 				Skip:
 				// JS の property 名解決後の Array の vector を作る
@@ -808,7 +808,7 @@ void CVsdLog::RotateMap(double dAngle){
 
 /*** チャートリード *********************************************************/
 
-int CLapLogAll::LapChartRead(const wchar_t* szFileName) {
+int CLapLogAll::LapChartRead(const wchar_t* wszFileName) {
 	m_iLapMode = LAPMODE_CHART;
 	m_iLapSrc = LAPSRC_VIDEO;
 
@@ -818,7 +818,7 @@ int CLapLogAll::LapChartRead(const wchar_t* szFileName) {
 
 		if (Script.RunFile(L"_system/InitLapChartReader.js") == ERR_OK) {
 			// スクリプト実行
-			Script.Call<void>("ReadLapChart", WideToUtf8(szFileName));
+			Script.Call<void>("ReadLapChart", WideToUtf8(wszFileName));
 		}
 
 		if (Script.m_uError != ERR_OK) {
@@ -875,15 +875,15 @@ int CLapLogAll::LapChartRead(const wchar_t* szFileName) {
 				JS_FreeAtom(ctx, atomKey);
 				if (!cstrKey) continue;
 
-				std::string strKeyUtf8(cstrKey);
+				std::string u8strKey(cstrKey);
 				JS_FreeCString(ctx, cstrKey);
 
-				qjsb::Value arrTmp(ctx, JS_GetPropertyStr(ctx, hLapTime.get(), strKeyUtf8.c_str()));
+				qjsb::Value arrTmp(ctx, JS_GetPropertyStr(ctx, hLapTime.get(), u8strKey.c_str()));
 				if (JS_IsException(arrTmp.get()) || !JS_IsArray(ctx, arrTmp.get())) {
 					continue;
 				}
 
-				m_strName.push_back(Utf8ToWide(strKeyUtf8));
+				m_wstrName.push_back(Utf8ToWide(u8strKey));
 
 				std::vector<int> int_vec;	// ダミー
 				m_LapTable.push_back(std::move(int_vec));
@@ -917,9 +917,9 @@ int CLapLogAll::LapChartRead(const wchar_t* szFileName) {
 	}
 
 	// vector 配列を作る
-	m_iAllLapIdx.resize(m_strName.size(), -1);
-	m_iAllGapInfo.resize(m_strName.size(), 0);
-	m_iPositionInfo.resize(m_strName.size(), -1);
+	m_iAllLapIdx.resize(m_wstrName.size(), -1);
+	m_iAllGapInfo.resize(m_wstrName.size(), 0);
+	m_iPositionInfo.resize(m_wstrName.size(), -1);
 
 	return (int)CamCarLap().size();
 }
@@ -1049,7 +1049,7 @@ void CLapLogAll::CalcLapInfo(int iFrameCnt, double dFPS){
 	#ifdef _OPENMP_AVS
 		#pragma omp parallel for
 	#endif
-	for(UINT u = 0; u < m_strName.size(); ++u){
+	for(UINT u = 0; u < m_wstrName.size(); ++u){
 		int iLapIdx = m_iAllLapIdx[u];
 		
 		// ラップ数と何 % を進んだかを求める

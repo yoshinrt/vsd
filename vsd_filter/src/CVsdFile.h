@@ -22,7 +22,7 @@ class CVsdFile {
 		Close();
 	}
 	
-	int Open(const std::string& file, const std::string& mode);	// !js_func
+	int Open(const std::string& strFile, const std::string& strMode);	// !js_func
 	void Close(void); // !js_func
 	
 	void Dispose(){	// !js_func
@@ -30,7 +30,7 @@ class CVsdFile {
 	}
 	
 	std::string ReadLine(void); // !js_func
-	int WriteLine(const std::string& s); // !js_func
+	int WriteLine(const std::string& strLine); // !js_func
 	int Seek(int iOffs, int iOrg);	// !js_func
 	int IsEOF(void); // !js_func
 	

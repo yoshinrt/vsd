@@ -193,14 +193,13 @@ CVsdFilter::CVsdFilter(FILTER *filter, void *editp) :
 	fileinfo = std::make_unique<FILE_INFO>();
 	filter->exfunc->get_file_info(editp, fileinfo.get());
 	
-	SetSkinFileDir(m_Param.m_strSkinFile);
+	SetSkinFileDir(m_Param.m_wstrSkinFile);
 	
 	m_iVideoStartTime = -1;
 	m_iAdjustPointNum = 0;
 	m_iAdjustPointVid[0] =
 	m_iAdjustPointVid[1] = INVALID_INT;
 	
-	m_szLogFilter	= nullptr;
 	fpip			= nullptr;
 }
 
@@ -313,7 +312,7 @@ WCHAR *CVsdFilter::DrawSyncInfoFormatTime(
 
 void CVsdFilter::DrawSyncInfoSub(
 	int x, int y, CVsdFont &Font,
-	LPCWSTR	szCaption,
+	LPCWSTR	wszCaption,
 	INT64	&iBaseTime,
 	int		iCurTime,
 	int		iStartTime,
@@ -322,7 +321,7 @@ void CVsdFilter::DrawSyncInfoSub(
 	WCHAR	szBuf[32];
 	
 	// キャプション
-	DrawText(x, y, szCaption, Font, color_white);
+	DrawText(x, y, wszCaption, Font, color_white);
 	
 	// 日付
 	struct tm	tmLocal;
@@ -484,14 +483,14 @@ void CVsdFilter::GetFileCreationTime(void){
 
 BOOL CVsdFilter::ReadVsdLog(HWND hwnd){
 	
-	//char szMsg[BUF_SIZE];
+	//char wszMsg[BUF_SIZE];
 	int iCnt;
 	
-	if(!(iCnt = CVsdFilter::ReadLog(m_VsdLog, m_Param.m_strLogFile.c_str(), m_Param.m_strLogFileReader.c_str()))){
+	if(!(iCnt = CVsdFilter::ReadLog(m_VsdLog, m_Param.m_wstrLogFile.c_str(), m_Param.m_wstrLogFileReader.c_str()))){
 		return FALSE;
 	}
 	
-	SetWindowText(GetDlgItem(hwnd, ID_EDIT_LOAD_LOG), m_Param.m_strLogFile.c_str());
+	SetWindowText(GetDlgItem(hwnd, ID_EDIT_LOAD_LOG), m_Param.m_wstrLogFile.c_str());
 	
 	// trackbar 設定
 	track_e[ID_TRK_log_start] =
@@ -505,14 +504,14 @@ BOOL CVsdFilter::ReadVsdLog(HWND hwnd){
 
 BOOL CVsdFilter::ReadGPSLog(HWND hwnd){
 	
-	//char szMsg[BUF_SIZE];
+	//char wszMsg[BUF_SIZE];
 	
 	int iCnt;
-	if(!(iCnt = CVsdFilter::ReadLog(m_GpsLog, m_Param.m_strGPSLogFile.c_str(), m_Param.m_strGPSLogFileReader.c_str()))){
+	if(!(iCnt = CVsdFilter::ReadLog(m_GpsLog, m_Param.m_wstrGPSLogFile.c_str(), m_Param.m_wstrGPSLogFileReader.c_str()))){
 		return FALSE;
 	}
 	
-	SetWindowText(GetDlgItem(hwnd, ID_EDIT_LOAD_GPS), m_Param.m_strGPSLogFile.c_str());
+	SetWindowText(GetDlgItem(hwnd, ID_EDIT_LOAD_GPS), m_Param.m_wstrGPSLogFile.c_str());
 	
 	// trackbar 設定
 	track_e[ID_TRK_gps_start] =
@@ -539,11 +538,11 @@ BOOL func_proc(FILTER *fp, FILTER_PROC_INFO *fpip){
 
 /*** *.js ファイルリスト取得 ************************************************/
 
-BOOL ListTreeCallback(const std::wstring& strPath, const std::wstring& strFile, void *pParam){
-	if(!IsExt(strFile, L".js")) return TRUE;
+BOOL ListTreeCallback(const std::wstring& wstrPath, const std::wstring& wstrFile, void *pParam){
+	if(!IsExt(wstrFile, L".js")) return TRUE;
 	
-	auto path = strPath + strFile;
-	const wchar_t *p = path.c_str() + wcslen(g_pVsd->m_szPluginDirW.c_str());
+	auto path = wstrPath + wstrFile;
+	const wchar_t *p = path.c_str() + wcslen(g_pVsd->m_wstrPluginDir.c_str());
 	
 	SendMessage((HWND)pParam, CB_ADDSTRING, 0, (LPARAM)p);
 	
@@ -553,9 +552,9 @@ BOOL ListTreeCallback(const std::wstring& strPath, const std::wstring& strFile, 
 void SetSkinFileList(HWND hwnd){
 	if(SendMessage(hwnd, CB_GETCOUNT, 0, 0) > 0) return;
 	
-	ListTree(g_pVsd->m_szPluginDirW, L"*", ListTreeCallback, hwnd);
-	SendMessage(hwnd, CB_ADDSTRING, 0, (LPARAM)"ファイル名を指定して開く...");
-	SetWindowText(hwnd, g_pVsd->m_Param.m_strSkinFile.c_str());
+	ListTree(g_pVsd->m_wstrPluginDir, L"*", ListTreeCallback, hwnd);
+	SendMessage(hwnd, CB_ADDSTRING, 0, (LPARAM)L"ファイル名を指定して開く...");
+	SetWindowText(hwnd, g_pVsd->m_Param.m_wstrSkinFile.c_str());
 }
 
 /*** ダイアログサイズ拡張とパーツ追加 ***************************************/
@@ -571,13 +570,13 @@ void SetSkinFileList(HWND hwnd){
 
 void CreateControlFileName(
 	HWND hwnd, HINSTANCE hInst, int &iID, HFONT hfont, int iX, int &iY, RECT rectClient,
-	const wchar_t *szCap, const wchar_t *szEdit, const wchar_t *szButt
+	const wchar_t *wszCap, const wchar_t *wszEdit, const wchar_t *wszButt
 ) {
 	
 	HWND hwndChild;
 	
 	hwndChild = CreateWindow(
-		L"STATIC", szCap, WS_CHILD | WS_VISIBLE,
+		L"STATIC", wszCap, WS_CHILD | WS_VISIBLE,
 		iX, iY,
 		POS_FILE_CAPTION_SIZE, POS_FILE_HEIGHT,
 		hwnd, 0, hInst, nullptr
@@ -586,7 +585,7 @@ void CreateControlFileName(
 	
 	hwndChild = CreateWindowEx(
 		WS_EX_CLIENTEDGE,
-		L"EDIT", szEdit, WS_CHILD | WS_VISIBLE | ES_READONLY,
+		L"EDIT", wszEdit, WS_CHILD | WS_VISIBLE | ES_READONLY,
 		iX + POS_FILE_CAPTION_SIZE, iY,
 		POS_FILE_NAME_SIZE, POS_FILE_HEIGHT,
 		hwnd, (HMENU)(INT_PTR)iID, hInst, nullptr
@@ -594,7 +593,7 @@ void CreateControlFileName(
 	SendMessage(hwndChild, WM_SETFONT, (WPARAM)hfont, 0);
 	
 	hwndChild = CreateWindow(
-		L"BUTTON", szButt, WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
+		L"BUTTON", wszButt, WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
 		iX + POS_FILE_CAPTION_SIZE + POS_FILE_NAME_SIZE, iY,
 		POS_FILE_BUTT_SIZE, POS_FILE_HEIGHT,
 		hwnd, (HMENU)(INT_PTR)(iID + 1), hInst, nullptr
@@ -607,13 +606,13 @@ void CreateControlFileName(
 
 void CreateControlSkinName(
 	HWND hwnd, HINSTANCE hInst, int &iID, HFONT hfont, int iX, int &iY, RECT rectClient,
-	const wchar_t *szCap, const wchar_t *szEdit
+	const wchar_t *wszCap, const wchar_t *wszEdit
 ) {
 	
 	HWND hwndChild;
 	
 	hwndChild = CreateWindow(
-		L"STATIC", szCap, WS_CHILD | WS_VISIBLE,
+		L"STATIC", wszCap, WS_CHILD | WS_VISIBLE,
 		iX, iY,
 		POS_FILE_CAPTION_SIZE, POS_FILE_HEIGHT,
 		hwnd, 0, hInst, nullptr
@@ -759,9 +758,8 @@ void ExtendDialog(HWND hwnd, HINSTANCE hInst){
 
 /*** OpenDialog 用フィルタ作成 **********************************************/
 
-BOOL CVsdFilter::CreateFilter(void) {
-	char	szBuf[BUF_SIZE];
-	char* pBuf = szBuf;
+BOOL CVsdFilter::CreateLogFileNameFilter(void) {
+	std::wstring wstrFilter;
 
 	{
 		// JavaScript オブジェクト初期化
@@ -796,10 +794,8 @@ BOOL CVsdFilter::CreateFilter(void) {
 		m_vecReaderFunc.clear();
 
 		// 表示名と filter 文字列を \0 で cat
-		strcpy_s(pBuf, BUF_SIZE - (pBuf - szBuf), "自動判別 (*.*)");
-		pBuf += strlen(pBuf) + 1;
-		strcpy_s(pBuf, BUF_SIZE - (pBuf - szBuf), "*");
-		pBuf += strlen(pBuf) + 1;
+		wstrFilter = L"自動判別 (*.*)\0*"; wstrFilter.push_back(L'\0');
+		wstrFilter += L"*"; wstrFilter.push_back(L'\0');
 
 		for (uint32_t u = 0; u < uLen; ++u) {
 			qjsb::Value item(ctx, JS_GetPropertyUint32(ctx, hFilter.get(), u));
@@ -811,54 +807,37 @@ BOOL CVsdFilter::CreateFilter(void) {
 			qjsb::Value extVal(ctx, JS_GetPropertyStr(ctx, item.get(), "Filter"));
 			qjsb::Value funcVal(ctx, JS_GetPropertyStr(ctx, item.get(), "ReaderFunc"));
 
-			const char* cName = JS_ToCString(ctx, capVal.get());
-			const char* cExt = JS_ToCString(ctx, extVal.get());
-			const char* cFunc = JS_ToCString(ctx, funcVal.get());
+			const char* u8szCaption	= JS_ToCString(ctx, capVal.get());
+			const char* u8szExt		= JS_ToCString(ctx, extVal.get());
+			const char* u8szFunc	= JS_ToCString(ctx, funcVal.get());
 
-			if (cName && cExt && cFunc) {
-				std::string ansiName = Utf8ToAnsi(cName);
-				int iRem = (int)(BUF_SIZE - (pBuf - szBuf));
-				if (iRem > 1) {
-					strncpy_s(pBuf, iRem, ansiName.c_str(), _TRUNCATE);
-					pBuf += strlen(pBuf) + 1;
-				}
+			if (u8szCaption && u8szExt && u8szFunc) {
+				wstrFilter += Utf8ToWide(u8szCaption); wstrFilter.push_back(L'\0');
+				wstrFilter += Utf8ToWide(u8szExt); wstrFilter.push_back(L'\0');
 
-				iRem = (int)(BUF_SIZE - (pBuf - szBuf));
-				if (iRem > 1) {
-					strncpy_s(pBuf, iRem, cExt, _TRUNCATE);
-					pBuf += strlen(pBuf) + 1;
-				}
-
-				m_vecReaderFunc.emplace_back(Utf8ToWide(cFunc));
+				m_vecReaderFunc.emplace_back(Utf8ToWide(u8szFunc));
 			}
 
-			if (cName) JS_FreeCString(ctx, cName);
-			if (cExt)  JS_FreeCString(ctx, cExt);
-			if (cFunc) JS_FreeCString(ctx, cFunc);
+			if (u8szCaption)	JS_FreeCString(ctx, u8szCaption);
+			if (u8szExt)		JS_FreeCString(ctx, u8szExt);
+			if (u8szFunc)		JS_FreeCString(ctx, u8szFunc);
 		}
-
-		if ((size_t)(pBuf - szBuf) < BUF_SIZE) {
-			*(pBuf++) = '\0';
-		}
+		
+		wstrFilter.push_back(L'\0');	// 最後の \0 で終端
 	}
 
-	int iSize = (int)(pBuf - szBuf);
-	m_szLogFilter = std::make_unique<wchar_t[]>(iSize);
-	memcpy_s(m_szLogFilter.get(), iSize, szBuf, iSize);
-
+	m_wstrLogFilter = std::move(wstrFilter);
 	return TRUE;
 }
 
 /*** ログリード複数ファイル対応版 *******************************************/
 
-#define FILTERBUF_SIZE	128
-
-BOOL CVsdFilter::FileOpenDialog(std::wstring &szOut, std::wstring &szReaderFunc){
+BOOL CVsdFilter::FileOpenDialog(std::wstring &wstrOut, std::wstring &wstrReaderFunc){
 	
-	wchar_t szBuf[BUF_SIZE];
+	wchar_t wszBuf[BUF_SIZE];
 	
 	// ログリーダ用フィルタ作成
-	if(m_szLogFilter == nullptr && CreateFilter() != TRUE){
+	if(m_wstrLogFilter.empty() && CreateLogFileNameFilter() != TRUE){
 		return FALSE;
 	}
 	
@@ -866,16 +845,16 @@ BOOL CVsdFilter::FileOpenDialog(std::wstring &szOut, std::wstring &szReaderFunc)
 	memset(&ofn, 0, sizeof(ofn));
 	
 	ofn.lStructSize	= sizeof(ofn);
-	ofn.lpstrFilter	= m_szLogFilter.get();
-	ofn.lpstrFile	= szBuf;
+	ofn.lpstrFilter	= m_wstrLogFilter.c_str();
+	ofn.lpstrFile	= wszBuf;
 	ofn.nMaxFile	= BUF_SIZE;
 	ofn.Flags		= OFN_EXPLORER | OFN_ALLOWMULTISELECT | OFN_FILEMUSTEXIST | OFN_HIDEREADONLY;
-	*szBuf			= '\0';
+	*wszBuf			= '\0';
 	
 	if(!GetOpenFileName(&ofn)) return FALSE;
 	
 	// ファイル名を '/' で連結
-	wchar_t *p = szBuf;
+	wchar_t *p = wszBuf;
 	
 	while(1){
 		p = wcschr(p, L'\0');
@@ -884,18 +863,18 @@ BOOL CVsdFilter::FileOpenDialog(std::wstring &szOut, std::wstring &szReaderFunc)
 		++p;
 	}
 	
-	szOut = szBuf;
-	szReaderFunc = ofn.nFilterIndex >= 2 ? m_vecReaderFunc[ofn.nFilterIndex - 2] : L"";
+	wstrOut = wszBuf;
+	wstrReaderFunc = ofn.nFilterIndex >= 2 ? m_vecReaderFunc[ofn.nFilterIndex - 2] : L"";
 	return TRUE;
 }
 
 /*** 設定ロード *************************************************************/
 
-bool CVsdFilter::ConfigLoad(const wchar_t *szFileName){
+bool CVsdFilter::ConfigLoad(const wchar_t *wszFileName){
 	
 	bool ret;
 	
-	if(!(ret = m_Param.Load(szFileName))) return ret;
+	if(!(ret = m_Param.Load(wszFileName))) return ret;
 	
 	// AvuUti 設定にコピー
 	#define DEF_PARAM_TRK(name, type, var, ...)	filter->track[ID_TRK_##name] = g_pVsd->m_Param.var;
@@ -906,23 +885,23 @@ bool CVsdFilter::ConfigLoad(const wchar_t *szFileName){
 	for(auto i : m_Param.m_Mark) SetFrameMark(i);
 	m_bCalcLapTimeReq = true;
 	
-	if(m_Param.m_strSkinFile.empty()) m_Param.m_strSkinFile = WIDEN(DEFAULT_SKIN);
-	SetSkinFileDir(m_Param.m_strSkinFile);
+	if(m_Param.m_wstrSkinFile.empty()) m_Param.m_wstrSkinFile = WIDEN(DEFAULT_SKIN);
+	SetSkinFileDir(m_Param.m_wstrSkinFile);
 	
 	return true;
 }
 
-void CVsdFilter::SetSkinName(const wchar_t *szSkinFile, HWND hwnd){
+void CVsdFilter::SetSkinName(const wchar_t *wszSkinFile, HWND hwnd){
 	DeleteScript();
-	SetSkinFileDir(szSkinFile);
+	SetSkinFileDir(wszSkinFile);
 	
 	// skin 名をダイアログに設定
-	SetWindowText(GetDlgItem(hwnd, ID_COMBO_SEL_SKIN), m_Param.m_strSkinFile.c_str());
+	SetWindowText(GetDlgItem(hwnd, ID_COMBO_SEL_SKIN), m_Param.m_wstrSkinFile.c_str());
 }
 
 /*** config セーブ **********************************************************/
 
-bool CVsdFilter::ConfigSave(const wchar_t *szFileName){
+bool CVsdFilter::ConfigSave(const wchar_t *wszFileName){
 	
 	// 手動ラップ計測マーク出力
 	m_Param.m_Mark.clear();
@@ -939,7 +918,7 @@ bool CVsdFilter::ConfigSave(const wchar_t *szFileName){
 	}
 	
 	return m_Param.Save(
-		szFileName,
+		wszFileName,
 		AnsiToWide(fileinfo->name).c_str(),
 		fileinfo->video_rate, fileinfo->video_scale
 	);
@@ -949,7 +928,8 @@ bool CVsdFilter::ConfigSave(const wchar_t *szFileName){
 
 BOOL func_WndProc(HWND hwnd,UINT message,WPARAM wparam,LPARAM lparam,void *editp,FILTER *filter){
 	
-	char	szBuf[MAX_PATH + 1];
+	wchar_t	wszBuf[MAX_PATH + 1];
+	char	*szBuf = (char *)wszBuf;
 	int		iFrame;
 	
 	//	TRUEを返すと全体が再描画される
@@ -1053,16 +1033,16 @@ BOOL func_WndProc(HWND hwnd,UINT message,WPARAM wparam,LPARAM lparam,void *editp
 				CPushDir push_dir(StrTokFile(AnsiToWide(szBuf), STF_PATH2).c_str());
 				
 				if(
-					!g_pVsd->m_Param.m_strLapChart.empty() &&
-					g_pVsd->LapChartRead(g_pVsd->m_Param.m_strLapChart.c_str())
+					!g_pVsd->m_Param.m_wstrLapChart.empty() &&
+					g_pVsd->LapChartRead(g_pVsd->m_Param.m_wstrLapChart.c_str())
 				){
 					filter->exfunc->filter_window_update(filter);
-					SetWindowText(GetDlgItem(hwnd, ID_EDIT_LOAD_LAPCHART), g_pVsd->m_Param.m_strLapChart.c_str());
+					SetWindowText(GetDlgItem(hwnd, ID_EDIT_LOAD_LAPCHART), g_pVsd->m_Param.m_wstrLapChart.c_str());
 					g_pVsd->DeleteScript();
 				}
 				
 				// ログリード
-				if(!g_pVsd->m_Param.m_strLogFile.empty()){
+				if(!g_pVsd->m_Param.m_wstrLogFile.empty()){
 					DebugCmd(
 						UINT	uTimer = GetTickCount();
 						DebugMsgD("VSD Log read start\n");
@@ -1073,7 +1053,7 @@ BOOL func_WndProc(HWND hwnd,UINT message,WPARAM wparam,LPARAM lparam,void *editp
 					DebugCmd(DebugMsgD("VSD Log read time = %d\n", GetTickCount() - uTimer);)
 				}
 				
-				if(!g_pVsd->m_Param.m_strGPSLogFile.empty()){
+				if(!g_pVsd->m_Param.m_wstrGPSLogFile.empty()){
 					DebugCmd(
 						UINT	uTimer = GetTickCount();
 						DebugMsgD("GPS Log read start\n");
@@ -1084,8 +1064,8 @@ BOOL func_WndProc(HWND hwnd,UINT message,WPARAM wparam,LPARAM lparam,void *editp
 					DebugCmd(DebugMsgD("GPS Log read time = %d\n", GetTickCount() - uTimer);)
 				}
 				
-				if(!g_pVsd->m_Param.m_strSkinFile.empty()){
-					g_pVsd->SetSkinName(g_pVsd->m_Param.m_strSkinFile.c_str(), hwnd);
+				if(!g_pVsd->m_Param.m_wstrSkinFile.empty()){
+					g_pVsd->SetSkinName(g_pVsd->m_Param.m_wstrSkinFile.c_str(), hwnd);
 				}
 				
 				// 設定再描画
@@ -1100,7 +1080,7 @@ BOOL func_WndProc(HWND hwnd,UINT message,WPARAM wparam,LPARAM lparam,void *editp
 				return g_pVsd->ConfigSave(AnsiToWide(szBuf).c_str());
 			
 		  Case ID_BUTT_LOAD_LOG:	// .log ロード
-			if(g_pVsd->FileOpenDialog(g_pVsd->m_Param.m_strLogFile, g_pVsd->m_Param.m_strLogFileReader)){
+			if(g_pVsd->FileOpenDialog(g_pVsd->m_Param.m_wstrLogFile, g_pVsd->m_Param.m_wstrLogFileReader)){
 				if(g_pVsd->ReadVsdLog(hwnd)){
 					// 設定再描画
 					filter->exfunc->filter_window_update(filter);
@@ -1112,7 +1092,7 @@ BOOL func_WndProc(HWND hwnd,UINT message,WPARAM wparam,LPARAM lparam,void *editp
 			}
 			
 		  Case ID_BUTT_LOAD_GPS:	// GPS ログロード
-			if(g_pVsd->FileOpenDialog(g_pVsd->m_Param.m_strGPSLogFile, g_pVsd->m_Param.m_strGPSLogFileReader)){
+			if(g_pVsd->FileOpenDialog(g_pVsd->m_Param.m_wstrGPSLogFile, g_pVsd->m_Param.m_wstrGPSLogFileReader)){
 				if(g_pVsd->ReadGPSLog(hwnd)){
 					// 設定再描画
 					filter->exfunc->filter_window_update(filter);
@@ -1125,9 +1105,9 @@ BOOL func_WndProc(HWND hwnd,UINT message,WPARAM wparam,LPARAM lparam,void *editp
 				filter->exfunc->dlg_get_load_name(szBuf, (LPSTR)FILE_LAPCHART_EXT, nullptr) &&
 				g_pVsd->LapChartRead(AnsiToWide(szBuf).c_str())
 			){
-				g_pVsd->m_Param.m_strLapChart = AnsiToWide(szBuf);
+				g_pVsd->m_Param.m_wstrLapChart = AnsiToWide(szBuf);
 				filter->exfunc->filter_window_update(filter);
-				SetWindowText(GetDlgItem(hwnd, ID_EDIT_LOAD_LAPCHART), g_pVsd->m_Param.m_strLapChart.c_str());
+				SetWindowText(GetDlgItem(hwnd, ID_EDIT_LOAD_LAPCHART), g_pVsd->m_Param.m_wstrLapChart.c_str());
 				g_pVsd->m_bCalcLapTimeReq = TRUE;
 				g_pVsd->DeleteScript();
 			}
@@ -1153,20 +1133,21 @@ BOOL func_WndProc(HWND hwnd,UINT message,WPARAM wparam,LPARAM lparam,void *editp
 					// ダイアログがキャンセルされた
 					if(!filter->exfunc->dlg_get_load_name(szBuf, (LPSTR)FILE_SKIN_EXT, nullptr)){
 						// とりあえず，直前の skin 名をそのままコピーしとく
-						//strcpy(szBuf, g_pVsd->m_Param.m_strSkinFile);
-						//SetWindowText(hWndCombo, g_pVsd->m_Param.m_strSkinFile);
+						//strcpy(szBuf, g_pVsd->m_Param.m_wstrSkinFile);
+						//SetWindowText(hWndCombo, g_pVsd->m_Param.m_wstrSkinFile);
 						// 何しても無駄だった...
 						return TRUE;
 					}
 					
-					SendMessage(hWndCombo, CB_INSERTSTRING, 0, (LPARAM)szBuf);
+					std::wstring wstrSkinFile = AnsiToWide(szBuf);
+					SendMessage(hWndCombo, CB_INSERTSTRING, 0, (LPARAM)wstrSkinFile.c_str());
 					SendMessage(hWndCombo, CB_SETCURSEL, 0, 0);
 				}else{
 					// スキンがドロップダウンリストから選択された
-					SendMessage(hWndCombo, CB_GETLBTEXT, i, (LPARAM)szBuf);
+					SendMessage(hWndCombo, CB_GETLBTEXT, i, (LPARAM)wszBuf);
+					g_pVsd->SetSkinName(wszBuf, hwnd);
 				}
 				
-				g_pVsd->SetSkinName(AnsiToWide(szBuf).c_str(), hwnd);
 				filter->exfunc->filter_window_update(filter);	// 設定再描画
 			}
 		  Default:

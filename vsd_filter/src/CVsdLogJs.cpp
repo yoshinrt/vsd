@@ -50,13 +50,13 @@ CVsdLogJs::CVsdLogJs(CVsdFilter* pVsd) : m_pVsd(pVsd){
 
 	// m_Logs の全キーに対して getter のみを持つ列挙可能プロパティを定義
 	for (auto it = m_Logs.begin(); it != m_Logs.end(); ++it) {
-		const char* szKey = it->first.c_str();
-		JSAtom atomKey = JS_NewAtom(ctx, szKey);
+		const char* u8szKey = it->first.c_str();
+		JSAtom atomKey = JS_NewAtom(ctx, u8szKey);
 		if (atomKey == JS_ATOM_NULL) continue;
 
 		JSValue funcData[2] = {
 			valSelf,
-			JS_NewString(ctx, szKey)
+			JS_NewString(ctx, u8szKey)
 		};
 
 		JSValue getterVal = JS_NewCFunctionData(ctx, logPropGetter, 0, PROP_VAL, 2, funcData);
@@ -106,12 +106,12 @@ JSValue CVsdLogJs::logPropGetter(JSContext* ctx, JSValueConst this_val, int argc
 		return JS_UNDEFINED;
 	}
 
-	const char* szProp = JS_ToCString(ctx, func_data[1]);
-	if (!szProp) {
+	const char* u8szProp = JS_ToCString(ctx, func_data[1]);
+	if (!u8szProp) {
 		return JS_UNDEFINED;
 	}
 
-	CLog* pElem = pSelf->GetLog(szProp);
+	CLog* pElem = pSelf->GetLog(u8szProp);
 	if(!pElem) return JS_UNDEFINED;
 
 	double dVal = NaN;
@@ -126,7 +126,7 @@ JSValue CVsdLogJs::logPropGetter(JSContext* ctx, JSValueConst this_val, int argc
 		dVal = pElem->GetMin();
 	}
 
-	JS_FreeCString(ctx, szProp);
+	JS_FreeCString(ctx, u8szProp);
 	return isnan(dVal) ? JS_UNDEFINED : JS_NewFloat64(ctx, dVal);
 }
 
@@ -150,12 +150,12 @@ JSValue CVsdLogJs::fnValueOfIndex(JSContext* ctx, JSValueConst this_val, int arg
 
 /*** 位置指定ログアクセス ***************************************************/
 
-double CVsdLogJs::AccessLog(const std::string& strKey, double dFrameCnt) {
+double CVsdLogJs::AccessLog(const std::string& u8strKey, double dFrameCnt) {
 	double dRet;
 
 	if (
 		m_pVsd->m_VsdLog &&
-		!_isnan(dRet = m_pVsd->m_VsdLog->Get(strKey.c_str(),
+		!_isnan(dRet = m_pVsd->m_VsdLog->Get(u8strKey.c_str(),
 			m_pVsd->m_VsdLog->GetIndex(dFrameCnt,
 				&m_pVsd->m_Param.m_iVideoStart,
 				&m_pVsd->m_Param.m_iVsdStart,
@@ -166,7 +166,7 @@ double CVsdLogJs::AccessLog(const std::string& strKey, double dFrameCnt) {
 
 	if (
 		m_pVsd->m_GpsLog &&
-		!_isnan(dRet = m_pVsd->m_GpsLog->Get(strKey.c_str(),
+		!_isnan(dRet = m_pVsd->m_GpsLog->Get(u8strKey.c_str(),
 			m_pVsd->m_GpsLog->GetIndex(dFrameCnt,
 				&m_pVsd->m_Param.m_iVideoStart,
 				&m_pVsd->m_Param.m_iGpsStart,

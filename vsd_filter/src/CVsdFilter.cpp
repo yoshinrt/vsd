@@ -34,8 +34,8 @@ void CVsdFilter::Constructor(void){
 	SetPluginDir();
 	
 	// SkinDir セット
-	SetSkinFileDir(m_Param.m_strSkinFile);
-	m_Param.m_strSkinFile = WIDEN(DEFAULT_SKIN);
+	SetSkinFileDir(m_Param.m_wstrSkinFile);
+	m_Param.m_wstrSkinFile = WIDEN(DEFAULT_SKIN);
 	
 	m_Script	= nullptr;
 	
@@ -61,12 +61,12 @@ void CVsdFilter::Destructor(void){
 
 /*** ログリード ************************************************************/
 
-int CVsdFilter::ReadLog(std::unique_ptr<CVsdLog> &pLog, LPCWSTR szFileName, LPCWSTR szReaderFunc){
+int CVsdFilter::ReadLog(std::unique_ptr<CVsdLog> &pLog, LPCWSTR wszFileName, LPCWSTR wszReaderFunc){
 	pLog = std::make_unique<CVsdLog>(this);
 	
 	std::unique_ptr<CLapLog> pLapLog;
 	
-	int iRet = pLog->ReadLog(szFileName, szReaderFunc, pLapLog);
+	int iRet = pLog->ReadLog(wszFileName, wszReaderFunc, pLapLog);
 	if(iRet){
 		if(pLog->m_pLogLongitude)
 			pLog->RotateMap(m_Param.m_iMapAngle * (-ToRAD / 10));
@@ -307,7 +307,7 @@ std::unique_ptr<CLapLog> CVsdFilter::CreateLapTimeAuto(void){
 
 constexpr auto NAME_BUF_SIZE = 64;
 
-int CVsdFilter::LapChartRead(const wchar_t *szFileName){
+int CVsdFilter::LapChartRead(const wchar_t *wszFileName){
 	
 	// 既に優先度の高い Log があればリターン (今はない)
 	if(m_LapLog && m_LapLog->m_iLapMode > LAPMODE_CHART){
@@ -315,7 +315,7 @@ int CVsdFilter::LapChartRead(const wchar_t *szFileName){
 	}
 	
 	auto pLapLog = std::make_unique<CLapLogAll>(this);
-	int iRet = pLapLog->LapChartRead(szFileName);
+	int iRet = pLapLog->LapChartRead(wszFileName);
 	if(iRet == 0){
 		return 0;
 	}
@@ -353,9 +353,9 @@ void CVsdFilter::OpenConsole(void){
 	}
 }
 
-void CVsdFilter::Print(LPCWSTR szMsg){
+void CVsdFilter::Print(LPCWSTR wszMsg){
 	OpenConsole();
-	fputws(szMsg, stdout);
+	fputws(wszMsg, stdout);
 }
 
 /****************************************************************************/

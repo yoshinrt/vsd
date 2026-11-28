@@ -477,7 +477,7 @@ int CVsdFilter::DrawFont(int x, int y, WCHAR c, CVsdFont& Font, CPixelArg yc, CP
 
 /*** DrawText *************************************************************/
 
-void CVsdFilter::DrawText(int x, int y, LPCWSTR szMsg, CVsdFont& Font, CPixelArg yc, CPixelArg ycOutline){
+void CVsdFilter::DrawText(int x, int y, LPCWSTR wszMsg, CVsdFont& Font, CPixelArg yc, CPixelArg ycOutline){
 	
 	if(x != POS_DEFAULT) m_iTextPosX = x;
 	if(y != POS_DEFAULT) m_iTextPosY = y;
@@ -485,24 +485,24 @@ void CVsdFilter::DrawText(int x, int y, LPCWSTR szMsg, CVsdFont& Font, CPixelArg
 	x = m_iTextPosX;
 	
 	if(!IsClippedY(m_iTextPosY, m_iTextPosY + Font.GetHeight() - 1)){
-		for(int i = 0; szMsg[i]; ++i){
+		for(int i = 0; wszMsg[i]; ++i){
 			if(x > m_iClipX2) break;
-			x += DrawFont(x, m_iTextPosY, szMsg[i], Font, yc, ycOutline);
+			x += DrawFont(x, m_iTextPosY, wszMsg[i], Font, yc, ycOutline);
 		}
 	}
 	
 	m_iTextPosY += Font.GetHeight();
 }
 
-void CVsdFilter::DrawTextAlign(int x, int y, UINT uAlign, LPCWSTR szMsg, CVsdFont& Font, CPixelArg yc, CPixelArg ycOutline){
+void CVsdFilter::DrawTextAlign(int x, int y, UINT uAlign, LPCWSTR wszMsg, CVsdFont& Font, CPixelArg yc, CPixelArg ycOutline){
 	
 	if(x != POS_DEFAULT) m_iTextPosX = x;
 	if(y != POS_DEFAULT) m_iTextPosY = y;
 	
 	if(uAlign & ALIGN_HCENTER){
-		x = m_iTextPosX - Font.GetTextWidth(szMsg) / 2;
+		x = m_iTextPosX - Font.GetTextWidth(wszMsg) / 2;
 	}else if(uAlign & ALIGN_RIGHT){
-		x = m_iTextPosX - Font.GetTextWidth(szMsg);
+		x = m_iTextPosX - Font.GetTextWidth(wszMsg);
 	}else{
 		x = m_iTextPosX;
 	}
@@ -516,9 +516,9 @@ void CVsdFilter::DrawTextAlign(int x, int y, UINT uAlign, LPCWSTR szMsg, CVsdFon
 	}
 	
 	if(!IsClippedY(y, y + Font.GetHeight() - 1)){
-		for(int i = 0; szMsg[i]; ++i){
+		for(int i = 0; wszMsg[i]; ++i){
 			if(x > m_iClipX2) break;
-			x += DrawFont(x, y, szMsg[i], Font, yc, ycOutline);
+			x += DrawFont(x, y, wszMsg[i], Font, yc, ycOutline);
 		}
 	}
 	
@@ -846,8 +846,8 @@ void CVsdFilter::PutImage(
 
 void CVsdFilter::DrawGraphSingle(
 	int x1, int y1, int x2, int y2,
-	const std::string& strKey,
-	LPCWSTR szFormat,
+	const std::string& u8strKey,
+	LPCWSTR wszFormat,
 	CVsdFont& Font,
 	CPixelArg yc
 ){
@@ -855,9 +855,9 @@ void CVsdFilter::DrawGraphSingle(
 	CLog	*pData;
 	
 	// key から log を探す
-	if(m_VsdLog && (pData = m_VsdLog->GetLog(strKey))){
+	if(m_VsdLog && (pData = m_VsdLog->GetLog(u8strKey))){
 		pLog = m_VsdLog.get();
-	}else if(m_GpsLog && (pData = m_GpsLog->GetLog(strKey))){
+	}else if(m_GpsLog && (pData = m_GpsLog->GetLog(u8strKey))){
 		pLog = m_GpsLog.get();
 	}else{
 		// 有効な Log がないので帰る
@@ -866,13 +866,13 @@ void CVsdFilter::DrawGraphSingle(
 	
 	DrawGraphSub(
 		x1, y1, x2, y2,
-		szFormat, Font, yc, *pLog, *pData
+		wszFormat, Font, yc, *pLog, *pData
 	);
 }
 
 void CVsdFilter::DrawGraphSub(
 	int x1, int y1, int x2, int y2,
-	LPCWSTR szFormat,
+	LPCWSTR wszFormat,
 	CVsdFont& Font,
 	CPixelArg yc,
 	CVsdLog& Log,
@@ -883,7 +883,7 @@ void CVsdFilter::DrawGraphSub(
 	
 	int		iPrevY = INVALID_INT;
 	double	dVal;
-	WCHAR	szBuf[SPRINTF_BUF];
+	WCHAR	wszBuf[SPRINTF_BUF];
 	
 	int		iTime0 = Log.GetTime() - (int)((iWidth / 2) * GRAPH_SCALE);
 	int		iIndex = -1;
@@ -918,11 +918,11 @@ void CVsdFilter::DrawGraphSub(
 				yc
 			);
 			
-			swprintf(szBuf, sizeof(szBuf) / sizeof(*szBuf), szFormat, dVal);
+			swprintf(wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), wszFormat, dVal);
 			DrawText(
 				x + 10,
 				iPosY - 10 - Font.GetHeight(),
-				szBuf, Font, yc
+				wszBuf, Font, yc
 			);
 		}
 	}
@@ -1271,7 +1271,7 @@ void CVsdFilter::DrawMapPosition(
 		
 		DrawTextAlign(
 			x, y, ALIGN_VCENTER | ALIGN_HCENTER,
-			pLap->m_strName[pLap->m_iAllGapInfo[i] & 0xFF].c_str(), Font, ycFont, ycOutline
+			pLap->m_wstrName[pLap->m_iAllGapInfo[i] & 0xFF].c_str(), Font, ycFont, ycOutline
 		);
 	}
 	
@@ -1405,7 +1405,7 @@ void CVsdFilter::DrawLapTime(
 	int x, int y, UINT uAlign, CVsdFont& Font,
 	CPixelArg yc, CPixelArg ycBest, CPixelArg ycPlus, CPixelArg ycOutline
 ){
-	WCHAR	szBuf[SPRINTF_BUF];
+	WCHAR	wszBuf[SPRINTF_BUF];
 	
 	if(!DispLap() || !m_LapLog) return;
 	
@@ -1426,12 +1426,12 @@ void CVsdFilter::DrawLapTime(
 	
 	if(m_LapLog->m_iCurTime != TIME_NONE){
 		swprintf(
-			szBuf, sizeof(szBuf) / sizeof(*szBuf), L"Time%2d'%02d.%03d",
+			wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"Time%2d'%02d.%03d",
 			m_LapLog->m_iCurTime / 60000,
 			m_LapLog->m_iCurTime / 1000 % 60,
 			m_LapLog->m_iCurTime % 1000
 		);
-		DrawTextAlign(POS_DEFAULT, POS_DEFAULT, uAlign, szBuf, Font, yc, ycOutline);
+		DrawTextAlign(POS_DEFAULT, POS_DEFAULT, uAlign, wszBuf, Font, yc, ycOutline);
 		
 		if(m_LapLog->m_iDiffTime != TIME_NONE){
 			/*** ベストとの車間距離表示 - ***/
@@ -1439,13 +1439,13 @@ void CVsdFilter::DrawLapTime(
 			if(m_LapLog->m_iDiffTime < 0) m_LapLog->m_iDiffTime = -m_LapLog->m_iDiffTime;
 			
 			swprintf(
-				szBuf, sizeof(szBuf) / sizeof(*szBuf), L"    %c%d'%02d.%03d",
+				wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"    %c%d'%02d.%03d",
 				bSign ? '-' : '+',
 				m_LapLog->m_iDiffTime / 60000,
 				m_LapLog->m_iDiffTime / 1000 % 60,
 				m_LapLog->m_iDiffTime % 1000
 			);
-			DrawTextAlign(POS_DEFAULT, POS_DEFAULT, uAlign, szBuf, Font, bSign ? ycBest : ycPlus, ycOutline);
+			DrawTextAlign(POS_DEFAULT, POS_DEFAULT, uAlign, wszBuf, Font, bSign ? ycBest : ycPlus, ycOutline);
 		}else{
 			m_iTextPosY += Font.GetHeight();
 		}
@@ -1462,12 +1462,12 @@ void CVsdFilter::DrawLapTime(
 		
 		// Best 表示
 		swprintf(
-			szBuf, sizeof(szBuf) / sizeof(*szBuf), L"Best%2d'%02d.%03d",
+			wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"Best%2d'%02d.%03d",
 			m_LapLog->m_iBestTime / 60000,
 			m_LapLog->m_iBestTime / 1000 % 60,
 			m_LapLog->m_iBestTime % 1000
 		);
-		DrawTextAlign(POS_DEFAULT, POS_DEFAULT, uAlign, szBuf, Font, yc, ycOutline);
+		DrawTextAlign(POS_DEFAULT, POS_DEFAULT, uAlign, wszBuf, Font, yc, ycOutline);
 		
 		// Lapタイム表示
 		DrawLapTimeLog(
@@ -1485,7 +1485,7 @@ void CVsdFilter::DrawLapTimeLog(
 	CPixelArg yc, CPixelArg ycBest, CPixelArg ycOutline
 ){
 	int	i;
-	WCHAR	szBuf[SPRINTF_BUF];
+	WCHAR	wszBuf[SPRINTF_BUF];
 	
 	if(!DispLap() || !m_LapLog) return;
 	
@@ -1521,14 +1521,14 @@ void CVsdFilter::DrawLapTimeLog(
 	if(iLapIdxStart >= 0) for(; iLapIdxStart <= iLapIdxEnd; ++iLapIdxStart){
 		if(m_LapLog->m_Lap[iLapIdxStart].iTime != 0){
 			swprintf(
-				szBuf, sizeof(szBuf) / sizeof(*szBuf), L"%3d%3d'%02d.%03d",
+				wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"%3d%3d'%02d.%03d",
 				m_LapLog->m_Lap[iLapIdxStart].uLap,
 				m_LapLog->m_Lap[iLapIdxStart].iTime / 60000,
 				m_LapLog->m_Lap[iLapIdxStart].iTime / 1000 % 60,
 				m_LapLog->m_Lap[iLapIdxStart].iTime % 1000
 			);
 			DrawTextAlign(
-				POS_DEFAULT, POS_DEFAULT, uAlign, szBuf, Font,
+				POS_DEFAULT, POS_DEFAULT, uAlign, wszBuf, Font,
 				m_LapLog->m_iBestTime == m_LapLog->m_Lap[iLapIdxStart].iTime ? ycBest : yc,
 				ycOutline
 			);
@@ -1554,7 +1554,7 @@ void CVsdFilter::DrawRaceLapTime(
 	int x, int y, UINT uAlign, int iNum, CVsdFont& Font,
 	CPixelArg yc, CPixelArg ycOutline
 ){
-	WCHAR	szBuf[SPRINTF_BUF];
+	WCHAR	wszBuf[SPRINTF_BUF];
 	
 	// ラップチャートを未リードならリターン
 	if(!m_LapLog || m_LapLog->m_iLapMode != LAPMODE_CHART) return;
@@ -1562,9 +1562,9 @@ void CVsdFilter::DrawRaceLapTime(
 	CLapLogAll *pLap = reinterpret_cast<CLapLogAll *>(m_LapLog.get());
 	
 	if(iNum == 0){
-		iNum = (int)pLap->m_strName.size();
+		iNum = (int)pLap->m_wstrName.size();
 	}else if(iNum < 0){
-		iNum = (int)pLap->m_strName.size() < -iNum ? (int)pLap->m_strName.size() : -iNum;
+		iNum = (int)pLap->m_wstrName.size() < -iNum ? (int)pLap->m_wstrName.size() : -iNum;
 	}
 	
 	// x, y 補正
@@ -1608,27 +1608,27 @@ void CVsdFilter::DrawRaceLapTime(
 		if(iCar < 0) break;
 		
 		// pos
-		swprintf(szBuf, sizeof(szBuf) / sizeof(*szBuf), L"%d", i + 1);
+		swprintf(wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"%d", i + 1);
 		DrawTextAlign(
 			x + RACELAP_POS_W * Font.GetWidth() - 1, y, ALIGN_TOP | ALIGN_RIGHT,
-			szBuf, Font, yc, ycOutline
+			wszBuf, Font, yc, ycOutline
 		);
 		
 		// name
 		DrawTextAlign(
 			x + RACELAP_CAR_L * Font.GetWidth(), y, ALIGN_TOP | ALIGN_LEFT,
-			pLap->m_strName[iCar].c_str(), Font, yc, ycOutline
+			pLap->m_wstrName[iCar].c_str(), Font, yc, ycOutline
 		);
 		
 		// Lap#
 		if(pLap->m_iAllLapIdx[iCar] < (int)pLap->m_LapTable[iCar].size() - 1){
-			swprintf(szBuf, sizeof(szBuf) / sizeof(*szBuf), L"%d", pLap->m_iAllLapIdx[iCar] + 1);
+			swprintf(wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"%d", pLap->m_iAllLapIdx[iCar] + 1);
 		}else{
-			swprintf(szBuf, sizeof(szBuf) / sizeof(*szBuf), L"F%d", pLap->m_iAllLapIdx[iCar]);
+			swprintf(wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"F%d", pLap->m_iAllLapIdx[iCar]);
 		}
 		DrawTextAlign(
 			x + RACELAP_LAP_R * Font.GetWidth() - 1, y, ALIGN_TOP | ALIGN_RIGHT,
-			szBuf, Font, yc, ycOutline
+			wszBuf, Font, yc, ycOutline
 		);
 		
 		// Time
@@ -1643,13 +1643,13 @@ void CVsdFilter::DrawRaceLapTime(
 		if(i){
 			if(iLap >= 0){
 				int iGap = pLap->GetGap(iCar);
-				swprintf(szBuf, sizeof(szBuf) / sizeof(*szBuf), L"%d.%03d",
+				swprintf(wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"%d.%03d",
 					iGap / 1000, iGap % 1000
 				);
 			}
 			DrawTextAlign(
 				x + RACELAP_GAP_R * Font.GetWidth() - 1, y, ALIGN_TOP | ALIGN_RIGHT,
-				iLap >= 0 ? szBuf : L"-.---", Font, yc, ycOutline
+				iLap >= 0 ? wszBuf : L"-.---", Font, yc, ycOutline
 			);
 		}
 		y += Font.GetHeight();
@@ -1668,7 +1668,7 @@ void CVsdFilter::DrawRoundMeterScaleSub(
 ){
 	int	i;
 	int	iValRange = iMaxVal - iMinVal;
-	WCHAR	szBuf[SPRINTF_BUF];
+	WCHAR	wszBuf[SPRINTF_BUF];
 	
 	int iDegRange	= (iMaxDeg + 360 - iMinDeg) % 360;
 	if(iDegRange == 0) iDegRange = 360;
@@ -1711,12 +1711,12 @@ void CVsdFilter::DrawRoundMeterScaleSub(
 			
 			// メーターパネル目盛り数値
 			if(iDegRange != 360 || i != iMaxVal * iLine2Cnt / iStep){
-				swprintf(szBuf, sizeof(szBuf) / sizeof(*szBuf), L"%d", iStep * i / iLine2Cnt);
+				swprintf(wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"%d", iStep * i / iLine2Cnt);
 				DrawTextAlign(
 					(int)(cos(dAngle) * iRNum) + iCx,
 					(int)(sin(dAngle) * iRNum) + iCy,
 					ALIGN_HCENTER | ALIGN_VCENTER,
-					szBuf, Font, ycNum
+					wszBuf, Font, ycNum
 				);
 			}
 		}else{
@@ -1744,7 +1744,7 @@ void CVsdFilter::DrawLinearMeterScaleSub(
 	int iNumPos, CPixelArg ycNum, CVsdFont& Font
 ){
 	int	i;
-	WCHAR	szBuf[SPRINTF_BUF];
+	WCHAR	wszBuf[SPRINTF_BUF];
 	
 	/*** メーターパネル ***/
 	
@@ -1782,12 +1782,12 @@ void CVsdFilter::DrawLinearMeterScaleSub(
 				DrawLine(iX + iPos, iY, iX + iPos, iY + iLineLen1, ycLine1, iLineWidth1);
 			}
 			// メーターパネル目盛り数値
-			swprintf(szBuf, sizeof(szBuf) / sizeof(*szBuf), L"%d", iStep * i / iLine2Cnt);
+			swprintf(wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"%d", iStep * i / iLine2Cnt);
 			
 			if(uFlag & LMS_VERTICAL){
-				DrawTextAlign(iX + iNumPos, iY + iPos, uFlag, szBuf, Font, ycNum);
+				DrawTextAlign(iX + iNumPos, iY + iPos, uFlag, wszBuf, Font, ycNum);
 			}else{
-				DrawTextAlign(iX + iPos, iY + iNumPos, uFlag, szBuf, Font, ycNum);
+				DrawTextAlign(iX + iPos, iY + iNumPos, uFlag, wszBuf, Font, ycNum);
 			}
 		}else{
 			// 小目盛り
@@ -1818,7 +1818,7 @@ BOOL CVsdFilter::DrawVSD(void){
 		if(m_Script) DeleteScript();
 		
 		// フォントサイズ初期化
-		m_pFont = std::make_unique<CVsdFont>(DEFAULT_FONT, 18, CVsdFont::ATTR_OUTLINE | CVsdFont::ATTR_NOANTIALIAS);
+		m_pFont = std::make_unique<CVsdFont>(WIDEN(DEFAULT_FONT), 18, CVsdFont::ATTR_OUTLINE | CVsdFont::ATTR_NOANTIALIAS);
 	}
 	
 	// ログ位置の計算
@@ -1869,12 +1869,12 @@ BOOL CVsdFilter::DrawVSD(void){
 	
 	// スクリプト実行
 	DebugMsgD(":DrawVSD():Running script... %X\n", GetCurrentThreadId());
-	if(!m_Script && !m_Param.m_strSkinFile.empty()){
+	if(!m_Script && !m_Param.m_wstrSkinFile.empty()){
 		m_Script = std::make_unique<CScript>(this);
 		m_LogJs = std::make_unique<CVsdLogJs>(this);
 
 		if(m_Script->RunFile(L"_system/InitSkin.js") == ERR_OK){
-			m_Script->RunFile(m_Param.m_strSkinFile.c_str());
+			m_Script->RunFile(m_Param.m_wstrSkinFile.c_str());
 			
 			if(m_Script->m_uError == ERR_OK){
 				m_Script->Call<void>("Initialize");

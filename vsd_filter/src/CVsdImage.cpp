@@ -68,7 +68,7 @@ void CVsdImage::Dispose(){
 		m_CondVar.wait(lock, [this]{ return !m_bLoading; });
 	}
 
-	m_FileName.clear();
+	m_wstrFileName.clear();
 	m_ImgBuf.clear();
 }
 
@@ -83,13 +83,13 @@ void CVsdImage::Clone(const CVsdImage *pOrg){
 	m_iRawHeight = pOrg->m_iRawHeight;
 	m_iOffsX     = pOrg->m_iOffsX;
 	m_iOffsY     = pOrg->m_iOffsY;
-	m_FileName   = pOrg->m_FileName;
+	m_wstrFileName   = pOrg->m_wstrFileName;
 	m_ImgBuf     = pOrg->m_ImgBuf;
 }
 
 /*** イメージのロード *******************************************************/
 
-UINT CVsdImage::Load(LPCWSTR szFileName, UINT uFlag){
+UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 	
 	//-------------------------------------------------------------
 	// 画像の読み込み
@@ -112,22 +112,22 @@ UINT CVsdImage::Load(LPCWSTR szFileName, UINT uFlag){
 	void*		pBuffer		= nullptr;
 	
 	if(
-		wcsncmp(szFileName, L"http://",  7) == 0 ||
-		wcsncmp(szFileName, L"https://", 8) == 0
+		wcsncmp(wszFileName, L"http://",  7) == 0 ||
+		wcsncmp(wszFileName, L"https://", 8) == 0
 	){
 		if(uFlag & IMG_INET_ASYNC){
 			// 非同期読み込みなのでスレッド起動
 			{
 				std::lock_guard<std::mutex> lock(m_Mutex);
-				m_FileName = szFileName;
+				m_wstrFileName = wszFileName;
 				m_bLoading = true;
 			}
 			
 			std::thread LoadThread([this]{
-				Load(m_FileName.c_str());
+				Load(m_wstrFileName.c_str());
 				{
 					std::lock_guard<std::mutex> lock(m_Mutex);
-					m_FileName.clear();
+					m_wstrFileName.clear();
 					m_bLoading = false;
 				}
 				m_CondVar.notify_all();
@@ -161,17 +161,17 @@ UINT CVsdImage::Load(LPCWSTR szFileName, UINT uFlag){
 						)
 					) && (
 						/* URLのオープン */
-						hFile = InternetOpenUrlW(hInternet, szFileName, nullptr, 0, 0, 0)
+						hFile = InternetOpenUrlW(hInternet, wszFileName, nullptr, 0, 0, 0)
 					)
 				)
 			){
 				#ifdef DEBUG
 					DWORD	dwError = GetLastError();
-					WCHAR	szBuffer[1024];
+					WCHAR	wszBuffer[1024];
 					DWORD	dwBufferLength = 1024;
 					InternetGetLastResponseInfoW(
 						&dwError,
-						szBuffer,
+						wszBuffer,
 						&dwBufferLength
 					);
 				#endif
@@ -225,7 +225,7 @@ UINT CVsdImage::Load(LPCWSTR szFileName, UINT uFlag){
 	}else{
 		//--- 画像ファイルを開く
 		//  【対応画像形式】  BMP, JPEG, PNG, GIF, TIFF, WMF, EMF
-		pBitmap = Gdiplus::Bitmap::FromFile(szFileName);
+		pBitmap = Gdiplus::Bitmap::FromFile(wszFileName);
 	}
 	
 	if(pBitmap && pBitmap->GetLastStatus() == Gdiplus::Ok){

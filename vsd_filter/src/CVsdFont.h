@@ -25,9 +25,9 @@ class CFontGlyph {
 
 class CVsdFont {
   public:
-	CVsdFont(const char *szFontName, int iSize, UINT uAttr = 0);
-	CVsdFont(LPCWSTR szFontName, int iSize, UINT uAttr = 0);
-	CVsdFont(const std::string& FontName, int iSize, UINT uAttr = 0);
+	CVsdFont(const char *u8szFontName, int iSize, UINT uAttr = 0);
+	CVsdFont(LPCWSTR wszFontName, int iSize, UINT uAttr = 0);
+	CVsdFont(const std::string& u8strFontName, int iSize, UINT uAttr = 0);
 	/* !js_constructor
 		.constructor<const std::string&, int, UINT>()
 	*/
@@ -64,22 +64,22 @@ class CVsdFont {
 	
 	int GetW_Space(void){return m_iFontW_Space;}
 	
-	int GetTextWidth(LPCWSTR szMsg){	// !js_func
-		if(!szMsg) return 0;
+	int GetTextWidth(LPCWSTR wszMsg){	// !js_func
+		if(!wszMsg) return 0;
 		
 		if(m_uAttr & ATTR_FIXED){
-			return (int)wcslen(szMsg) * GetWidth();
+			return (int)wcslen(wszMsg) * GetWidth();
 		}
 		
 		int iWidth = 0;
-		for(int i = 0; szMsg[i]; ++i){
-			iWidth += ExistFont(szMsg[i]) ? FontGlyph(szMsg[i]).iCellIncX : m_iFontW_Space;
+		for(int i = 0; wszMsg[i]; ++i){
+			iWidth += ExistFont(wszMsg[i]) ? FontGlyph(wszMsg[i]).iCellIncX : m_iFontW_Space;
 		}
 		return iWidth;
 	}
 	
   private:
-	void CreateFont(const char *szFontName, int iSize, UINT uAttr);
+	void CreateFont(const wchar_t *wszFontName, int iSize, UINT uAttr);
 	void CreateFont(void);
 	
 	CFontGlyph& CreateFontGlyph(WCHAR c);

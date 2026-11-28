@@ -90,7 +90,7 @@ class CLapLogAll : public CLapLog {
 		m_iSearchStartIdx	= -1;
 	}
 	
-	std::vector<std::wstring>		m_strName;
+	std::vector<std::wstring>		m_wstrName;
 	std::vector<std::vector<int> >	m_LapTable;
 	std::vector<int>				m_iAllLapIdx;
 	std::vector<int>				m_iAllGapInfo;
@@ -123,7 +123,7 @@ class CLapLogAll : public CLapLog {
 	}
 	
 	std::vector<int>& CamCarLap(void){return m_LapTable[m_iCamCarIdx];}
-	int LapChartRead(const wchar_t *szFileName);
+	int LapChartRead(const wchar_t *wszFileName);
 	void MakeCamLapData(int iStartFrame, int iEndFrame);
 	void CalcLapInfo(int iFrameCnt, double dFPS);
 	
@@ -353,14 +353,14 @@ class CVsdLog {
 	double GetIndex(int iTime, int iPrevIdx = -1);
 	
 	#ifdef DEBUG
-		void Dump(const char *szFileName);
+ void Dump(const char *szFileName);
 	#endif
 	
 	BOOL IsDataExist(int iLogNum){
 		return 0 <= iLogNum && iLogNum < GetCnt();
 	}
 	
-	int ReadLog(LPCWSTR szFileName, LPCWSTR szReaderFunc, std::unique_ptr<CLapLog> &pLapLog);
+	int ReadLog(LPCWSTR wszFileName, LPCWSTR wszReaderFunc, std::unique_ptr<CLapLog> &pLapLog);
 	
 	static double GPSLogGetLength(
 		double dLong0, double dLati0,
@@ -378,14 +378,14 @@ class CVsdLog {
 	
 	// element 生成
 	
-	CLog *GenerateElement(const std::string& strKey, size_t size = 0);
+	CLog *GenerateElement(const std::string& u8strKey, size_t size = 0);
 	
 	// レコードコピー
 	void CopyRecord(int iTo, int iFrom);
 	
 	// CLog 取得
-	CLog *GetLog(const std::string& strKey){
-		auto itr = m_Logs.find(strKey);
+	CLog *GetLog(const std::string& u8strKey){
+		auto itr = m_Logs.find(u8strKey);
 		if(itr == m_Logs.end()){
 			return nullptr;
 		}
@@ -393,19 +393,19 @@ class CVsdLog {
 	}
 	
 	// set / get 関数
-	double Get(const std::string& strKey, double dIndex){
-		auto itr = m_Logs.find(strKey);
+	double Get(const std::string& u8strKey, double dIndex){
+		auto itr = m_Logs.find(u8strKey);
 		if(itr == m_Logs.end()) return NaN;	// 要素なし
 		return itr->second->Get(dIndex);
 	}
 	
-	double GetMin(const std::string& strKey){
-		CLog	*pLog = GetLog(strKey);
+	double GetMin(const std::string& u8strKey){
+		CLog	*pLog = GetLog(u8strKey);
 		return pLog ? pLog->GetMin() : NaN;
 	}
 	
-	double GetMax(const std::string& strKey){
-		CLog	*pLog = GetLog(strKey);
+	double GetMax(const std::string& u8strKey){
+		CLog	*pLog = GetLog(u8strKey);
 		return pLog ? pLog->GetMax() : NaN;
 	}
 	

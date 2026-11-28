@@ -37,30 +37,30 @@ CScript::~CScript(){
 /*** Exception メッセージ取得 ***********************************************/
 
 std::string CScript::ReportException(const qjsb::JSException& e){
-	std::string msg = e.what();
-	msg += e.stack();
-	return msg;
+	std::string u8strMsg = e.what();
+	u8strMsg += e.stack();
+	return u8strMsg;
 }
 
 /*** Print ******************************************************************/
 
-void CScript::Print(const std::string& msg){
-	CVsdFilter::Print(Utf8ToWide(msg).c_str());
+void CScript::Print(const std::string& u8strMsg){
+	CVsdFilter::Print(Utf8ToWide(u8strMsg).c_str());
 }
 
 int CScript::MessageBox(
-	const std::string& msg,
-	const std::string& caption,
+	const std::string& u8strMsg,
+	const std::string& u8strCaption,
 	UINT	uType
 ){
-	return ::MessageBox(nullptr, Utf8ToWide(msg).c_str(),
-		caption.empty() ? L"VSD filter JavaScript message" : Utf8ToWide(caption).c_str(),
+	return ::MessageBox(nullptr, Utf8ToWide(u8strMsg).c_str(),
+		u8strCaption.empty() ? L"VSD filter JavaScript message" : Utf8ToWide(u8strCaption).c_str(),
 		uType
 	);
 }
 
-void CScript::DebugPrint(const std::string& msg){
-	OutputDebugStringW(Utf8ToWide(msg).c_str());
+void CScript::DebugPrint(const std::string& u8strMsg){
+	OutputDebugStringW(Utf8ToWide(u8strMsg).c_str());
 }
 
 /*** JavaScript interface のセットアップ ************************************/
@@ -91,36 +91,36 @@ UINT CScript::Initialize(){
 
 /*** スクリプトファイルの実行 ***********************************************/
 
-UINT CScript::RunFile(LPCWSTR szFileName){
-	CPushDir push_dir(m_pVsd->m_szPluginDirW.c_str());
+UINT CScript::RunFile(LPCWSTR wszFileName){
+	CPushDir push_dir(m_pVsd->m_wstrPluginDir.c_str());
 	
-	std::string FileNameU8 = WideToUtf8(szFileName);
+	std::string u8strFileName = WideToUtf8(wszFileName);
 
-	m_ErrorMsg.clear();
+	m_u8strErrorMsg.clear();
 
 	if ((m_uError = Initialize()) != ERR_OK) {
 		return m_uError;
 	}
 
-	std::ifstream ifs(szFileName, std::ios::binary);
+	std::ifstream ifs(wszFileName, std::ios::binary);
 	if (!ifs) {
-		m_ErrorMsg = std::format("Failed to open script file: {}", FileNameU8);
+		m_u8strErrorMsg = std::format("Failed to open script file: {}", u8strFileName);
 		return m_uError = ERR_CANT_OPEN_FILE;
 	}
 
 	std::vector<char> source((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
 	if (source.empty()) {
-		m_ErrorMsg = std::format("Script file is empty: {}", FileNameU8);
+		m_u8strErrorMsg = std::format("Script file is empty: {}", u8strFileName);
 		return m_uError = ERR_SCRIPT;
 	}
 
 	source.push_back('\0');
 
 	try {
-		m_JsContext.eval(source.data(), FileNameU8);
+		m_JsContext.eval(source.data(), u8strFileName);
 	}
 	catch (const qjsb::JSException& e) {
-		m_ErrorMsg = ReportException(e);
+		m_u8strErrorMsg = ReportException(e);
 		return m_uError = ERR_SCRIPT;
 	}
 
@@ -130,12 +130,12 @@ UINT CScript::RunFile(LPCWSTR szFileName){
 //////////////////////////////////////////////////////////////////////////////
 // Script ダイレクト実行
 
-UINT CScript::RunScript(LPCSTR szScript, bool bModule){
+UINT CScript::RunScript(LPCSTR u8szScript, bool bModule){
 	try {
-		bModule ? m_JsContext.evalModule(szScript) : m_JsContext.eval(szScript);
+		bModule ? m_JsContext.evalModule(u8szScript) : m_JsContext.eval(u8szScript);
 	}
 	catch (const qjsb::JSException& e) {
-		m_ErrorMsg = ReportException(e);
+		m_u8strErrorMsg = ReportException(e);
 		return m_uError = ERR_SCRIPT;
 	}
 
@@ -145,16 +145,16 @@ UINT CScript::RunScript(LPCSTR szScript, bool bModule){
 /*** function 名指定実行 *********************************************************/
 
 qjsb::Value CScript::CallRaw(
-	const char* name,
+	const char* u8szName,
 	int argc,
 	JSValueConst* argv
 ) {
-	m_ErrorMsg.clear();
+	m_u8strErrorMsg.clear();
 
-	qjsb::Value func = m_JsContext.getGlobal(name);
+	qjsb::Value func = m_JsContext.getGlobal(u8szName);
 
 	if (!func.isFunction()) {
-		m_ErrorMsg = std::string(name) + " is not a function";
+		m_u8strErrorMsg = std::string(u8szName) + " is not a function";
 		m_uError = ERR_SCRIPT;
 		return qjsb::Value(m_JsContext.get(), JS_UNDEFINED);
 	}
@@ -167,7 +167,7 @@ qjsb::Value CScript::CallRaw(
 			qjsb::throwJSException(m_JsContext.get());
 		}
 		catch (const qjsb::JSException& e) {
-			m_ErrorMsg = ReportException(e);
+			m_u8strErrorMsg = ReportException(e);
 			m_uError = ERR_SCRIPT;
 			return qjsb::Value(m_JsContext.get(), JS_UNDEFINED);
 		}
@@ -178,14 +178,14 @@ qjsb::Value CScript::CallRaw(
 
 /*** ログリード by JavaScript **********************************************/
 
-BOOL LogReaderCallback(const std::wstring& strPath, const std::wstring& strFile, void *pParam){
-	if(!IsExt(strFile, L".js")) return true;
+BOOL LogReaderCallback(const std::wstring& wstrPath, const std::wstring& wstrFile, void *pParam){
+	if(!IsExt(wstrFile, L".js")) return true;
 	
 	CScript &Script = *(CScript *)pParam;
 	
-	std::wstring path(strPath);
-	path += strFile;
-	Script.RunFile(path.c_str());
+	std::wstring wstrFullPath(wstrPath);
+	wstrFullPath += wstrFile;
+	Script.RunFile(wstrFullPath.c_str());
 	
 	return Script.m_uError == ERR_OK;
 }
@@ -197,10 +197,10 @@ UINT CScript::InitLogReader(void){
 		if (RunFile(L"_system/InitLogReader.js") != ERR_OK) break;
 
 		// スクリプトロード
-		std::wstring path(m_pVsd->m_szPluginDirW);
-		path += WIDEN(LOG_READER_DIR);
+		std::wstring wstrPath(m_pVsd->m_wstrPluginDir);
+		wstrPath += WIDEN(LOG_READER_DIR);
 		
-		if (!ListTree(path, L"*", LogReaderCallback, this)) {
+		if (!ListTree(wstrPath, L"*", LogReaderCallback, this)) {
 			m_uError = ERR_CANT_OPEN_FILE;
 			break;
 		}

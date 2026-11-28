@@ -93,9 +93,9 @@ std::string CVsdFile::ReadLine(void){
 			}
 
 			// 文字列長付きで String 変換
-			std::string ZipBuf(m_cBuf + m_uBufPtr, p - (m_cBuf + m_uBufPtr));
+			std::string strZipBuf(m_cBuf + m_uBufPtr, p - (m_cBuf + m_uBufPtr));
 			m_uBufPtr = (UINT)(p - m_cBuf + 1);
-			return ZipBuf;
+			return strZipBuf;
 		}
 	}
 	return {};

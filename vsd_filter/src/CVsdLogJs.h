@@ -24,11 +24,11 @@ private:
 	CVsdFilter *m_pVsd;
 	std::map<std::string, CLog*> m_Logs;
 
-	double AccessLog(const std::string& strKey, double dFrameCnt);
+	double AccessLog(const std::string& u8strKey, double dFrameCnt);
 
 	// CLog 取得
-	CLog* GetLog(const std::string& strKey) {
-		auto itr = m_Logs.find(strKey);
+	CLog* GetLog(const std::string& u8strKey) {
+		auto itr = m_Logs.find(u8strKey);
 		if (itr == m_Logs.end()) {
 			return nullptr;
 		}

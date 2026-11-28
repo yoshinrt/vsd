@@ -16,16 +16,16 @@
 
 /*** コンストラクタ *********************************************************/
 
-CVsdFont::CVsdFont(const char *szFontName, int iSize, UINT uAttr){
-	CreateFont(szFontName, iSize, uAttr);
+CVsdFont::CVsdFont(const char *u8szFontName, int iSize, UINT uAttr){
+	CreateFont(Utf8ToWide(u8szFontName).c_str(), iSize, uAttr);
 }
 
-CVsdFont::CVsdFont(LPCWSTR szFontName, int iSize, UINT uAttr){
-	CreateFont(WideToAnsi(szFontName).c_str(), iSize, uAttr);
+CVsdFont::CVsdFont(LPCWSTR wszFontName, int iSize, UINT uAttr){
+	CreateFont(wszFontName, iSize, uAttr);
 }
 
-CVsdFont::CVsdFont(const std::string& FontName, int iSize, UINT uAttr){
-	CreateFont(Utf8ToAnsi(FontName).c_str(), iSize, uAttr);
+CVsdFont::CVsdFont(const std::string& u8strFontName, int iSize, UINT uAttr){
+	CreateFont(Utf8ToWide(u8strFontName).c_str(), iSize, uAttr);
 }
 
 CVsdFont::~CVsdFont(){
@@ -37,7 +37,7 @@ CVsdFont::~CVsdFont(){
 
 /*** フォント作成 ***********************************************************/
 
-void CVsdFont::CreateFont(const char *szFontName, int iSize, UINT uAttr){
+void CVsdFont::CreateFont(const wchar_t *wszFontName, int iSize, UINT uAttr){
 	#ifdef _DEBUG
 		DebugMsgD("new CFont %d:%X\n", ++m_iObjCnt, this);
 	#endif
@@ -61,7 +61,7 @@ void CVsdFont::CreateFont(const char *szFontName, int iSize, UINT uAttr){
 	m_LogFont.lfClipPrecision	= CLIP_DEFAULT_PRECIS;			// クリッピングの精度
 	m_LogFont.lfQuality			= PROOF_QUALITY;				// 出力品質
 	m_LogFont.lfPitchAndFamily	= FIXED_PITCH | FF_DONTCARE;	// ピッチとファミリ
-	wcscpy(m_LogFont.lfFaceName, Utf8ToWide(szFontName).c_str());	// フォント名
+	wcscpy(m_LogFont.lfFaceName, wszFontName);					// フォント名
 	
 	CreateFont();
 }

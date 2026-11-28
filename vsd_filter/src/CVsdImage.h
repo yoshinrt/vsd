@@ -23,7 +23,7 @@ class CVsdImage {
 	~CVsdImage();
 	void Dispose();	// !js_func
 	
-	UINT Load(LPCWSTR szFileName, UINT uFlag = 0);
+	UINT Load(LPCWSTR wszFileName, UINT uFlag = 0);
 	
 	void Clone(const CVsdImage *pOrg);
 	
@@ -76,6 +76,6 @@ class CVsdImage {
 	bool					m_bLoading = false;
 	
   private:
-	std::wstring			m_FileName;
+	std::wstring			m_wstrFileName;
 	std::vector<CPixelImg>	m_ImgBuf;
 };
