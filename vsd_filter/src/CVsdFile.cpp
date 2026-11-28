@@ -17,24 +17,27 @@
 
 /*** ファイルオープン *******************************************************/
 
-int CVsdFile::Open(const std::string& file, const std::string& mode){
+int CVsdFile::Open(const std::string& u8strFile, const std::string& u8strMode){
+	
+	auto wstrFile	= Utf8ToWide(u8strFile);
+	auto wstrMode	= Utf8ToWide(u8strMode);
 	
 	// gz open
-	if(mode.front() == 'z'){
-		m_gzfp = gzopen_w(Utf8ToWide(file).c_str(), mode.substr(1).c_str());
+	if(u8strMode.front() == 'z'){
+		m_gzfp = gzopen_w(wstrFile.c_str(), u8strMode.substr(1).c_str());
 		
 		if(m_gzfp) m_uMode = MODE_GZIP;
 	}
 	
 	// zip open
-	else if(mode.front() == 'Z'){
-		m_unzfp = unzOpen(Utf8ToAnsi(file).c_str());
+	else if(u8strMode.front() == 'Z'){
+		m_unzfp = unzOpen64(wstrFile.c_str());
 		if(m_unzfp) m_uMode = MODE_ZIP;
 	}
 	
 	// 普通 fopen
 	else{
-		m_fp = _wfopen(Utf8ToWide(file).c_str(), Utf8ToWide(mode).c_str());
+		m_fp = _wfopen(wstrFile.c_str(), wstrMode.c_str());
 	}
 	
 	if(m_fp == nullptr) JsError(ERR_CANT_OPEN_FILE);
@@ -217,6 +220,7 @@ std::string CVsdFile::ZipNextFile(void){
 		m_uFlag |= FLAG_2ND_FILE;
 		
 		// 書庫内ファイル名取得
+		//   note: m_cBuf は zip 作成時の生エンコードなので，JSIS/Utf8 の判定が必要
 		if(
 			unzGetCurrentFileInfo(
 				m_unzfp, &fileInfo,

@@ -22,7 +22,7 @@ class CVsdFile {
 		Close();
 	}
 	
-	int Open(const std::string& strFile, const std::string& strMode);	// !js_func
+	int Open(const std::string& u8strFile, const std::string& u8strMode);	// !js_func
 	void Close(void); // !js_func
 	
 	void Dispose(){	// !js_func
