@@ -305,8 +305,6 @@ std::unique_ptr<CLapLog> CVsdFilter::CreateLapTimeAuto(void){
 
 /*** チャートリード *********************************************************/
 
-constexpr auto NAME_BUF_SIZE = 64;
-
 int CVsdFilter::LapChartRead(const wchar_t *wszFileName){
 	
 	// 既に優先度の高い Log があればリターン (今はない)
@@ -338,6 +336,8 @@ BOOL WINAPI HandlerRoutine(DWORD dwCtrlType){
 
 void CVsdFilter::OpenConsole(void){
 	if(AllocConsole()){
+		std::setlocale(LC_ALL, ".UTF8");
+		SetConsoleOutputCP(CP_UTF8);
 		freopen ("CONOUT$", "w", stdout);
 		freopen ("CONIN$", "r", stdin);
 		
