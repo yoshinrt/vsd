@@ -87,6 +87,14 @@ CVsdFilter::~CVsdFilter(){
 	
 }
 
+//////////////////////////////////////////////////////////////////////////////
+// Blend2d img をオーバーレイ
+
+void CVsdFilter::BlOverlay() {
+	BLImageData img;
+	GetBlImage().get_data(&img);
+}
+
 /*** PutPixel ***************************************************************/
 
 /* 変換式

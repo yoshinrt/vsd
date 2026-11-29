@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <assert.h>
 #include <condition_variable>
+#include <cmath>
 #include <ctype.h>
 #include <float.h>
 #include <functional>
@@ -29,6 +30,9 @@
 #include <vector>
 #include <wincon.h>
 #include <wininet.h>
+
+#define BL_STATIC
+#include "blend2d/blend2d.h"
 
 #include <zlib.h>
 #include <contrib/minizip/unzip.h>

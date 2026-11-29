@@ -21,6 +21,7 @@ print fpOut << "-----";
 #include "CVsdFilter.h"
 #include "CScript.h"
 #include "CVsdImage.h"
+#include "CBlImage.h"
 #include "CVsdFile.h"
 #include "CVsdFont.h"
 
@@ -175,7 +176,7 @@ sub MakeJsIF {
 					$Args[$ArgNum] = "qjsb::from_js<double>(ctx, argv[$ArgNum])";
 				}
 				
-				elsif($Type eq 'int' || $Type eq 'UINT'){
+				elsif($Type eq 'int' || $Type eq 'UINT' || $Type eq 'uint32_t'){
 					# int/UINT 型
 					$Args[$ArgNum] = "qjsb::from_js<int>(ctx, argv[$ArgNum])";
 				}

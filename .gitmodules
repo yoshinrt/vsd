@@ -10,3 +10,9 @@
 [submodule "vsd_filter/AviSynthPlus"]
 	path = vsd_filter/AviSynthPlus
 	url = https://github.com/AviSynth/AviSynthPlus.git
+[submodule "vsd_filter/blend2d"]
+	path = vsd_filter/blend2d
+	url = https://github.com/blend2d/blend2d.git
+[submodule "vsd_filter/asmjit"]
+	path = vsd_filter/asmjit
+	url = https://github.com/asmjit/asmjit.git

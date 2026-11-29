@@ -13,6 +13,7 @@
 #include "CVsdFont.h"
 #include "CScript.h"
 #include "CVsdImage.h"
+#include "CBlImage.h"
 #include "CPixel.h"
 #include "CVsdLogJs.h"
 
@@ -61,9 +62,9 @@ struct Edge {
 	USHORT	Flag;
 };
 
-class CVsdFilter
+class CVsdFilter : public CBlImage
 	#ifdef AVS_PLUGIN
-		: public GenericVideoFilter
+		, public GenericVideoFilter
 	#endif
 {
   public:
@@ -74,17 +75,19 @@ class CVsdFilter
 	/*** 画像オペレーション *************************************************/
 	// *C なメソッドは，クリッピングが完了している想定
 	
+	void BlOverlay();
+
 	void PutPixel(	// !js_func
-		int x, int y, CPixelArg yc,
+		int x, int y, uint32_t yc,
 		UINT uFlag	// !default:0
 	);
-	void PutPixelC(int x, int y, CPixelArg yc);
+	void PutPixelC(int x, int y, uint32_t yc);
 	
-	void PutPixel(int x, int y, CPixelArg yc){
+	void PutPixel(int x, int y, uint32_t yc){
 		if(!IsClipped(x, y)) PutPixelC(x, y, yc);
 	}
 	
-	void FillLineC(int x1, int y1, int x2, CPixelArg yc);
+	void FillLineC(int x1, int y1, int x2, uint32_t yc);
 	
 	void PutImage(	// !js_func
 		int x, int y, CVsdImage& img,
@@ -100,30 +103,30 @@ class CVsdFilter
 	int ix_st, int iy_st, int ix_ed, int iy_ed
 	);
 	
-	void DrawLine1(int x1, int y1, int x2, int y2, CPixelArg yc, UINT uPattern = 0xFFFFFFFF);
+	void DrawLine1(int x1, int y1, int x2, int y2, uint32_t yc, UINT uPattern = 0xFFFFFFFF);
 	void DrawLine(		// !js_func
 		int x1, int y1, int x2, int y2,
-		CPixelArg yc,
+		uint32_t yc,
 		int width,		// !default:1
 		UINT uPattern = 0xFFFFFFFF	// !default:0xFFFFFFFF
 	);
 	
 	void DrawRect(	// !js_func
 		int x1, int y1, int x2, int y2,
-		CPixelArg yc,
+		uint32_t yc,
 		UINT uFlag	// !default:0
 	);
 	void DrawCircle(	// !js_func
 		int x, int y, int r,
-		CPixelArg yc,
+		uint32_t yc,
 		UINT uFlag		// !default:0
 	);
-	void DrawCircle(int x, int y, int a, int b, CPixelArg yc, UINT uFlag);
+	void DrawCircle(int x, int y, int a, int b, uint32_t yc, UINT uFlag);
 	void DrawArc(
 		int x, int y,
 		int a, int b,
 		double dStart, double dEnd,
-		CPixelArg yc,
+		uint32_t yc,
 		UINT uFlag
 	);
 	void DrawArc(
@@ -131,7 +134,7 @@ class CVsdFilter
 		int a, int b,
 		int c, int d,
 		double dStart, double dEnd,
-		CPixelArg yc
+		uint32_t yc
 	);
 	
 	/* !js_bind
@@ -146,7 +149,7 @@ class CVsdFilter
 					qjsb::from_js<int>(ctx, argv[5]),
 					qjsb::from_js<double>(ctx, argv[6]),
 					qjsb::from_js<double>(ctx, argv[7]),
-					CPixel(qjsb::from_js<int>(ctx, argv[8]))
+					qjsb::from_js<uint32_t>(ctx, argv[8])
 				);
 			}else if(7 <= argc && argc <= 8){
 				self->DrawArc(
@@ -167,17 +170,17 @@ class CVsdFilter
 		})
 	*/
 	
-	int DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, CPixelArg yc);
-	int DrawFont(int x, int y, WCHAR c, CVsdFont& Font, CPixelArg yc, CPixelArg ycOutline = color_black);
+	int DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, uint32_t yc);
+	int DrawFont(int x, int y, WCHAR c, CVsdFont& Font, uint32_t yc, uint32_t ycOutline = Bl_color_black);
 	void DrawText(// !js_func
 		int x, int y, LPCWSTR wszMsg, CVsdFont& Font,
-		CPixelArg yc,						// !default:color_white
-		CPixelArg ycOutline = color_black	// !default:color_black
+		uint32_t yc,						// !default:Bl_color_white
+		uint32_t ycOutline = Bl_color_black	// !default:Bl_color_black
 	);
 	void DrawTextAlign(// !js_func
 		int x, int y, UINT uAlign, LPCWSTR wszMsg, CVsdFont& Font,
-		CPixelArg yc,						// !default:color_white
-		CPixelArg ycOutline = color_black	// !default:color_black
+		uint32_t yc,						// !default:Bl_color_white
+		uint32_t ycOutline = Bl_color_black	// !default:Bl_color_black
 	);
 	
 	void DrawGraphSingle(	// !js_func
@@ -185,14 +188,14 @@ class CVsdFilter
 		const std::string& u8strKey,
 		LPCWSTR wszFormat,
 		CVsdFont& Font,
-		CPixelArg yc
+		uint32_t yc
 	);
 	
 	void DrawGraphSub(
 		int x1, int y1, int x2, int y2,
 		LPCWSTR wszFormat,
 		CVsdFont& Font,
-		CPixelArg yc,
+		uint32_t yc,
 		CVsdLog& Log,
 		CLog	&Data
 	);
@@ -225,11 +228,9 @@ class CVsdFilter
 	);
 	
 	// ポリゴン描写
-	void InitPolygon(void);
-	void FillPolygon(CPixelArg yc);
 	void DrawPolygon(
 		const std::vector<double>& pixs,
-		CPixelArg yc,
+		uint32_t yc,
 		UINT uFlag
 	);
 	/* !js_bind
@@ -238,7 +239,7 @@ class CVsdFilter
 			
 			self->DrawPolygon(
 				qjsb::from_js<std::vector<double> >(ctx, argv[0]),
-				CPixel(qjsb::from_js<int>(ctx, argv[1])),
+				qjsb::from_js<uint32_t>(ctx, argv[1]),
 				argc <= 2 ? 0 : qjsb::from_js<UINT>(ctx, argv[2])
 			);
 			
@@ -246,56 +247,56 @@ class CVsdFilter
 		})
 	*/
 	
-	void DrawPolygon(UINT uEdgeCnt, Edge *EdgeList, CPixelArg yc);
-	void DrawPolygon(UINT uEdgeCnt, Edge *EdgeList, int iMinY, int iMaxY, CPixelArg yc);
+	void DrawPolygon(UINT uEdgeCnt, Edge *EdgeList, uint32_t yc);
+	void DrawPolygon(UINT uEdgeCnt, Edge *EdgeList, int iMinY, int iMaxY, uint32_t yc);
 	
 	UINT BlendColor(
-		CPixelArg yc0,
-		CPixelArg yc1,
+		uint32_t yc0,
+		uint32_t yc1,
 		double	dAlfa
 	);
 	
 	BOOL DrawVSD(void);
 	void DrawGSnake(// !js_func
-		int iCx, int iCy, int iR, int iIndicatorR, int iWidth,
-		CPixelArg ycBall, CPixelArg ycLine,
+		double x, double y, double r, double dIndicatorR, double width,
+		uint32_t uColorBall, uint32_t uColorLine,
 		double dLength	// !default:3
 	);
 	
 	void DrawRoundMeterScaleSub(	// !js_func
-		int iCx, int iCy, int iR,
-		int iLineLen1, int iLineWidth1, CPixelArg ycLine1, int iLine1Cnt,
-		int iLineLen2, int iLineWidth2, CPixelArg ycLine2, int iLine2Cnt,
-		int iMinDeg, int iMaxDeg,
+		double dCx, double dCy, double dR,
+		double dLineLen1, double dLineWidth1, uint32_t uColorLine1, int iLine1Cnt,
+		double dLineLen2, double dLineWidth2, uint32_t uColorLine2, int iLine2Cnt,
+		double dMinDeg, double dMaxDeg,
 		int iMinVal, int iMaxVal,
-		int iRNum, CPixelArg ycNum, CVsdFont& Font
+		double dRNum, uint32_t uColorNum, CVsdFont& Font
 	);
 	
 	void DrawLinearMeterScaleSub(	// !js_func
 		UINT uFlag,
 		int iX, int iY, int iWidth,
-		int iLineLen1, int iLineWidth1, CPixelArg ycLine1, int iLine1Cnt,
-		int iLineLen2, int iLineWidth2, CPixelArg ycLine2, int iLine2Cnt,
+		int iLineLen1, int iLineWidth1, uint32_t ycLine1, int iLine1Cnt,
+		int iLineLen2, int iLineWidth2, uint32_t ycLine2, int iLine2Cnt,
 		int iMinVal, int iMaxVal,
-		int iNumPos, CPixelArg ycNum, CVsdFont& Font
+		int iNumPos, uint32_t ycNum, CVsdFont& Font
 	);
 	
 	void DrawMap(
-		int x1, int y1, int x2, int y2,
+		double x1, double y1, double x2, double y2,
 		UINT uFlag,
-		int iWidth,
-		int iIndicatorR,
-		CPixelArg ycIndicator,
-		CPixelArg ycG0,
-		CPixelArg ycGPlus,
-		CPixelArg ycGMinus,
-		int	iLength = INVALID_INT
+		double dLineWidth,
+		double dIndicatorR,
+		uint32_t uColorIndicator,
+		uint32_t uColorG0,
+		uint32_t uColorGPlus,
+		uint32_t uColorGMinus,
+		int	iLength
 	);
 	void DrawMap(
 		int x1, int y1, int x2, int y2,
 		int iLineWidth,
 		int iZoomLv,
-		CPixelArg yc
+		uint32_t yc
 	);
 	
 	/* !js_bind
@@ -309,21 +310,21 @@ class CVsdFilter
 					qjsb::from_js<int>(ctx, argv[3]),
 					qjsb::from_js<int>(ctx, argv[5]),
 					qjsb::from_js<int>(ctx, argv[6]),
-					CPixel(qjsb::from_js<int>(ctx, argv[7]))
+					qjsb::from_js<uint32_t>(ctx, argv[7])
 				);
 			}else if(11 <= argc && argc <= 12){
 				self->DrawMap(
-					qjsb::from_js<int>(ctx, argv[0]),
-					qjsb::from_js<int>(ctx, argv[1]),
-					qjsb::from_js<int>(ctx, argv[2]),
-					qjsb::from_js<int>(ctx, argv[3]),
+					qjsb::from_js<double>(ctx, argv[0]),
+					qjsb::from_js<double>(ctx, argv[1]),
+					qjsb::from_js<double>(ctx, argv[2]),
+					qjsb::from_js<double>(ctx, argv[3]),
 					qjsb::from_js<int>(ctx, argv[4]),
-					qjsb::from_js<int>(ctx, argv[5]),
-					qjsb::from_js<int>(ctx, argv[6]),
-					CPixel(qjsb::from_js<int>(ctx, argv[7])),
-					CPixel(qjsb::from_js<int>(ctx, argv[8])),
-					CPixel(qjsb::from_js<int>(ctx, argv[9])),
-					CPixel(qjsb::from_js<int>(ctx, argv[10])),
+					qjsb::from_js<double>(ctx, argv[5]),
+					qjsb::from_js<double>(ctx, argv[6]),
+					qjsb::from_js<int>(ctx, argv[7]),
+					qjsb::from_js<int>(ctx, argv[8]),
+					qjsb::from_js<int>(ctx, argv[9]),
+					qjsb::from_js<int>(ctx, argv[10]),
 					argc <= 11 ? INVALID_INT : qjsb::from_js<int>(ctx, argv[11])
 				);
 			}else{
@@ -336,34 +337,34 @@ class CVsdFilter
 	
 	void DrawMapPosition(	// !js_func
 		int x1, int y1, int x2, int y2,	UINT uFlag,
-		int iLineWidth, CPixelArg yc,
+		int iLineWidth, uint32_t yc,
 		CVsdFont& Font,
-		CPixelArg ycFont,					// !default:color_white
-		CPixelArg ycOutline = color_black	// !default:color_black
+		uint32_t ycFont,					// !default:Bl_color_white
+		uint32_t ycOutline = Bl_color_black	// !default:Bl_color_black
 	);
 	void DrawLapTime(	// !js_func
 		int x, int y, UINT uAlign, CVsdFont& Font,
-		CPixelArg yc,			// !default:color_white
-		CPixelArg ycBest,		// !default:color_cyan
-		CPixelArg ycPlus,		// !default:color_red
-		CPixelArg ycOutline		// !default:color_black
+		uint32_t yc,			// !default:Bl_color_white
+		uint32_t ycBest,		// !default:Bl_color_cyan
+		uint32_t ycPlus,		// !default:Bl_color_red
+		uint32_t ycOutline		// !default:Bl_color_black
 	);
 	void DrawLapTimeLog(	// !js_func
 		int x, int y, UINT uAlign, int iNum, CVsdFont& Font,
-		CPixelArg yc,			// !default:color_white
-		CPixelArg ycBest,		// !default:color_cyan
-		CPixelArg ycOutline		// !default:color_black
+		uint32_t yc,			// !default:Bl_color_white
+		uint32_t ycBest,		// !default:Bl_color_cyan
+		uint32_t ycOutline		// !default:Bl_color_black
 	);
 	void DrawRaceLapTime(	// !js_func
 		int x, int y, UINT uAlign, int iNum, CVsdFont& Font,
-		CPixelArg yc,			// !default:color_white
-		CPixelArg ycOutline		// !default:color_black
+		uint32_t yc,			// !default:Bl_color_white
+		uint32_t ycOutline		// !default:Bl_color_black
 	);
 	void DrawNeedle(// !js_func
-		int x, int y, int r1, int r2,
-		int iStart, int iEnd, double dVal,
-		CPixelArg yc,
-		int iWidth // !default:1
+		double x, double y, double r1, double r2,
+		double dStart, double dEnd, double dVal,
+		uint32_t uColor,
+		double dWidth // !default:1
 	);
 	
 	// ラップタイム情報
@@ -612,7 +613,7 @@ class CVsdFilter
 	/////////////
 	
 	int GetIndex(int x, int y){return m_iBytesPerLine * y + x * 2;}
-	void PutPixelC(int iIndex, CPixelArg yc, int iAlfa);
+	void PutPixelC(int iIndex, uint32_t yc, int iAlfa);
 	
 	// 仮想関数
 	int	GetWidth(void)		{return m_SrcFrame->GetRowSize()>>1;}					// !js_var:Width

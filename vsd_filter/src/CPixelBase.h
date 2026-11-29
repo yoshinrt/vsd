@@ -21,7 +21,7 @@ class CPixelBase {
 		void Set(int a, int r, int g, int b){
 			int iAlfa = 256 - (a + (a >> 7));
 			
-			y	= (GetY(r, g, b) * iAlfa) >> 14;
+			y	= (GetY (r, g, b) * iAlfa) >> 14;
 			cb	= (GetCb(r, g, b) * iAlfa) >> 14;
 			cr	= (GetCr(r, g, b) * iAlfa) >> 14;
 			alfa= a + (a >> 7);
@@ -61,7 +61,7 @@ class CPixelBase {
 		void Set(int a, int r, int g, int b){
 			int iAlfa = 256 - (a + (a >> 7));
 			
-			y	=  (GetY(r, g, b) * iAlfa) >> 18;
+			y	=  (GetY (r, g, b) * iAlfa) >> 18;
 			cb	= ((GetCb(r, g, b) * iAlfa) >> 18) ^ 0x80;
 			cr	= ((GetCr(r, g, b) * iAlfa) >> 18) ^ 0x80;
 			alfa= a;
@@ -91,10 +91,9 @@ class CPixelBase {
 	}
 	
 	// ITU-R BT.601 / ITU-R BT.709
-  private:
 	#ifdef PIXEL_AVU
 		// フルレンジ
-		static int GetY(int r, int g, int b){return  306 * r + 601 * g + 117 * b;}
+		static int GetY (int r, int g, int b){return  306 * r + 601 * g + 117 * b;}
 		static int GetCb(int r, int g, int b){return -173 * r - 339 * g + 512 * b;}
 		static int GetCr(int r, int g, int b){return  512 * r - 429 * g -  83 * b;}
 	#else

@@ -8,6 +8,7 @@
 
 #include "StdAfx.h"
 #include "CVsdFilter.h"
+#include "CBlImage.h"
 
 /*** macros *****************************************************************/
 
@@ -23,7 +24,7 @@
 
 /*** put pixel 系 ***********************************************************/
 
-inline void CVsdFilter::PutPixel(int x, int y, CPixelArg yc, UINT uFlag){
+inline void CVsdFilter::PutPixel(int x, int y, uint32_t color, UINT uFlag){
 	
 	if(!(m_iClipY1 <= y && y <= m_iClipY2)) return;
 	
@@ -38,304 +39,54 @@ inline void CVsdFilter::PutPixel(int x, int y, CPixelArg yc, UINT uFlag){
 		
 		if(m_iPolygonMinY > y) m_iPolygonMinY = y;
 		if(m_iPolygonMaxY < y) m_iPolygonMaxY = y;
-	}else if(m_iClipX1 <= x && x <= m_iClipX2 && yc.alfa < 255){
-		PutPixelC(x, y, yc);
+	}else if(m_iClipX1 <= x && x <= m_iClipX2){
+		CPixel yc(color);
+		if(yc.alfa < 255) PutPixelC(x, y, color);
 	}
 }
 
 /*** DrawLine ***************************************************************/
 
-#define ABS(x)			((x) < 0 ? -(x) : (x))
-
-void CVsdFilter::DrawLine1(int x1, int y1, int x2, int y2, CPixelArg yc, UINT uPattern){
-	
-	int i;
-	
-	if(IsClipped(x1, y1, x2, y2)) return;
-	
-	if(y1 == y2 && uPattern == -1){
-		if(!IsClipped(x1, y1, x2) && yc.alfa < 255){
-			Sort2(x1, x2);
-			ClipX(x1, x2);
-			FillLineC(x1, y1, x2, yc);
-		}
-		return;
-	}
-	
-	int	iXdiff = ABS(x1 - x2) + 1;
-	int iYdiff = ABS(y1 - y2) + 1;
-	
-	int iXsign = (x2 > x1) ? 1 : -1;
-	int iYsign = (y2 > y1) ? 1 : -1;
-	
-	// ★早期終了条件を追加する
-	/* 傾きが1より小さい場合 */
-	if(iXdiff > iYdiff){
-		int E = iYdiff - 2 * iXdiff;
-		for(i = 0; i < iXdiff; i++){
-			
-			if(uPattern == 0xFFFFFFFF || uPattern & (1 << (x1 & 0x1F))){
-				PutPixel(x1, y1, yc);
-			}
-			
-			x1 += iXsign;
-			E += 2 * iYdiff;
-			if(E > 0){
-				y1 += iYsign;
-				E -= 2 * iXdiff;
-			}
-		}
-	/* 傾きが1以上の場合 */
-	}else{
-		int E = iXdiff - 2 * iYdiff;
-		for(i = 0; i < iYdiff; i++){
-			
-			if(
-				uPattern == 0xFFFFFFFF ||
-				uPattern & (1 << (y1 & 0x1F))
-			) PutPixel(x1, y1, yc);
-			
-			y1 += iYsign;
-			E += 2 * iXdiff;
-			if(E > 0){
-				x1 += iXsign;
-				E -= 2 * iYdiff;
-			}
-		}
-	}
+void CVsdFilter::DrawLine1(int x1, int y1, int x2, int y2, uint32_t color, UINT uPattern){
+	Bl_DrawLine(x1, y1, x2, y2, color, 1.0, uPattern);
 }
 
-void CVsdFilter::DrawLine(int x1, int y1, int x2, int y2, CPixelArg yc, int width, UINT uPattern){
-	if(width < 1) width = 1;
-	
-	if(width == 1 || uPattern != -1){
-		#ifdef _OPENMP_AVS
-			#pragma omp parallel for
-			for(int i = 0; i < width * width; ++i){
-				int x = i % width - width / 2;
-				int y = i / width - width / 2;
-				
-				DrawLine(
-					x1 + x, y1 + y,
-					x2 + x, y2 + y,
-					yc, uPattern
-				);
-			}
-		#else
-			for(int y = 0; y < width; ++y) for(int x = 0; x < width; ++x){
-				DrawLine1(
-					x1 + x - width / 2, y1 + y - width / 2,
-					x2 + x - width / 2, y2 + y - width / 2,
-					yc, uPattern
-				);
-			}
-		#endif
-	}else if(x1 == x2){
-		x1 -= width / 2;
-		DrawRect(
-			x1, y1,
-			x1 + width - 1, y2,
-			yc, IMG_FILL
-		);
-	}else if(y1 == y2){
-		y1 -= width / 2;
-		DrawRect(
-			x1, y1,
-			x2, y1 + width - 1,
-			yc, IMG_FILL
-		);
-	}else{
-		Edge EdgeList[4];
-		
-		double dx = x2 - x1;
-		double dy = y2 - y1;
-		double scale = width / 2 / sqrt(dx * dx + dy * dy);
-		
-		EdgeList[0].dx = x1 + dy * scale; EdgeList[0].dy = y1 - dx * scale;
-		EdgeList[1].dx = x1 - dy * scale; EdgeList[1].dy = y1 + dx * scale;
-		EdgeList[2].dx = x2 - dy * scale; EdgeList[2].dy = y2 + dx * scale;
-		EdgeList[3].dx = x2 + dy * scale; EdgeList[3].dy = y2 - dx * scale;
-		
-		// 頂点リストを格納
-		for(UINT u = 0; u < 4; ++u){
-			EdgeList[u].x = ToInt(EdgeList[u].dx);
-			EdgeList[u].y = ToInt(EdgeList[u].dy);
-		}
-		
-		DrawPolygon(4, EdgeList, yc);
-	}
+void CVsdFilter::DrawLine(int x1, int y1, int x2, int y2, uint32_t yc, int width, UINT uPattern){
+	Bl_DrawLine(x1, y1, x2, y2, yc, (double)width, uPattern);
 }
 
 /*** DrawRect ***************************************************************/
 
 void CVsdFilter::DrawRect(
 	int x1, int y1, int x2, int y2,
-	CPixelArg yc, UINT uFlag
+	uint32_t yc, UINT uFlag
 ){
-	int	y;
-	
-	if(IsClipped(x1, y1, x2, y2)) return;
-	
-	if(uFlag & IMG_FILL){
-		Sort2(x1, x2);
-		Sort2(y1, y2);
-		Clip(x1, y1, x2, y2);
-		
-		#ifdef _OPENMP_AVS
-			#pragma omp parallel for
-		#endif
-		for(y = y1; y <= y2; ++y){
-			FillLineC(x1, y, x2, yc);
-		}
-	}else{
-		DrawLine1(x1, y1, x2, y1, yc);
-		DrawLine1(x1, y2, x2, y2, yc);
-		DrawLine1(x1, y1, x1, y2, yc);
-		DrawLine1(x2, y1, x2, y2, yc);
-	}
+	Bl_DrawRect(x1, y1, x2, y2, yc, uFlag);
 }
 
 /*** DrawCircle *************************************************************/
 
 void CVsdFilter::DrawCircle(
 	int x, int y, int r,
-	CPixelArg yc,
+	uint32_t yc,
 	UINT uFlag
 ){
-	if(!r) return;
-	
-	int	i = r;
-	int j = 0;
-	int f = -2 * r + 3;
-	
-	// 円を書く
-	while(i >= j){
-		PutPixel(x + i, y + j, yc, uFlag); PutPixel(x + i, y - j, yc, uFlag);
-		PutPixel(x - i, y + j, yc, uFlag); PutPixel(x - i, y - j, yc, uFlag);
-		PutPixel(x + j, y + i, yc, uFlag); PutPixel(x - j, y + i, yc, uFlag);
-		PutPixel(x + j, y - i, yc, uFlag); PutPixel(x - j, y - i, yc, uFlag);
-		
-		if(f >= 0){
-			--i;
-			f -= 4 * i;
-		}
-		++j;
-		f += 4 * j + 2;
-	}
-	
-	// Polygon 合成
-	if(uFlag & IMG_FILL) FillPolygon(yc);
+	Bl_DrawCircle(x, y, r, yc, uFlag);
 }
 
 // http://fussy.web.fc2.com/algo/algo2-2.htm
 // の，a = r / A, b = r / B と置いて両辺に (A * B / r)^2 をかける
-void CVsdFilter::DrawCircle(int x, int y, int a, int b, CPixelArg yc, UINT uFlag){
-	
-	if(a == b){
-		DrawCircle(x, y, a, yc, uFlag);
-		return;
-	}
-	
-	int		i	= a;
-	int		j	= 0;
-	int		a2	= b * b;
-	int		b2	= a * a;
-	int		d	= a * b * b;
-	int		f	= -2 * d + a2 + 2 * b2;
-	int		h	= -4 * d + 2 * a2 + b2;
-	
-	while(i >= 0){
-		PutPixel(x + i, y + j, yc, uFlag);
-		PutPixel(x - i, y + j, yc, uFlag);
-		PutPixel(x + i, y - j, yc, uFlag);
-		PutPixel(x - i, y - j, yc, uFlag);
-		
-		if(f >= 0){
-			--i;
-			f -= 4 * a2 * i;
-			h -= 4 * a2 * i - 2 * a2;
-		}
-		if(h < 0){
-			++j;
-			f += 4 * b2 * j + 2 * b2;
-			h += 4 * b2 * j;
-		}
-	}
-	
-	// Polygon 合成
-	if(uFlag & IMG_FILL) FillPolygon(yc);
+void CVsdFilter::DrawCircle(int x, int y, int a, int b, uint32_t yc, UINT uFlag){
+	Bl_DrawCircle(x, y, a, b, yc, uFlag);
 }
 
 void CVsdFilter::DrawArc(
 	int x, int y,
 	int a, int b,
 	double dStart, double dEnd,
-	CPixelArg yc, UINT uFlag
+	uint32_t yc, UINT uFlag
 ){
-	dStart = fmod(dStart, 360); if(dStart < 0) dStart += 360;
-	dEnd   = fmod(dEnd  , 360); if(dEnd   < 0) dEnd   += 360;
-	BOOL	bEdGtSt	= dEnd > dStart;
-	
-	int		i	= a;
-	int		j	= 0;
-	int		a2	= b * b;
-	int		b2	= a * a;
-	int		d	= a * b * b;
-	int		f	= -2 * d + a2 + 2 * b2;
-	int		h	= -4 * d + 2 * a2 + b2;
-	
-	int		iStX = (int)(1024 * a * abs(cos(ToRAD * dStart)));
-	int		iStY = (int)(1024 * b * abs(sin(ToRAD * dStart)));
-	int		iEdX = (int)(1024 * a * abs(cos(ToRAD * dEnd)));
-	int		iEdY = (int)(1024 * b * abs(sin(ToRAD * dEnd)));
-	
-	int		iStart	= (int)dStart;
-	int		iEnd	= (int)dEnd;
-	int		iStArea	= (iStart / (360 / 4)) << 4;
-	int		iEdArea	= (iEnd   / (360 / 4)) << 4;
-	
-	int	iAreaCmpS, iAreaCmpE;
-	
-	while(i >= 0){
-		// (i,j) が iStar / iEnd の角度よりも大きい / 小さい を計算しておく
-		iAreaCmpS = iStX * j - iStY * i;
-		iAreaCmpS = iAreaCmpS == 0 ? 0 :
-					iAreaCmpS >= 0 ? 1 : -1;
-		iAreaCmpS = iStArea + ((iStArea & 0x10) ? iAreaCmpS : -iAreaCmpS);
-		
-		iAreaCmpE = iEdX * j - iEdY * i;
-		iAreaCmpE = iAreaCmpE == 0 ? 0 :
-					iAreaCmpE >= 0 ? 1 : -1;
-		iAreaCmpE = iEdArea + ((iEdArea & 0x10) ? iAreaCmpE : -iAreaCmpE);
-		
-		if(bEdGtSt){
-			// st && ed
-			if(iAreaCmpS <= 0x00 && 0x00 <= iAreaCmpE) PutPixel(x + i, y + j, yc, uFlag);
-			if(iAreaCmpS <= 0x10 && 0x10 <= iAreaCmpE) PutPixel(x - i, y + j, yc, uFlag);
-			if(iAreaCmpS <= 0x20 && 0x20 <= iAreaCmpE) PutPixel(x - i, y - j, yc, uFlag);
-			if(iAreaCmpS <= 0x30 && 0x30 <= iAreaCmpE) PutPixel(x + i, y - j, yc, uFlag);
-		}else{
-			// st || ed
-			if(iAreaCmpS <= 0x00 || 0x00 <= iAreaCmpE) PutPixel(x + i, y + j, yc, uFlag);
-			if(iAreaCmpS <= 0x10 || 0x10 <= iAreaCmpE) PutPixel(x - i, y + j, yc, uFlag);
-			if(iAreaCmpS <= 0x20 || 0x20 <= iAreaCmpE) PutPixel(x - i, y - j, yc, uFlag);
-			if(iAreaCmpS <= 0x30 || 0x30 <= iAreaCmpE) PutPixel(x + i, y - j, yc, uFlag);
-		}
-		
-		if(f >= 0){
-			--i;
-			f -= 4 * a2 * i;
-			h -= 4 * a2 * i - 2 * a2;
-		}
-		if(h < 0){
-			++j;
-			f += 4 * b2 * j + 2 * b2;
-			h += 4 * b2 * j;
-		}
-	}
-	
-	// Polygon 合成
-	if(uFlag & IMG_FILL) FillPolygon(yc);
+	Bl_DrawArc(x, y, a, b, dStart, dEnd, yc, uFlag);
 }
 
 void CVsdFilter::DrawArc(
@@ -343,68 +94,16 @@ void CVsdFilter::DrawArc(
 	int a, int b,
 	int c, int d,
 	double dStart, double dEnd,
-	CPixelArg yc
+	uint32_t yc
 ){
-	dStart = fmod(dStart, 360); if(dStart < 0) dStart += 360;
-	dEnd   = fmod(dEnd  , 360); if(dEnd   < 0) dEnd   += 360;
-	BOOL	bEdGtSt	= dEnd > dStart;
-	
-	int		iStX = (int)(1024 * a * abs(cos(ToRAD * dStart)));
-	int		iStY = (int)(1024 * b * abs(sin(ToRAD * dStart)));
-	int		iEdX = (int)(1024 * a * abs(cos(ToRAD * dEnd)));
-	int		iEdY = (int)(1024 * b * abs(sin(ToRAD * dEnd)));
-	
-	int		iStart	= (int)dStart;
-	int		iEnd	= (int)dEnd;
-	int		iStArea	= (iStart / (360 / 4)) << 4;
-	int		iEdArea	= (iEnd   / (360 / 4)) << 4;
-	
-	int	iAreaCmpS, iAreaCmpE;
-	
-	double		a2		= pow(a + 0.5, 2);
-	double		a2_b2	= a2 / pow(b + 0.5, 2);
-	double		c2		= pow(c + 0.5, 2);
-	double		c2_d2	= c2 / pow(d + 0.5, 2);
-	
-	for(int j = 0; j <= b; ++j){
-		int iScanS = (j <= d) ? (int)sqrt(c2 - c2_d2 * (j * j)) : 0;
-		int iScanE = (int)sqrt(a2 - a2_b2 * (j * j));
-		
-		for(int i = iScanS; i <= iScanE; ++i){
-			
-			// (i,j) が iStar / iEnd の角度よりも大きい / 小さい を計算しておく
-			iAreaCmpS = iStX * j - iStY * i;
-			iAreaCmpS = iAreaCmpS == 0 ? 0 :
-						iAreaCmpS >= 0 ? 1 : -1;
-			iAreaCmpS = iStArea + ((iStArea & 0x10) ? iAreaCmpS : -iAreaCmpS);
-			
-			iAreaCmpE = iEdX * j - iEdY * i;
-			iAreaCmpE = iAreaCmpE == 0 ? 0 :
-						iAreaCmpE >= 0 ? 1 : -1;
-			iAreaCmpE = iEdArea + ((iEdArea & 0x10) ? iAreaCmpE : -iAreaCmpE);
-			
-			if(bEdGtSt){
-				// st && ed
-				if(iAreaCmpS <= 0x00 && 0x00 <= iAreaCmpE) PutPixel(x + i, y + j, yc);
-				if(i &&      iAreaCmpS <= 0x10 && 0x10 <= iAreaCmpE) PutPixel(x - i, y + j, yc);
-				if(i && j && iAreaCmpS <= 0x20 && 0x20 <= iAreaCmpE) PutPixel(x - i, y - j, yc);
-				if(j && iAreaCmpS <= 0x30 && 0x30 <= iAreaCmpE) PutPixel(x + i, y - j, yc);
-			}else{
-				// st || ed
-				if(iAreaCmpS <= 0x00 || 0x00 <= iAreaCmpE) PutPixel(x + i, y + j, yc);
-				if(i &&      iAreaCmpS <= 0x10 || 0x10 <= iAreaCmpE) PutPixel(x - i, y + j, yc);
-				if(i && j && iAreaCmpS <= 0x20 || 0x20 <= iAreaCmpE) PutPixel(x - i, y - j, yc);
-				if(j && iAreaCmpS <= 0x30 || 0x30 <= iAreaCmpE) PutPixel(x + i, y - j, yc);
-			}
-		}
-	}
+	Bl_DrawArc(x, y, a, b, c, d, dStart, dEnd, yc);
 }
 
 /*** DrawFont ***************************************************************/
 // DrawFont* の Y Clip, x1 > ClipX2 は DrawText* でやっているので省く
 // x2 < ClipX1 だけチェックすれば良い
 
-int CVsdFilter::DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, CPixelArg yc){
+int CVsdFilter::DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, uint32_t yc){
 	
 	// 文字幅を得る
 	CFontGlyph &FontGlyph = Font.FontGlyph(c);
@@ -429,7 +128,7 @@ int CVsdFilter::DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, CPixelArg yc){
 				}else{
 					PutPixel(
 						x + iOrgX + i, y + FontGlyph.iOrgY + j,
-						CPixel(color_transparent, yc, iDensity, 64),
+						(yc & 0x00FFFFFF) | (0xFF - (((( 0xFF - (yc >> 24)) * iDensity) / 64) << 24)),
 						0
 					);
 				}
@@ -460,7 +159,7 @@ int CVsdFilter::DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, CPixelArg yc){
 	return iCellIncX;
 }
 
-int CVsdFilter::DrawFont(int x, int y, WCHAR c, CVsdFont& Font, CPixelArg yc, CPixelArg ycOutline){
+int CVsdFilter::DrawFont(int x, int y, WCHAR c, CVsdFont& Font, uint32_t yc, uint32_t ycOutline){
 	
 	// フォントが存在しない文字なら，space の文字幅を返す
 	if(!CVsdFont::ExistFont(c))
@@ -477,7 +176,7 @@ int CVsdFilter::DrawFont(int x, int y, WCHAR c, CVsdFont& Font, CPixelArg yc, CP
 
 /*** DrawText *************************************************************/
 
-void CVsdFilter::DrawText(int x, int y, LPCWSTR wszMsg, CVsdFont& Font, CPixelArg yc, CPixelArg ycOutline){
+void CVsdFilter::DrawText(int x, int y, LPCWSTR wszMsg, CVsdFont& Font, uint32_t yc, uint32_t ycOutline){
 	
 	if(x != POS_DEFAULT) m_iTextPosX = x;
 	if(y != POS_DEFAULT) m_iTextPosY = y;
@@ -494,7 +193,7 @@ void CVsdFilter::DrawText(int x, int y, LPCWSTR wszMsg, CVsdFont& Font, CPixelAr
 	m_iTextPosY += Font.GetHeight();
 }
 
-void CVsdFilter::DrawTextAlign(int x, int y, UINT uAlign, LPCWSTR wszMsg, CVsdFont& Font, CPixelArg yc, CPixelArg ycOutline){
+void CVsdFilter::DrawTextAlign(int x, int y, UINT uAlign, LPCWSTR wszMsg, CVsdFont& Font, uint32_t yc, uint32_t ycOutline){
 	
 	if(x != POS_DEFAULT) m_iTextPosX = x;
 	if(y != POS_DEFAULT) m_iTextPosY = y;
@@ -525,42 +224,6 @@ void CVsdFilter::DrawTextAlign(int x, int y, UINT uAlign, LPCWSTR wszMsg, CVsdFo
 	m_iTextPosY += Font.GetHeight();
 }
 
-/*** ポリゴン描画 (今は DrawCircle の fill にしか使ってないはず *************/
-
-inline void CVsdFilter::InitPolygon(void){
-	#ifdef _OPENMP_AVS
-		#pragma omp parallel for
-	#endif
-	for(int y = 0; y < GetHeight(); ++y){
-		m_Polygon[y].iRight	= SHRT_MIN;	// right
-		m_Polygon[y].iLeft	= SHRT_MAX;	// left
-	}
-	m_iPolygonMinY = GetHeight() - 1;
-	m_iPolygonMaxY = 0;
-}
-
-inline void CVsdFilter::FillPolygon(CPixelArg yc){
-	#ifdef _OPENMP_AVS
-		#pragma omp parallel for
-	#endif
-	for(int y = m_iPolygonMinY; y <= m_iPolygonMaxY; ++y){
-		if(
-			m_Polygon[y].iRight >= m_iClipX1 &&
-			m_Polygon[y].iLeft  <= m_iClipX2
-		){
-			int x1 = m_Polygon[y].iLeft;
-			int x2 = m_Polygon[y].iRight;
-			ClipX(x1, x2);
-			
-			FillLineC(x1, y, x2, yc);
-		}
-		m_Polygon[y].iRight	= SHRT_MIN;	// right
-		m_Polygon[y].iLeft	= SHRT_MAX;	// left
-	}
-	m_iPolygonMinY = GetHeight() - 1;
-	m_iPolygonMaxY = 0;
-}
-
 /*** まともなポリゴン描画 ***************************************************/
 
 enum {
@@ -579,183 +242,16 @@ enum {
 	GPixelOp& pset : 点描画に使う関数オブジェクト
 	VecEdge& EdgeList : 生成した辺リスト
 */
-void CVsdFilter::DrawPolygon(const std::vector<double>& pixs, CPixelArg yc, UINT uFlag){
-	
-	if(!(uFlag & IMG_FILL)){
-		int uCnt = (int)pixs.size();
-		
-		for(int i = 0; i < uCnt; i = i + 2){
-			DrawLine1(
-				GetCoordinateI(i),
-				GetCoordinateI(i + 1),
-				GetCoordinateI((i + 2) % uCnt),
-				GetCoordinateI((i + 3) % uCnt),
-				yc
-			);
-			if((uFlag & IMG_NOCLOSE) && i == uCnt - 4) break;
-		}
-		return;
-	}
-	
-	/*  辺リストの生成
-		const VecCoord& clippedVertex : クリッピング後の頂点座標
-		VecEdge& EdgeList : 生成する辺リスト
-	*/
-	
-	UINT uEdgeCnt = (UINT)pixs.size() / 2; // 頂点の個数
-	if(uEdgeCnt < 3) return;
-	
-	std::unique_ptr<Edge[]> EdgeList = std::make_unique<Edge[]>(uEdgeCnt);
-	int	iMinY = INT_MAX;
-	int	iMaxY = INT_MIN;
-	
-	// 頂点リストを格納
-	for(UINT u = 0; u < uEdgeCnt; ++u){
-		EdgeList[u].dx = GetCoordinateD(u * 2);
-		EdgeList[u].dy = GetCoordinateD(u * 2 + 1);
-		EdgeList[u].x = ToInt(EdgeList[u].dx);
-		EdgeList[u].y = ToInt(EdgeList[u].dy);
-		
-		if(iMaxY < EdgeList[u].y) iMaxY = EdgeList[u].y;
-		if(iMinY > EdgeList[u].y) iMinY = EdgeList[u].y;
-	}
-	
-	DrawPolygon(uEdgeCnt, EdgeList.get(), iMinY, iMaxY, yc);
-	
+void CVsdFilter::DrawPolygon(const std::vector<double>& pixs, uint32_t yc, UINT uFlag){
+	Bl_DrawPolygon(pixs, yc, uFlag);
 }
 
 // 高速モード，凸図形のみ
-void CVsdFilter::DrawPolygon(UINT uEdgeCnt, Edge *EdgeList, CPixelArg yc){
-	
-	for(UINT u = 0; u < uEdgeCnt; ++u){
-		UINT v = (u + 1) % uEdgeCnt;
-		int y1 = EdgeList[u].y;
-		int y2 = EdgeList[v].y;
-		
-		if(y1 == y2){
-			PutPixel(EdgeList[u].x, y1, yc, IMG_FILL);
-			PutPixel(EdgeList[v].x, y1, yc, IMG_FILL);
-		}else{
-			if(y1 > y2){
-				y1 = y2;
-				y2 = EdgeList[u].y;
-			}
-			
-			PutPixel(EdgeList[u].x, EdgeList[u].y, yc, IMG_FILL);
-			
-			for(int y = y1 + 1; y < y2; ++y){
-				PutPixel(
-					ToInt(
-						(EdgeList[v].dx - EdgeList[u].dx) *
-						(y                - EdgeList[u].dy) /
-						(EdgeList[v].dy - EdgeList[u].dy)
-						+ EdgeList[u].dx
-					), y, yc, IMG_FILL
-				);
-			}
-		}
-	}
-	
-	FillPolygon(yc);
+void CVsdFilter::DrawPolygon(UINT uEdgeCnt, Edge *EdgeList, uint32_t yc){
 }
 
 // 凹んでいても塗れるモード
-void CVsdFilter::DrawPolygon(UINT uEdgeCnt, Edge *EdgeList, int iMinY, int iMaxY, CPixelArg yc){
-	
-	// 傾き計算
-	int	a = EdgeList[0].y - EdgeList[uEdgeCnt - 1].y;
-	
-	for(UINT u = 0; u < uEdgeCnt; ++u){
-		UINT v = (u + 1) % uEdgeCnt;
-		UINT w = (u + 2) % uEdgeCnt;
-		
-		if(EdgeList[u].y == EdgeList[v].y){
-			// 水平線，直前の傾きを継承
-			// それが次の辺と同じ傾きなら，次辺の始点が余計なので，
-			//   それを打ち消すために終点削除しない
-			// 違う傾きなら，終点削除
-			EdgeList[u].Flag = 
-				(EdgeList[w].y - EdgeList[v].y) * a >= 0 ? EDGE_H : EDGE_H_DEL_END;
-		}else{
-			// 斜め線
-			a = EdgeList[v].y - EdgeList[u].y;
-			
-			//   次の辺が同じ傾き or 水平線なら，終点削除
-			EdgeList[u].Flag =
-				(EdgeList[w].y - EdgeList[v].y) * a >= 0 ? EDGE_DEL_END : 0;
-		}
-	}
-	
-	// 描画開始
-	std::vector<int> vec_x(uEdgeCnt * 2); // X 座標のリスト
-	
-	ClipY(iMinY, iMaxY);
-	
-	#ifdef _OPENMP_AVS
-		#pragma omp parallel for
-	#endif
-	for(int y = iMinY ; y <= iMaxY ; ++y){
-		// 抽出した X 座標の末尾(開始位置で初期化)
-		std::vector<int>::iterator ep = vec_x.begin();
-		
-		for(UINT u = 0 ; u < uEdgeCnt ; ++u){
-			UINT v = (u + 1) % uEdgeCnt;
-			
-			if((EdgeList[u].Flag & EDGE_H) && EdgeList[u].y == y){
-				*ep++ = EdgeList[u].x;
-				int x0 = EdgeList[u].x;
-				int x1 = EdgeList[v].x;
-				
-				if(!IsClippedX(x0, x1)){
-					ClipX(x0, x1);
-					FillLineC(x0, y, EdgeList[v].x, yc);
-				}
-			}
-			
-			if(EdgeList[v].y == y){
-				// 終点，削除対象でなければ積む
-				if(!(EdgeList[u].Flag & EDGE_DEL_END)) *ep++ = EdgeList[v].x;
-			}else if(EdgeList[u].y == y){
-				*ep++ = EdgeList[u].x;
-			}else if(
-				(EdgeList[u].y <= y && y <= EdgeList[v].y) ||
-				(EdgeList[v].y <= y && y <= EdgeList[u].y)
-			){
-				// ここは斜め線かつ終点以外しか通らないはず
-				*ep++ = ToInt(
-					(EdgeList[v].dx - EdgeList[u].dx) *
-					(y                - EdgeList[u].dy) /
-					(EdgeList[v].dy - EdgeList[u].dy)
-					+ EdgeList[u].dx
-				);
-			}
-		}
-		
-		// 交点のソート
-		std::sort(vec_x.begin(), ep);
-		
-		#ifdef DEBUG
-			// x 座標リストは偶数でなければおかしい
-			if((ep - vec_x.begin()) & 1){
-				int a = 0;
-			}
-		#endif
-		
-		// クリッピング・エリア外の交点をチェックしながらライン描画
-		for(std::vector<int>::iterator sp = vec_x.begin() + 1;
-			sp < ep; sp += 2
-		){
-			int x0 = *(sp - 1);	// 左端の点のX座標
-			int x1 = *sp;			// 右端の点のX座標
-			
-			// X座標のクリッピング
-			if(x1 < m_iClipX1 || x0 > m_iClipX2) continue;
-			ClipX(x0, x1);
-			
-			// 直線の描画
-			FillLineC(x0, y, x1, yc);
-		}
-	}
+void CVsdFilter::DrawPolygon(UINT uEdgeCnt, Edge *EdgeList, int iMinY, int iMaxY, uint32_t yc){
 }
 
 /*** PutImage の座標，width 等補正関数 **************************************/
@@ -849,7 +345,7 @@ void CVsdFilter::DrawGraphSingle(
 	const std::string& u8strKey,
 	LPCWSTR wszFormat,
 	CVsdFont& Font,
-	CPixelArg yc
+	uint32_t uColor
 ){
 	CVsdLog 	*pLog;
 	CLog	*pData;
@@ -866,7 +362,7 @@ void CVsdFilter::DrawGraphSingle(
 	
 	DrawGraphSub(
 		x1, y1, x2, y2,
-		wszFormat, Font, yc, *pLog, *pData
+		wszFormat, Font, uColor, *pLog, *pData
 	);
 }
 
@@ -874,14 +370,14 @@ void CVsdFilter::DrawGraphSub(
 	int x1, int y1, int x2, int y2,
 	LPCWSTR wszFormat,
 	CVsdFont& Font,
-	CPixelArg yc,
+	uint32_t uColor,
 	CVsdLog& Log,
 	CLog	&Data
 ){
 	int	iWidth  = x2 - x1 + 1;
-	int iHeight = y2 - y1 + 1;
+	int	iHeight = y2 - y1 + 1;
 	
-	int		iPrevY = INVALID_INT;
+	double	dPrevY = std::numeric_limits<double>::quiet_NaN();
 	double	dVal;
 	WCHAR	wszBuf[SPRINTF_BUF];
 	
@@ -891,10 +387,10 @@ void CVsdFilter::DrawGraphSub(
 	
 	// 0 ラインを描く
 	if(Data.GetMax() >= 0 && Data.GetMin() <= 0){
-		int iPosY = y2 - (int)(-Data.GetMin() * iHeight / (Data.GetMax() - Data.GetMin()));
-		DrawLine1(
-			x1, iPosY, x2, iPosY,
-			CPixel(color_transparent, yc, 1, 4)
+		double dPosY = y2 - (-Data.GetMin() * iHeight / (Data.GetMax() - Data.GetMin()));
+		Bl_DrawLine(
+			x1, dPosY, x2, dPosY,
+			(uColor & 0x00FFFFFF) | ((0xFF - ((0xFF - (uColor >> 24)) / 4)) << 24), 1
 		);
 	}
 	
@@ -904,25 +400,25 @@ void CVsdFilter::DrawGraphSub(
 		
 		dVal = Data.Get(dIndex);
 		
-		int iPosY = y2 - (int)((dVal - Data.GetMin()) * iHeight / (Data.GetMax() - Data.GetMin()));
-		if(iPrevY != INVALID_INT)
-			DrawLine1(x1 + x - GRAPH_STEP, iPrevY, x1 + x, iPosY, yc);
+		double dPosY = y2 - ((dVal - Data.GetMin()) * iHeight / (Data.GetMax() - Data.GetMin()));
+		if(!std::isnan(dPrevY))
+			Bl_DrawLine(x1 + x - GRAPH_STEP, dPrevY, x1 + x, dPosY, uColor, 1);
 		
-		iPrevY = iPosY;
+		dPrevY = dPosY;
 		
 		if(x == iWidth / 2){
 			int x = x1 + iWidth / 2;
-			DrawLine1(
-				x, iPosY,
-				x + 10, iPosY - 10,
-				yc
+			Bl_DrawLine(
+				x, dPosY,
+				x + 10, dPosY - 10,
+				uColor, 1
 			);
 			
 			swprintf(wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), wszFormat, dVal);
 			DrawText(
 				x + 10,
-				iPosY - 10 - Font.GetHeight(),
-				wszBuf, Font, yc
+				dPosY - 10 - Font.GetHeight(),
+				wszBuf, Font, uColor
 			);
 		}
 	}
@@ -935,7 +431,7 @@ void CVsdFilter::DrawSyncGraph(int x1, int y1, int x2, int y2, CVsdFont& Font){
 	if(m_VsdLog && (pLog = m_VsdLog->m_pLogSpeed)){
 		DrawGraphSub(
 			x1, y1, x2, y2,
-			L"%.0f km/h", Font, color_orange,
+			L"%.0f km/h", Font, Bl_color_orange,
 			*m_CurLog,
 			*pLog
 		);
@@ -944,7 +440,7 @@ void CVsdFilter::DrawSyncGraph(int x1, int y1, int x2, int y2, CVsdFont& Font){
 	if(m_GpsLog && (pLog = m_GpsLog->m_pLogSpeed)){
 		DrawGraphSub(
 			x1, y1, x2, y2,
-			L"%.0f km/h", Font, color_cyan,
+			L"%.0f km/h", Font, Bl_color_cyan,
 			*m_GpsLog,
 			*pLog
 		);
@@ -954,8 +450,8 @@ void CVsdFilter::DrawSyncGraph(int x1, int y1, int x2, int y2, CVsdFont& Font){
 /*** G スネーク描画 *********************************************************/
 
 void CVsdFilter::DrawGSnake(
-	int iCx, int iCy, int iR, int iIndicatorR, int iWidth,
-	CPixelArg ycBall, CPixelArg ycLine,
+	double x, double y, double r, double dIndicatorR, double width,
+	uint32_t uColorBall, uint32_t uColorLine,
 	double dLength
 ){
 	int	iGx = 0, iGy = 0;
@@ -972,14 +468,14 @@ void CVsdFilter::DrawGSnake(
 				
 				if(m_CurLog->m_iLogNum + i >= 0){
 					// i == 1 時は最後の中途半端な LogNum
-					iGx = (int)(((i != 1) ? m_CurLog->Gx(m_CurLog->m_iLogNum + i) : m_CurLog->Gx()) * iR);
-					iGy = (int)(((i != 1) ? m_CurLog->Gy(m_CurLog->m_iLogNum + i) : m_CurLog->Gy()) * iR);
+					iGx = (int)(((i != 1) ? m_CurLog->Gx(m_CurLog->m_iLogNum + i) : m_CurLog->Gx()) * r);
+					iGy = (int)(((i != 1) ? m_CurLog->Gy(m_CurLog->m_iLogNum + i) : m_CurLog->Gy()) * r);
 					
 					iGx = (int)(iGx);
 					
-					if(iGxPrev != INVALID_INT) DrawLine(
-						iCx + iGx, iCy - iGy, iCx + iGxPrev, iCy - iGyPrev,
-						ycLine, iWidth
+					if(iGxPrev != INVALID_INT) Bl_DrawLine(
+						x + iGx, y - iGy, x + iGxPrev, y - iGyPrev,
+						uColorLine, width
 					);
 					
 					iGxPrev = iGx;
@@ -987,31 +483,31 @@ void CVsdFilter::DrawGSnake(
 				}
 			}
 		}else{
-			iGx = (int)(m_CurLog->Gx() * iR);
-			iGy = (int)(m_CurLog->Gy() * iR);
+			iGx = (int)(m_CurLog->Gx() * r);
+			iGy = (int)(m_CurLog->Gy() * r);
 		}
 	}else{
 		iGx = iGy = 0;
 	}
 	
 	// G インジケータ
-	DrawCircle(
-		iCx + iGx, iCy - iGy, iIndicatorR,
-		ycBall, CVsdFilter::IMG_FILL
+	Bl_DrawCircle(
+		x + iGx, y - iGy, dIndicatorR,
+		uColorBall, CVsdFilter::IMG_FILL
 	);
 }
 
 /*** 走行軌跡表示 ***********************************************************/
 
 void CVsdFilter::DrawMap(
-	int x1, int y1, int x2, int y2,
+	double x1, double y1, double x2, double y2,
 	UINT uFlag,
-	int iLineWidth,
-	int iIndicatorR,
-	CPixelArg ycIndicator,
-	CPixelArg ycG0,
-	CPixelArg ycGPlus,
-	CPixelArg ycGMinus,
+	double dLineWidth,
+	double dIndicatorR,
+	uint32_t uColorIndicator,
+	uint32_t uColorG0,
+	uint32_t uColorGPlus,
+	uint32_t uColorGMinus,
 	int	iLength
 ){
 	double dGx, dGy;
@@ -1024,35 +520,35 @@ void CVsdFilter::DrawMap(
 	
 	if(!iLength || !m_CurLog || !m_CurLog->m_pLogX) return;
 	
-	if(iLineWidth  < 1) iLineWidth  = 1;
-	if(iIndicatorR < 1) iIndicatorR = 1;
+	if(dLineWidth  < 1) dLineWidth  = 1;
+	if(dIndicatorR < 1) dIndicatorR = 1;
 	
 	double dMapSizeX = m_CurLog->m_pLogX->GetMax() - m_CurLog->m_pLogX->GetMin();
 	double dMapOffsX = m_CurLog->m_pLogX->GetMin();
 	double dMapSizeY = m_CurLog->m_pLogY->GetMax() - m_CurLog->m_pLogY->GetMin();
 	double dMapOffsY = m_CurLog->m_pLogY->GetMin();
 	
-	int iWidth  = x2 - x1 + 1;
-	int iHeight = y2 - y1 + 1;
-	double dScaleX = iWidth  / dMapSizeX;
-	double dScaleY = iHeight / dMapSizeY;
+	double dWidth  = x2 - x1 + 1;
+	double dHeight = y2 - y1 + 1;
+	double dScaleX = dWidth  / dMapSizeX;
+	double dScaleY = dHeight / dMapSizeY;
 	double dScale;
 	
 	if(dScaleX < dScaleY){
 		// 幅律速なので y1 を再計算
 		dScale = dScaleX;
 		if(uFlag & ALIGN_HCENTER){
-			y1 = y1 + (iHeight - (int)(dMapSizeY * dScale)) / 2;
+			y1 = y1 + (dHeight - (int)(dMapSizeY * dScale)) / 2;
 		}else if(uFlag & ALIGN_BOTTOM){
-			y1 = y1 + (iHeight - (int)(dMapSizeY * dScale));
+			y1 = y1 + (dHeight - (int)(dMapSizeY * dScale));
 		}
 	}else{
 		// 高さ律速なので x1 を再計算
 		dScale = dScaleY;
 		if(uFlag & ALIGN_HCENTER){
-			x1 = x1 + (iWidth - (int)(dMapSizeX * dScale)) / 2;
+			x1 = x1 + (dWidth - (int)(dMapSizeX * dScale)) / 2;
 		}else if(uFlag & ALIGN_BOTTOM){
-			x1 = x1 + (iWidth - (int)(dMapSizeX * dScale));
+			x1 = x1 + (dWidth - (int)(dMapSizeX * dScale));
 		}
 	}
 	
@@ -1084,8 +580,8 @@ void CVsdFilter::DrawMap(
 	
 	for(i = iLineSt; i <= iLineEd ; ++i){
 		#define GetMapPos(p, a) (((p) - dMapOffs ## a) * dScale)
-		iGx = x1 + (int)GetMapPos(m_CurLog->X(i), X);
-		iGy = y1 + (int)GetMapPos(m_CurLog->Y(i), Y);
+		iGx = (int)(x1 + GetMapPos(m_CurLog->X(i), X));
+		iGy = (int)(y1 + GetMapPos(m_CurLog->Y(i), Y));
 		
 		if(iGxPrev != INVALID_INT){
 			if(
@@ -1099,12 +595,19 @@ void CVsdFilter::DrawMap(
 				if(iAlfa < 0) iAlfa = 0;
 				else if(iAlfa > 256) iAlfa = 256;
 				
+				uint32_t uColorG = dG >= 0 ? uColorGPlus : uColorGMinus;
+				uint32_t uColorGmixed = (
+					(((((uColorG0 >> 16) & 0xFF) * (256 - iAlfa) + ((uColorG >> 16) & 0xFF) * iAlfa) << 8) & 0xFF0000) |
+					(((((uColorG0 >>  8) & 0xFF) * (256 - iAlfa) + ((uColorG >>  8) & 0xFF) * iAlfa)     ) & 0x00FF00) |
+					(((((uColorG0      ) & 0xFF) * (256 - iAlfa) + ((uColorG      ) & 0xFF) * iAlfa) >> 8) & 0x0000FF)
+				);
+				
 				// Line を引く
-				DrawLine(
+				Bl_DrawLine(
 					iGx,     iGy,
 					iGxPrev, iGyPrev,
-					CPixel(ycG0, dG >= 0 ? ycGPlus : ycGMinus, iAlfa, 256),
-					iLineWidth
+					uColorGmixed,
+					dLineWidth
 				);
 				iGxPrev = iGx;
 				iGyPrev = iGy;
@@ -1119,21 +622,21 @@ void CVsdFilter::DrawMap(
 	dGx = x1 + GetMapPos(m_CurLog->X(), X);
 	dGy = y1 + GetMapPos(m_CurLog->Y(), Y);
 	
-	DrawCircle(
-		(int)(dGx), (int)dGy, iIndicatorR,
-		ycIndicator, CVsdFilter::IMG_FILL
+	Bl_DrawCircle(
+		dGx, dGy, dIndicatorR,
+		uColorIndicator, IMG_FILL
 	);
 	
 	// スタートライン表示
 	if((uFlag & DRAW_MAP_START) && m_LapLog && m_LapLog->m_iLapMode == LAPMODE_GPS){
 		double dAngle = m_Param.m_iMapAngle * (-ToRAD / 10);
 		
-		int xs1 = x1 + (int)((cos(dAngle) * m_dStartLineX1 + sin(dAngle) * m_dStartLineY1 - dMapOffsX) * dScale);
-		int ys1 = y1 + (int)((-sin(dAngle) * m_dStartLineX1 + cos(dAngle) * m_dStartLineY1 - dMapOffsY) * dScale);
-		int xs2 = x1 + (int)((cos(dAngle) * m_dStartLineX2 + sin(dAngle) * m_dStartLineY2 - dMapOffsX) * dScale);
-		int ys2 = y1 + (int)((-sin(dAngle) * m_dStartLineX2 + cos(dAngle) * m_dStartLineY2 - dMapOffsY) * dScale);
+		double xs1 = x1 + ( cos(dAngle) * m_dStartLineX1 + sin(dAngle) * m_dStartLineY1 - dMapOffsX) * dScale;
+		double ys1 = y1 + (-sin(dAngle) * m_dStartLineX1 + cos(dAngle) * m_dStartLineY1 - dMapOffsY) * dScale;
+		double xs2 = x1 + ( cos(dAngle) * m_dStartLineX2 + sin(dAngle) * m_dStartLineY2 - dMapOffsX) * dScale;
+		double ys2 = y1 + (-sin(dAngle) * m_dStartLineX2 + cos(dAngle) * m_dStartLineY2 - dMapOffsY) * dScale;
 		
-		DrawLine1(xs1, ys1, xs2, ys2, color_blue);
+		Bl_DrawLine(xs1, ys1, xs2, ys2, 1, Bl_color_blue);
 	}
 	SelectLogVsd;
 }
@@ -1153,7 +656,7 @@ void CVsdFilter::DrawMap(
 	int x1, int y1, int x2, int y2,
 	int iLineWidth,
 	int iZoomLv,
-	CPixelArg yc
+	uint32_t yc
 ){
 	SelectLogGPS;
 	
@@ -1207,8 +710,8 @@ void CVsdFilter::DrawMap(
 
 void CVsdFilter::DrawMapPosition(
 	int x1, int y1, int x2, int y2,	UINT uFlag,
-	int iLineWidth, CPixelArg yc,
-	CVsdFont& Font, CPixelArg ycFont, CPixelArg ycOutline
+	int iLineWidth, uint32_t yc,
+	CVsdFont& Font, uint32_t ycFont, uint32_t ycOutline
 ){
 	int	x, y;
 	int i;
@@ -1221,10 +724,10 @@ void CVsdFilter::DrawMapPosition(
 	
 	if(!m_CurLog || !m_CurLog->m_pLogX) return;
 	
-	DrawMap(
-		x1, y1, x2, y2, uFlag, iLineWidth, 0,
-		color_transparent, yc, yc, yc
-	);
+//	DrawMap(
+//		x1, y1, x2, y2, uFlag, iLineWidth, 0,
+//		Bl_color_transparent, yc, yc, yc
+//	);
 	
 	double dMapSizeX = m_CurLog->m_pLogX->GetMax() - m_CurLog->m_pLogX->GetMin();
 	double dMapOffsX = m_CurLog->m_pLogX->GetMin();
@@ -1281,21 +784,21 @@ void CVsdFilter::DrawMapPosition(
 /*** 針描画 *****************************************************************/
 
 void CVsdFilter::DrawNeedle(
-	int x, int y, int r1, int r2,
-	int iStart, int iEnd, double dVal,
-	CPixelArg yc,
-	int iWidth
+	double x, double y, double r1, double r2,
+	double dStart, double dEnd, double dVal,
+	uint32_t uColor,
+	double dWidth
 ){
-	iStart %= 360;
-	iEnd   %= 360;
-	double dAngle = (iStart + ((iStart > iEnd ? 360 : 0) + (iEnd - iStart)) * dVal) * ToRAD;
+	dStart = std::fmod(dStart, 360);
+	dEnd   = std::fmod(dEnd,   360);
+	double dAngle = (dStart + ((dStart > dEnd ? 360 : 0) + (dEnd - dStart)) * dVal) * ToRAD;
 	
-	DrawLine(
-		(int)(cos(dAngle) * r1) + x,
-		(int)(sin(dAngle) * r1) + y,
-		(int)(cos(dAngle) * r2) + x,
-		(int)(sin(dAngle) * r2) + y,
-		yc, iWidth
+	Bl_DrawLine(
+		(cos(dAngle) * r1) + x,
+		(sin(dAngle) * r1) + y,
+		(cos(dAngle) * r2) + x,
+		(sin(dAngle) * r2) + y,
+		uColor, dWidth
 	);
 }
 
@@ -1403,7 +906,7 @@ void CVsdFilter::CalcLapTime(void){
 
 void CVsdFilter::DrawLapTime(
 	int x, int y, UINT uAlign, CVsdFont& Font,
-	CPixelArg yc, CPixelArg ycBest, CPixelArg ycPlus, CPixelArg ycOutline
+	uint32_t yc, uint32_t ycBest, uint32_t ycPlus, uint32_t ycOutline
 ){
 	WCHAR	wszBuf[SPRINTF_BUF];
 	
@@ -1482,7 +985,7 @@ void CVsdFilter::DrawLapTime(
 
 void CVsdFilter::DrawLapTimeLog(
 	int x, int y, UINT uAlign, int iNum, CVsdFont& Font,
-	CPixelArg yc, CPixelArg ycBest, CPixelArg ycOutline
+	uint32_t yc, uint32_t ycBest, uint32_t ycOutline
 ){
 	int	i;
 	WCHAR	wszBuf[SPRINTF_BUF];
@@ -1552,7 +1055,7 @@ void CVsdFilter::DrawLapTimeLog(
 
 void CVsdFilter::DrawRaceLapTime(
 	int x, int y, UINT uAlign, int iNum, CVsdFont& Font,
-	CPixelArg yc, CPixelArg ycOutline
+	uint32_t yc, uint32_t ycOutline
 ){
 	WCHAR	wszBuf[SPRINTF_BUF];
 	
@@ -1659,75 +1162,75 @@ void CVsdFilter::DrawRaceLapTime(
 /*** 丸型メーターパネル目盛り ***********************************************/
 
 void CVsdFilter::DrawRoundMeterScaleSub(
-	int iCx, int iCy, int iR,
-	int iLineLen1, int iLineWidth1, CPixelArg ycLine1, int iLine1Cnt,
-	int iLineLen2, int iLineWidth2, CPixelArg ycLine2, int iLine2Cnt,
-	int iMinDeg, int iMaxDeg,
+	double dCx, double dCy, double dR,
+	double dLineLen1, double dLineWidth1, uint32_t uColorLine1, int iLine1Cnt,
+	double dLineLen2, double dLineWidth2, uint32_t uColorLine2, int iLine2Cnt,
+	double dMinDeg, double dMaxDeg,
 	int iMinVal, int iMaxVal,
-	int iRNum, CPixelArg ycNum, CVsdFont& Font
+	double dRNum, uint32_t uColorNum, CVsdFont& Font
 ){
 	int	i;
-	int	iValRange = iMaxVal - iMinVal;
+	double	dValRange = iMaxVal - iMinVal;
 	WCHAR	wszBuf[SPRINTF_BUF];
 	
-	int iDegRange	= (iMaxDeg + 360 - iMinDeg) % 360;
-	if(iDegRange == 0) iDegRange = 360;
+	double dDegRange	= std::fmod(dMaxDeg + 360 - dMinDeg, 360);
+	if(dDegRange == 0) dDegRange = 360;
 	
 	/*** メーターパネル ***/
 	
 	// iStep は切り上げ
-	int	iStep = (iValRange + iLine1Cnt - 1) / iLine1Cnt;
+	int	iStep = (int)std::ceil(dValRange / iLine1Cnt);
 	
 	if(iStep == 0){
 		iStep = 1;
-	}else if(iValRange >= 1000){
+	}else if(dValRange >= 1000){
 		// 1000以上では，100単位に切り上げ
 		iStep = (iStep + 90) / 100 * 100;
-	}else if(iValRange >= 50){
+	}else if(dValRange >= 50){
 		// 50以上では，10単位に切り上げ
 		iStep = (iStep + 9) / 10 * 10;
 	}
 	
 	if(iLine2Cnt < 1) iLine2Cnt = 1;
-	double dZeroDeg = -iMinVal * iDegRange / (double)iValRange + iMinDeg;
+	double dZeroDeg = -iMinVal * dDegRange / dValRange + dMinDeg;
 	
 	for(
 		i =  iMinVal * iLine2Cnt / iStep;
 		i <= iMaxVal * iLine2Cnt / iStep;
 		++i
 	){
-		double dAngle = (iDegRange * i * iStep / (double)iLine2Cnt / iValRange + dZeroDeg) * ToRAD;
+		double dAngle = (dDegRange * i * iStep / (double)iLine2Cnt / dValRange + dZeroDeg) * ToRAD;
 		
 		// メーターパネル目盛り
 		if(i % iLine2Cnt == 0){
-			DrawLine(
-				(int)(cos(dAngle) * iR) + iCx,
-				(int)(sin(dAngle) * iR) + iCy,
-				(int)(cos(dAngle) * (iR - iLineLen1)) + iCx,
-				(int)(sin(dAngle) * (iR - iLineLen1)) + iCy,
-				ycLine1,
-				iLineWidth1
+			Bl_DrawLine(
+				(cos(dAngle) * dR) + dCx,
+				(sin(dAngle) * dR) + dCy,
+				(cos(dAngle) * (dR - dLineLen1)) + dCx,
+				(sin(dAngle) * (dR - dLineLen1)) + dCy,
+				uColorLine1,
+				dLineWidth1
 			);
 			
 			// メーターパネル目盛り数値
-			if(iDegRange != 360 || i != iMaxVal * iLine2Cnt / iStep){
-				swprintf(wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"%d", iStep * i / iLine2Cnt);
+			if(dDegRange != 360 || i != iMaxVal * iLine2Cnt / iStep){
+				swprintf(wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), L"%i", iStep * i / iLine2Cnt);
 				DrawTextAlign(
-					(int)(cos(dAngle) * iRNum) + iCx,
-					(int)(sin(dAngle) * iRNum) + iCy,
+					(cos(dAngle) * dRNum) + dCx,
+					(sin(dAngle) * dRNum) + dCy,
 					ALIGN_HCENTER | ALIGN_VCENTER,
-					wszBuf, Font, ycNum
+					wszBuf, Font, uColorNum
 				);
 			}
 		}else{
 			// 小目盛り
-			DrawLine(
-				(int)(cos(dAngle) * iR) + iCx,
-				(int)(sin(dAngle) * iR) + iCy,
-				(int)(cos(dAngle) * (iR - iLineLen2)) + iCx,
-				(int)(sin(dAngle) * (iR - iLineLen2)) + iCy,
-				ycLine2,
-				iLineWidth2
+			Bl_DrawLine(
+				(cos(dAngle) * dR) + dCx,
+				(sin(dAngle) * dR) + dCy,
+				(cos(dAngle) * (dR - dLineLen2)) + dCx,
+				(sin(dAngle) * (dR - dLineLen2)) + dCy,
+				uColorLine2,
+				dLineWidth2
 			);
 		}
 	}
@@ -1738,10 +1241,10 @@ void CVsdFilter::DrawRoundMeterScaleSub(
 void CVsdFilter::DrawLinearMeterScaleSub(
 	UINT uFlag,
 	int iX, int iY, int iWidth,
-	int iLineLen1, int iLineWidth1, CPixelArg ycLine1, int iLine1Cnt,
-	int iLineLen2, int iLineWidth2, CPixelArg ycLine2, int iLine2Cnt,
+	int iLineLen1, int iLineWidth1, uint32_t ycLine1, int iLine1Cnt,
+	int iLineLen2, int iLineWidth2, uint32_t ycLine2, int iLine2Cnt,
 	int iMinVal, int iMaxVal,
-	int iNumPos, CPixelArg ycNum, CVsdFont& Font
+	int iNumPos, uint32_t ycNum, CVsdFont& Font
 ){
 	int	i;
 	WCHAR	wszBuf[SPRINTF_BUF];
@@ -1800,106 +1303,6 @@ void CVsdFilter::DrawLinearMeterScaleSub(
 	}
 }
 
-/*** メーター等描画 *********************************************************/
-
-BOOL CVsdFilter::DrawVSD(void){
-	
-	// 解像度変更
-	if(m_iWidth != GetWidth() || m_iHeight != GetHeight() || m_bSaving != IsSaving()){
-		m_iWidth	= GetWidth();
-		m_iHeight	= GetHeight();
-		m_bSaving	= IsSaving();
-		
-		// ポリゴン用バッファリサイズ
-		m_Polygon = std::make_unique<PolygonData_t[]>(m_iHeight);
-		InitPolygon();
-		
-		// JavaScript 再起動用に削除
-		if(m_Script) DeleteScript();
-		
-		// フォントサイズ初期化
-		m_pFont = std::make_unique<CVsdFont>(WIDEN(DEFAULT_FONT), 18, CVsdFont::ATTR_OUTLINE | CVsdFont::ATTR_NOANTIALIAS);
-	}
-	
-	// ログ位置の計算
-	if(m_VsdLog){
-		m_VsdLog->m_dLogNum = GetLogIndex(GetFrameCnt(), Vsd, m_VsdLog->m_iLogNum);
-		m_VsdLog->m_iLogNum = (int)m_VsdLog->m_dLogNum;
-	}
-	if(m_GpsLog){
-		m_GpsLog->m_dLogNum = GetLogIndex(GetFrameCnt(), Gps, m_GpsLog->m_iLogNum);
-		m_GpsLog->m_iLogNum = (int)m_GpsLog->m_dLogNum;
-	}
-	
-	// ラップタイムの再生成
-	if(DispLap() && m_bCalcLapTimeReq){
-		m_bCalcLapTimeReq	= FALSE;
-		
-		if(m_LapLog && m_LapLog->m_iLapMode == LAPMODE_CHART){
-			// ラップチャートからラップ情報構築
-			reinterpret_cast<CLapLogAll *>(m_LapLog.get())->MakeCamLapData(
-				m_Param.m_iLapChartStart,
-				m_Param.m_iLapChartEnd
-			);
-		}else if(m_LapLog == nullptr || m_LapLog->m_iLapMode != LAPMODE_MAGNET){
-			m_LapLog.reset();
-			
-			// GPS からラップタイム計算してみる
-			if(m_GpsLog && m_Param.m_iStartWidth > 0){
-				m_LapLog = CreateLapTimeAuto();
-			}
-			
-			// できなかったので手動で
-			if(!m_LapLog){
-				m_LapLog = CreateLapTimeHand(
-					m_GpsLog ? LAPSRC_GPS :
-							   LAPSRC_VIDEO
-				);
-			}
-		}
-	}
-	
-	// ラップタイム等再計算
-	if(m_LapLog){
-		CalcLapTime();
-		if(m_LapLog->m_iLapMode == LAPMODE_CHART){
-			reinterpret_cast<CLapLogAll *>(m_LapLog.get())->CalcLapInfo(GetFrameCnt(), GetFPS());
-		}
-	}
-	
-	// スクリプト実行
-	DebugMsgD(":DrawVSD():Running script... %X\n", GetCurrentThreadId());
-	if(!m_Script && !m_Param.m_wstrSkinFile.empty()){
-		m_Script = std::make_unique<CScript>(this);
-		m_LogJs = std::make_unique<CVsdLogJs>(this);
-
-		if(m_Script->RunFile(L"_system/InitSkin.js") == ERR_OK){
-			m_Script->RunFile(m_Param.m_wstrSkinFile.c_str());
-			
-			if(m_Script->m_uError == ERR_OK){
-				m_Script->Call<void>("Initialize");
-			}
-			
-			m_iClipX1 = m_iClipY1 = 0;
-			m_iClipX2 = GetWidth() - 1;
-			m_iClipY2 = GetHeight() - 1;
-		}
-		
-		if(m_Script->m_uError){
-			DispErrorMessage(m_Script->GetErrorMessage());
-		}
-	}
-	
-	if(m_Script && !m_Script->m_uError){
-		m_Script->Call<void>("Draw");
-		if(m_Script->m_uError) DispErrorMessage(m_Script->GetErrorMessage());
-	}else{
-		DrawText(0, 0, L"Skin not loaded.", *m_pFont, color_white);
-	}
-	
-	return TRUE;
-}
-
 /*** 同期情報描画 ***********************************************************/
 
 WCHAR *CVsdFilter::DrawSyncInfoFormatTime(
@@ -1931,7 +1334,7 @@ void CVsdFilter::DrawSyncInfoSub(
 	WCHAR	szBuf[32];
 	
 	// キャプション
-	DrawText(x, y, wszCaption, Font, color_white);
+	DrawText(x, y, wszCaption, Font, Bl_color_white);
 	
 	// 日付
 	struct tm	tmLocal;
@@ -1939,23 +1342,23 @@ void CVsdFilter::DrawSyncInfoSub(
 	
 	localtime_s(&tmLocal, &time);
 	wcsftime(szBuf, sizeof(szBuf) / sizeof(WCHAR), L"%Y/%m/%d", &tmLocal);
-	DrawText(POS_DEFAULT, POS_DEFAULT, szBuf, Font, color_white);
+	DrawText(POS_DEFAULT, POS_DEFAULT, szBuf, Font, Bl_color_white);
 	
 	// 時間 x 3
 	DrawText(
 		POS_DEFAULT, POS_DEFAULT,
 		DrawSyncInfoFormatTime(szBuf, sizeof(szBuf), iBaseTime, iCurTime),
-		Font, color_white
+		Font, Bl_color_white
 	);
 	DrawText(
 		POS_DEFAULT, POS_DEFAULT,
 		DrawSyncInfoFormatTime(szBuf, sizeof(szBuf), iBaseTime, iStartTime),
-		Font, color_white
+		Font, Bl_color_white
 	);
 	DrawText(
 		POS_DEFAULT, POS_DEFAULT,
 		DrawSyncInfoFormatTime(szBuf, sizeof(szBuf), iBaseTime, iEndTime),
-		Font, color_white
+		Font, Bl_color_white
 	);
 
 	// ローカルタイムの 0:00:00 の time_t を得る
@@ -1968,7 +1371,7 @@ void CVsdFilter::DrawSyncInfoSub(
 	DrawText(
 		POS_DEFAULT, POS_DEFAULT,
 		DrawSyncInfoFormatTime(szBuf, sizeof(szBuf), iTmp, iEndTime - iStartTime),
-		Font, color_white
+		Font, Bl_color_white
 	);
 }
 
@@ -1994,11 +1397,11 @@ void CVsdFilter::DrawSyncInfo(int x, int y, CVsdFont &Font, UINT uAlign){
 	m_iTextPosY = y;
 	
 	m_iTextPosY += Font.GetHeight();
-	DrawText(POS_DEFAULT, POS_DEFAULT, L"時刻", Font, color_white);
+	DrawText(POS_DEFAULT, POS_DEFAULT, L"時刻", Font, Bl_color_white);
 	m_iTextPosY += Font.GetHeight();
-	DrawText(POS_DEFAULT, POS_DEFAULT, L"開始", Font, color_white);
-	DrawText(POS_DEFAULT, POS_DEFAULT, L"終了", Font, color_white);
-	DrawText(POS_DEFAULT, POS_DEFAULT, L"範囲", Font, color_white);
+	DrawText(POS_DEFAULT, POS_DEFAULT, L"開始", Font, Bl_color_white);
+	DrawText(POS_DEFAULT, POS_DEFAULT, L"終了", Font, Bl_color_white);
+	DrawText(POS_DEFAULT, POS_DEFAULT, L"範囲", Font, Bl_color_white);
 
 	x += Font.GetWidth() * 5;
 	
@@ -2034,4 +1437,112 @@ void CVsdFilter::DrawSyncInfo(int x, int y, CVsdFont &Font, UINT uAlign){
 		);
 		x += Font.GetWidth() * 12;
 	}
+}
+
+/*** メーター等描画 *********************************************************/
+
+BOOL CVsdFilter::DrawVSD(void) {
+
+	// 解像度変更
+	if (m_iWidth != GetWidth() || m_iHeight != GetHeight() || m_bSaving != IsSaving()) {
+		m_iWidth = GetWidth();
+		m_iHeight = GetHeight();
+		m_bSaving = IsSaving();
+
+		// ポリゴン用バッファリサイズ
+		m_Polygon = std::make_unique<PolygonData_t[]>(m_iHeight);
+		
+		// JavaScript 再起動用に削除
+		if (m_Script) DeleteScript();
+
+		// フォントサイズ初期化
+		m_pFont = std::make_unique<CVsdFont>(WIDEN(DEFAULT_FONT), 18, CVsdFont::ATTR_OUTLINE | CVsdFont::ATTR_NOANTIALIAS);
+
+		// Blend2d 初期化
+		BlInitialize(m_iWidth, m_iHeight);
+	}
+
+	// ログ位置の計算
+	if (m_VsdLog) {
+		m_VsdLog->m_dLogNum = GetLogIndex(GetFrameCnt(), Vsd, m_VsdLog->m_iLogNum);
+		m_VsdLog->m_iLogNum = (int)m_VsdLog->m_dLogNum;
+	}
+	if (m_GpsLog) {
+		m_GpsLog->m_dLogNum = GetLogIndex(GetFrameCnt(), Gps, m_GpsLog->m_iLogNum);
+		m_GpsLog->m_iLogNum = (int)m_GpsLog->m_dLogNum;
+	}
+
+	// ラップタイムの再生成
+	if (DispLap() && m_bCalcLapTimeReq) {
+		m_bCalcLapTimeReq = FALSE;
+
+		if (m_LapLog && m_LapLog->m_iLapMode == LAPMODE_CHART) {
+			// ラップチャートからラップ情報構築
+			reinterpret_cast<CLapLogAll*>(m_LapLog.get())->MakeCamLapData(
+				m_Param.m_iLapChartStart,
+				m_Param.m_iLapChartEnd
+			);
+		}
+		else if (m_LapLog == nullptr || m_LapLog->m_iLapMode != LAPMODE_MAGNET) {
+			m_LapLog.reset();
+
+			// GPS からラップタイム計算してみる
+			if (m_GpsLog && m_Param.m_iStartWidth > 0) {
+				m_LapLog = CreateLapTimeAuto();
+			}
+
+			// できなかったので手動で
+			if (!m_LapLog) {
+				m_LapLog = CreateLapTimeHand(
+					m_GpsLog ? LAPSRC_GPS :
+					LAPSRC_VIDEO
+				);
+			}
+		}
+	}
+
+	// ラップタイム等再計算
+	if (m_LapLog) {
+		CalcLapTime();
+		if (m_LapLog->m_iLapMode == LAPMODE_CHART) {
+			reinterpret_cast<CLapLogAll*>(m_LapLog.get())->CalcLapInfo(GetFrameCnt(), GetFPS());
+		}
+	}
+
+	// スクリプト実行
+	DebugMsgD(":DrawVSD():Running script... %X\n", GetCurrentThreadId());
+	if (!m_Script && !m_Param.m_wstrSkinFile.empty()) {
+		m_Script = std::make_unique<CScript>(this);
+		m_LogJs = std::make_unique<CVsdLogJs>(this);
+
+		if (m_Script->RunFile(L"_system/InitSkin.js") == ERR_OK) {
+			m_Script->RunFile(m_Param.m_wstrSkinFile.c_str());
+
+			if (m_Script->m_uError == ERR_OK) {
+				m_Script->Call<void>("Initialize");
+			}
+
+			m_iClipX1 = m_iClipY1 = 0;
+			m_iClipX2 = GetWidth() - 1;
+			m_iClipY2 = GetHeight() - 1;
+		}
+
+		if (m_Script->m_uError) {
+			DispErrorMessage(m_Script->GetErrorMessage());
+		}
+	}
+
+	if (m_Script && !m_Script->m_uError) {
+		BlBegin();
+		BlClear();
+		m_Script->Call<void>("Draw");
+		if (m_Script->m_uError) DispErrorMessage(m_Script->GetErrorMessage());
+		BlEnd();
+		BlOverlay();
+	}
+	else {
+		DrawText(0, 0, L"Skin not loaded.", *m_pFont, Bl_color_white);
+	}
+
+	return TRUE;
 }

@@ -141,6 +141,7 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="..\src\CBlImage.h" />
     <ClInclude Include="..\src\CPixel.h" />
     <ClInclude Include="..\src\CPixelBase.h" />
     <ClInclude Include="..\src\CScript.h" />
@@ -164,6 +165,7 @@
     <ClInclude Include="..\src\util.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\src\CBlImage.cpp" />
     <ClCompile Include="..\src\CScript.cpp" />
     <ClCompile Include="..\src\CVsdFile.cpp" />
     <ClCompile Include="..\src\CVsdFilter.cpp" />

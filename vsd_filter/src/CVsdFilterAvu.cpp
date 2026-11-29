@@ -9,6 +9,7 @@
 #include "StdAfx.h"
 
 #include "CVsdFilter.h"
+#include "CBlImage.h"
 #include "rev_num.h"
 
 /*** macros *****************************************************************/
@@ -207,6 +208,68 @@ CVsdFilter::~CVsdFilter(){
 	
 }
 
+//////////////////////////////////////////////////////////////////////////////
+// Blend2d img をオーバーレイ
+
+void CVsdFilter::BlOverlay() {
+	BLImageData img;
+	GetBlImage().get_data(&img);
+
+	PIXEL_YC* ycp = fpip->ycp_edit;
+
+	constexpr int kTileSize = CBlImage::DIRTY_TILE_SIZE;
+	const int tileRows  = (m_iHeight + kTileSize - 1) / kTileSize;
+	const int tileCols  = (m_iWidth  + kTileSize - 1) / kTileSize;
+	const int totalTiles = tileRows * tileCols;
+
+	#pragma omp parallel for schedule(dynamic, 1)
+	for(int tileIdx = 0; tileIdx < totalTiles; ++tileIdx){
+		if(!IsTileDirtyByIndex(tileIdx)) continue;
+
+		const int ty = tileIdx / tileCols;
+		const int tx = tileIdx % tileCols;
+
+		const int yStart = ty * kTileSize;
+		const int yEnd   = (std::min)(yStart + kTileSize, m_iHeight);
+		const int xStart = tx * kTileSize;
+		const int xEnd   = (std::min)(xStart + kTileSize, m_iWidth);
+
+		for(int y = yStart; y < yEnd; ++y){
+			uint32_t* pLineData = (uint32_t*)((uint8_t*)img.pixel_data + y * (ptrdiff_t)img.stride);
+
+			for(int x = xStart; x < xEnd; ++x){
+				uint32_t pixel = pLineData[x];
+				if (pixel <= 0x00FFFFFF) continue; // 透明ピクセルは無視
+
+				int	iIndex = GetIndex(x, y);
+
+				uint32_t r = (pixel >> 16) & 0xFF;
+				uint32_t g = (pixel >>  8) & 0xFF;
+				uint32_t b = (pixel      ) & 0xFF;
+
+				int32_t  cr = CPixel::GetCr(r, g, b) >> 6;
+				int32_t  cb = CPixel::GetCb(r, g, b) >> 6;
+				uint32_t yc = CPixel::GetY (r, g, b) >> 6;
+
+				// 完全不透明
+				if (pixel >= 0xFF000000) {
+					ycp[iIndex].y  = yc;
+					ycp[iIndex].cr = cr;
+					ycp[iIndex].cb = cb;
+				}
+				// 透過あり
+				else{
+					uint32_t a = (pixel >> 24) & 0xFF;
+					int iAlfa = 256 - (a + (a >> 7));
+					ycp[iIndex].y  = yc + ((ycp[iIndex].y  * iAlfa) >> 8);
+					ycp[iIndex].cr = cr + ((ycp[iIndex].cr * iAlfa) >> 8);
+					ycp[iIndex].cb = cb + ((ycp[iIndex].cb * iAlfa) >> 8);
+				}
+			}
+		}
+	}
+}
+
 /*** PutPixel ***************************************************************/
 
 /* 変換式
@@ -219,7 +282,8 @@ G = Y-0.714Cr-0.344Cb
 B = Y+1.772Cb 
 */
 
-void CVsdFilter::PutPixelC(int x, int y, const CPixelArg yc){
+void CVsdFilter::PutPixelC(int x, int y, const uint32_t _yc){
+	CPixel yc(_yc);
 	
 	PIXEL_YC	*ycp = fpip->ycp_edit;
 	
@@ -235,8 +299,8 @@ void CVsdFilter::PutPixelC(int x, int y, const CPixelArg yc){
 	}
 }
 
-void CVsdFilter::FillLineC(int x1, int y1, int x2, const CPixelArg yc){
-	
+void CVsdFilter::FillLineC(int x1, int y1, int x2, const uint32_t _yc){
+	CPixel yc(_yc);
 	PIXEL_YC	*ycp = fpip->ycp_edit;
 	
 	int idx1 = GetIndex(x1, y1);
