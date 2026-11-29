@@ -1,5 +1,5 @@
 TargetVSDRevision = 720;
-std.loadScript( "_system/OldApiSupport.js" );
+Include( "_system/OldApiSupport.js" );
 
 //*** 初期化処理 ************************************************************
 function Initialize(){

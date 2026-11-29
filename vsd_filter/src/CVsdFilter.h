@@ -565,7 +565,6 @@ class CVsdFilter
 	static void OpenConsole(void);
 	static void Print(LPCWSTR wszMsg);
 	
-	qjsb::Runtime m_JsRuntime;
 	std::unique_ptr<CScript> m_Script;
 	
   protected:

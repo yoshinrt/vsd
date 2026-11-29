@@ -9,6 +9,7 @@
 #pragma once
 
 #include "CVsdLog.h"
+#include "util.h"
 #include "error_code.h"
 
 /*** エラー *****************************************************************/
@@ -77,17 +78,20 @@ class CScript {
 	UINT InitLogReader(void);
 	
 	// Global オブジェクト
-	static void DebugPrint(const std::string& u8strMsg);	// !js_func
-	static int MessageBox(	// !js_func
+	static void DebugPrint(const std::string& u8strMsg);	// !js_global
+	static int MessageBox(	// !js_global
 		const std::string& u8strMsg,
 		const std::string& u8strCaption,	// !default:""
 		UINT	uType		// !default:MB_OK
 	);
 	
-	static void Print(const std::string& u8strMsg);	// !js_func
-	
+	static void Print(const std::string& u8strMsg);	// !js_global
+	void Include(const std::string& u8strFileName){	// !js_func
+		RunFile(Utf8ToWide(u8strFileName).c_str());
+	}
+
 	// 距離取得
-	static double GetDistanceByLngLat(	// !js_func
+	static double GetDistanceByLngLat(	// !js_global
 		double dLong0, double dLati0,
 		double dLong1, double dLati1
 	){
@@ -109,7 +113,7 @@ class CScript {
 	bool m_bInitialized = false;
 	
 	CVsdFilter *m_pVsd;
-	JSRuntime *m_pRuntime;
+	qjsb::Runtime m_JsRuntime;
 	qjsb::Context m_JsContext;
 
 	bool m_bNoVsdObject = false;

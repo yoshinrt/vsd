@@ -6,6 +6,8 @@ $OutputFile = $ARGV[0];
 
 open(fpOut, "> $OutputFile");
 
+$GlobalBind = '';
+
 print fpOut << "-----";
 \xEF\xBB\xBF/*****************************************************************************
 	
@@ -55,7 +57,8 @@ MakeJsIF({
 
 MakeJsIF({
 	Class		=> 'CScript',
-	JsClass		=> 'global'
+	JsClass		=> '__VSD_CScript__',
+	noDefaultConstructor	=> 1,
 });
 
 ##############################################################################
@@ -77,7 +80,7 @@ sub MakeJsIF {
 	
 	$param->{file}			= $param->{Class} if(!defined($param->{file}));
 	
-	$ind0 = $param->{JsClass} eq 'global' ? "" : "\t";
+	$ind0 = "\t";
 	$ind1 = "\t$ind0";
 	$ind2 = "\t$ind1";
 	$ind3 = "\t$ind2";
@@ -89,13 +92,15 @@ sub MakeJsIF {
 	
 -----
 	
-	print(fpOut << "-----") if($param->{JsClass} ne 'global');
+	print(fpOut << "-----");
 	qjsb::ClassDef<$param->{Class}>(m_JsContext, "$param->{JsClass}")
 -----
 
 	open(fpIn,	"< $param->{file}.h");
 	while(<fpIn>){
-		if(/!js_func\b/){
+		if(/!js_func\b/ || /!js_global\b/){
+			
+			$bGlobal = /!js_global\b/;
 			
 			# 関数名
 			/(\S+)\s+\*?([\w_][\w_\d]*)\s*\(/;
@@ -229,9 +234,9 @@ sub MakeJsIF {
 				$PreRet		= '???';
 				$PostRet	= " unknown type:$RetType	= ";
 			}
-			if($param->{JsClass} eq 'global'){
+			if($bGlobal){
 #-----
-				print(fpOut << "-----");
+				$GlobalBind .= << "-----";
 	m_JsContext.bindFunctionRaw("$FuncName", [](JSContext* ctx, JSValueConst, int argc, JSValueConst* argv) -> JSValue {
 		if(!($Len)) JsErrorNumOfArg();
 		$Defs
@@ -287,10 +292,9 @@ sub MakeJsIF {
 	}
 	close(fpIn);
 	
-	if($param->{JsClass} ne 'global'){
-		print(fpOut "${ind1}.constructor<>()\n") if(!$param->{noDefaultConstructor});
-		print(fpOut "${ind1}.endClass();\n")
-	}
+	print(fpOut "${ind1}.constructor<>()\n") if(!$param->{noDefaultConstructor});
+	print(fpOut "${ind1}.endClass();\n")
 }
 
+print(fpOut $GlobalBind);
 print(fpOut "}\n");

@@ -1,7 +1,7 @@
 "use strict";
 
-std.loadScript( "_system/common.js" );
-std.loadScript( "_user_config.js" );
+Include( "_system/common.js" );
+Include( "_user_config.js" );
 
 //****************************************************************************
 

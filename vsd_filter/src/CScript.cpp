@@ -21,8 +21,7 @@ LPCSTR CScript::m_szErrorMsgID[] = {
 
 CScript::CScript(CVsdFilter *pVsd, bool bNoVsdObject) :
 	m_pVsd(pVsd),
-	m_pRuntime(pVsd->m_JsRuntime.get()),
-	m_JsContext(pVsd->m_JsRuntime.get()),
+	m_JsContext(m_JsRuntime.get()),
 	m_bNoVsdObject(bNoVsdObject) {
 	DebugMsgD(":CScript::CScript():%X\n", GetCurrentThreadId());
 	m_uError		= ERR_OK;
@@ -69,24 +68,19 @@ UINT CScript::Initialize(){
 	if (m_bInitialized) return ERR_OK;
 	m_bInitialized = true;
 	
-	// グローバルオブジェクトの生成
-	js_std_init_handlers(m_pRuntime);
-	js_init_module_std(GetContextRaw(), "std");
-	js_init_module_os(GetContextRaw(), "os");
-
 	RegisterJsClass();
 	
 	// Vsd 公開
 	if (!m_bNoVsdObject) {
 		GetContext().setGlobal("Vsd", qjsb::pushBorrowed(GetContext(), m_pVsd));
 	}
-	
+
+	// CScript 公開
+	GetContext().setGlobal("VsdScript", qjsb::pushBorrowed(GetContext(), this));
+
 	return RunScript(R"(
-		import * as std from "std";
-		import * as os from "os";
-		globalThis.std = std;
-		globalThis.os = os;
-	)", true);
+		function Include(file){VsdScript.Include(file);}
+	)");
 }
 
 /*** スクリプトファイルの実行 ***********************************************/
