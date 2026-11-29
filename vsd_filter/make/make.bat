@@ -1,6 +1,8 @@
 :@echo off
 
 set make_dir=%~dp0
+set QJS_Platform=%1
+set QJS_Configulation=%2
 
 pushd ..\src
 
@@ -26,7 +28,9 @@ if exist c:\cygwin64\bin\ (
 : *** build quickjs-ng
 
 cd ..\quickjs
-if exist build_Win32\Release\qjs-libc.lib exit /b 0
+if exist build_%QJS_Platform%\%QJS_Configulation%\qjs-libc.lib exit /b 0
+
+echo === Building quickjs %QJS_Platform% %QJS_Configulation% ===
 
 setlocal EnableDelayedExpansion
 
@@ -44,19 +48,15 @@ if not defined VSCMD_VER (
 	if errorlevel 1 exit /b 1
 )
 
-for %%A in (Win32 x64) do (
-	rem Debug=/MDd, Release=/MD
-	cmake -S . -B build_%%A ^
-		-G "%GENERATOR%" ^
-		-A %%A ^
-		-DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
-	if errorlevel 1 exit /b 1
+rem Debug=/MDd, Release=/MD
+cmake -S . -B build_%QJS_Platform% ^
+	-G "%GENERATOR%" ^
+	-A %QJS_Platform% ^
+	-DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+if errorlevel 1 exit /b 1
 
-	for %%C in (Debug Release) do (
-		cmake --build build_%%A --config %%C --parallel
-		if errorlevel 1 exit /b 1
-	)
-)
+cmake --build build_%QJS_Platform% --config %QJS_Configulation% --parallel
+if errorlevel 1 exit /b 1
 
 endlocal
 popd
