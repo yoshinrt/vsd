@@ -86,6 +86,14 @@ class CScript {
 	);
 	
 	static void Print(const std::string& u8strMsg);	// !js_global
+	
+	std::string Sprintf(int argc, JSValueConst* argv);
+	/* !js_bind
+		.method("Sprintf", [](JSContext* ctx, CScript* self, int argc, JSValueConst* argv) -> JSValue {
+			return qjsb::to_js(ctx, self->Sprintf(argc, argv));
+		})
+	*/
+	
 	void Include(const std::string& u8strFileName){	// !js_func
 		RunFile(Utf8ToWide(u8strFileName).c_str());
 	}
