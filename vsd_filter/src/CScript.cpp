@@ -71,14 +71,14 @@ UINT CScript::Initialize(){
 	
 	// グローバルオブジェクトの生成
 	js_std_init_handlers(m_pRuntime);
-	js_init_module_std(m_JsContext.get(), "std");
-	js_init_module_os(m_JsContext.get(), "os");
+	js_init_module_std(GetContextRaw(), "std");
+	js_init_module_os(GetContextRaw(), "os");
 
 	RegisterJsClass();
 	
 	// Vsd 公開
 	if (!m_bNoVsdObject) {
-		m_JsContext.setGlobal("Vsd", qjsb::pushBorrowed(m_JsContext, m_pVsd));
+		GetContext().setGlobal("Vsd", qjsb::pushBorrowed(GetContext(), m_pVsd));
 	}
 	
 	return RunScript(R"(
@@ -117,7 +117,7 @@ UINT CScript::RunFile(LPCWSTR wszFileName){
 	source.push_back('\0');
 
 	try {
-		m_JsContext.eval(source.data(), u8strFileName);
+		GetContext().eval(source.data(), u8strFileName);
 	}
 	catch (const qjsb::JSException& e) {
 		m_u8strErrorMsg = ReportException(e);
@@ -132,7 +132,7 @@ UINT CScript::RunFile(LPCWSTR wszFileName){
 
 UINT CScript::RunScript(LPCSTR u8szScript, bool bModule){
 	try {
-		bModule ? m_JsContext.evalModule(u8szScript) : m_JsContext.eval(u8szScript);
+		bModule ? GetContext().evalModule(u8szScript) : GetContext().eval(u8szScript);
 	}
 	catch (const qjsb::JSException& e) {
 		m_u8strErrorMsg = ReportException(e);
@@ -151,29 +151,29 @@ qjsb::Value CScript::CallRaw(
 ) {
 	m_u8strErrorMsg.clear();
 
-	qjsb::Value func = m_JsContext.getGlobal(u8szName);
+	qjsb::Value func = GetContext().getGlobal(u8szName);
 
 	if (!func.isFunction()) {
 		m_u8strErrorMsg = std::string(u8szName) + " is not a function";
 		m_uError = ERR_SCRIPT;
-		return qjsb::Value(m_JsContext.get(), JS_UNDEFINED);
+		return qjsb::Value(GetContextRaw(), JS_UNDEFINED);
 	}
 
-	JSValue v = JS_Call(m_JsContext.get(), func.get(), JS_UNDEFINED, argc, argv);
+	JSValue v = JS_Call(GetContextRaw(), func.get(), JS_UNDEFINED, argc, argv);
 
 	if (JS_IsException(v)) {
-		JS_FreeValue(m_JsContext.get(), v);
+		JS_FreeValue(GetContextRaw(), v);
 		try{
-			qjsb::throwJSException(m_JsContext.get());
+			qjsb::throwJSException(GetContextRaw());
 		}
 		catch (const qjsb::JSException& e) {
 			m_u8strErrorMsg = ReportException(e);
 			m_uError = ERR_SCRIPT;
-			return qjsb::Value(m_JsContext.get(), JS_UNDEFINED);
+			return qjsb::Value(GetContextRaw(), JS_UNDEFINED);
 		}
 	}
 
-	return qjsb::Value(m_JsContext.get(), v);
+	return qjsb::Value(GetContextRaw(), v);
 }
 
 /*** ログリード by JavaScript **********************************************/

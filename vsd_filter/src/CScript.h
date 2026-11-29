@@ -109,7 +109,7 @@ class CScript {
 	bool m_bInitialized = false;
 	
 	CVsdFilter *m_pVsd;
-	JSRuntime* m_pRuntime;
+	JSRuntime *m_pRuntime;
 	qjsb::Context m_JsContext;
 
 	bool m_bNoVsdObject = false;

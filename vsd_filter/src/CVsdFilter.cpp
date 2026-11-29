@@ -29,6 +29,7 @@ void CVsdFilter::Constructor(void){
 	DebugMsgD("this = %08X\n", this);
 
 	m_bCalcLapTimeReq	= TRUE;
+	m_iVideoStartTime = -1;
 	
 	// plugin dll path 取得
 	SetPluginDir();

@@ -217,10 +217,6 @@ int CVsdFilter::GetFrameMark(int iFrame){
 	return -1;
 }
 
-/*** DrawSyncInfo ダミー ****************************************************/
-
-void CVsdFilter::DrawSyncInfo(int x, int y, CVsdFont &Font, UINT uAlign){}
-
 /****************************************************************************/
 
 PVideoFrame __stdcall CVsdFilter::GetFrame(int n, IScriptEnvironment* env){

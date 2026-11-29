@@ -207,9 +207,21 @@ class CVsdFilter
 		CVsdFont& Font
 	);
 	
+	// 同期情報表示
 	void DrawSyncInfo(// !js_func
 		int x, int y, CVsdFont& Font,
 		UINT uAlign = 0	// !default:0
+	);
+	
+	WCHAR *DrawSyncInfoFormatTime(WCHAR	*pBuf, UINT uBufSize, INT64 &iBaseTime, int iTime);
+	
+	void DrawSyncInfoSub(
+		int x, int y, CVsdFont& Font,
+		LPCWSTR	wszCaption,
+		INT64	&iBaseTime,
+		int		iCurTime,
+		int		iStartTime,
+		int		iEndTime
 	);
 	
 	// ポリゴン描写
@@ -583,6 +595,8 @@ class CVsdFilter
 	int		m_iWidth;
 	int		m_iHeight;
 	BOOL	m_bSaving;
+
+	INT64	m_iVideoStartTime;
 	
 #ifdef AVS_PLUGIN
 	/*** AviSynth ***********************************************************/
@@ -650,18 +664,6 @@ class CVsdFilter
 	double	GetFPS(void)	{return (double)fileinfo->video_rate / fileinfo->video_scale;}
 	int IsSaving(void)		{return filter->exfunc->is_saving(editp);}
 	
-	// 同期情報表示
-	WCHAR *DrawSyncInfoFormatTime(WCHAR	*pBuf, UINT uBufSize, INT64 &iBaseTime, int iTime);
-	
-	void DrawSyncInfoSub(
-		int x, int y, CVsdFont& Font,
-		LPCWSTR	wszCaption,
-		INT64	&iBaseTime,
-		int		iCurTime,
-		int		iStartTime,
-		int		iEndTime
-	);
-	
 	// 1スライダ調整用パラメータ
 	int	m_iAdjustPointNum;
 	int	m_iAdjustPointVid[2];
@@ -669,8 +671,5 @@ class CVsdFilter
 	int	m_iAdjustPointGPS[2];
 	
 	void GetFileCreationTime(void);
-
-  private:
-	INT64	m_iVideoStartTime;
 #endif
 };

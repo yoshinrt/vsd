@@ -1899,3 +1899,139 @@ BOOL CVsdFilter::DrawVSD(void){
 	
 	return TRUE;
 }
+
+/*** 同期情報描画 ***********************************************************/
+
+WCHAR *CVsdFilter::DrawSyncInfoFormatTime(
+	WCHAR	*pBuf, UINT uBufSize, INT64 &iBaseTime, int iTime
+){
+	struct tm	tmLocal;
+	time_t	time = (iBaseTime + iTime) / 1000;
+	localtime_s(&tmLocal, &time);
+	
+	wcsftime(pBuf, uBufSize, L"%H:%M:%S", &tmLocal);
+	
+	LPWSTR	p = wcschr(pBuf, '\0');
+	swprintf(
+		p, uBufSize - (p - pBuf), L".%02d",
+		(UINT)((iBaseTime + iTime) % 1000) / 10
+	);
+	
+	return pBuf;
+}
+
+void CVsdFilter::DrawSyncInfoSub(
+	int x, int y, CVsdFont &Font,
+	LPCWSTR	wszCaption,
+	INT64	&iBaseTime,
+	int		iCurTime,
+	int		iStartTime,
+	int		iEndTime
+){
+	WCHAR	szBuf[32];
+	
+	// キャプション
+	DrawText(x, y, wszCaption, Font, color_white);
+	
+	// 日付
+	struct tm	tmLocal;
+	time_t time	= (time_t)(iBaseTime + iCurTime) / 1000;
+	
+	localtime_s(&tmLocal, &time);
+	wcsftime(szBuf, sizeof(szBuf) / sizeof(WCHAR), L"%Y/%m/%d", &tmLocal);
+	DrawText(POS_DEFAULT, POS_DEFAULT, szBuf, Font, color_white);
+	
+	// 時間 x 3
+	DrawText(
+		POS_DEFAULT, POS_DEFAULT,
+		DrawSyncInfoFormatTime(szBuf, sizeof(szBuf), iBaseTime, iCurTime),
+		Font, color_white
+	);
+	DrawText(
+		POS_DEFAULT, POS_DEFAULT,
+		DrawSyncInfoFormatTime(szBuf, sizeof(szBuf), iBaseTime, iStartTime),
+		Font, color_white
+	);
+	DrawText(
+		POS_DEFAULT, POS_DEFAULT,
+		DrawSyncInfoFormatTime(szBuf, sizeof(szBuf), iBaseTime, iEndTime),
+		Font, color_white
+	);
+
+	// ローカルタイムの 0:00:00 の time_t を得る
+	tmLocal.tm_sec =
+	tmLocal.tm_min =
+	tmLocal.tm_hour = 0;
+
+	INT64 iTmp = (INT64)mktime(&tmLocal) * 1000;
+
+	DrawText(
+		POS_DEFAULT, POS_DEFAULT,
+		DrawSyncInfoFormatTime(szBuf, sizeof(szBuf), iTmp, iEndTime - iStartTime),
+		Font, color_white
+	);
+}
+
+void CVsdFilter::DrawSyncInfo(int x, int y, CVsdFont &Font, UINT uAlign){
+	
+	// フレーム表示
+	
+	#define SYNC_INFO_LINES	6
+	
+	if(uAlign & ALIGN_HCENTER){
+		x -= Font.GetWidth() * 40 / 2;
+	}else if(uAlign & ALIGN_RIGHT){
+		x -= Font.GetWidth() * 40;
+	}
+	
+	if(uAlign & ALIGN_VCENTER){
+		y -= Font.GetHeight() * SYNC_INFO_LINES / 2;
+	}else if(uAlign & ALIGN_BOTTOM){
+		y -= Font.GetHeight() * SYNC_INFO_LINES;
+	}
+	
+	m_iTextPosX = x;
+	m_iTextPosY = y;
+	
+	m_iTextPosY += Font.GetHeight();
+	DrawText(POS_DEFAULT, POS_DEFAULT, L"時刻", Font, color_white);
+	m_iTextPosY += Font.GetHeight();
+	DrawText(POS_DEFAULT, POS_DEFAULT, L"開始", Font, color_white);
+	DrawText(POS_DEFAULT, POS_DEFAULT, L"終了", Font, color_white);
+	DrawText(POS_DEFAULT, POS_DEFAULT, L"範囲", Font, color_white);
+
+	x += Font.GetWidth() * 5;
+	
+	if(m_iVideoStartTime != -1){
+		DrawSyncInfoSub(
+			x, y, Font, L"ビデオ",
+			m_iVideoStartTime,
+			(int)(GetFrameCnt() * 1000 / GetFPS()),
+			(int)(m_Param.m_iVideoStart * 1000 / GetFPS()),
+			(int)(m_Param.m_iVideoEnd   * 1000 / GetFPS())
+		);
+		x += Font.GetWidth() * 12;
+	}
+	
+	if(m_VsdLog){
+		DrawSyncInfoSub(
+			x, y, Font, L"車両ログ",
+			m_VsdLog->m_iLogStartTime,
+			m_VsdLog->GetTime(),
+			(int)(m_Param.m_iVsdStart / SLIDER_TIME),
+			(int)(m_Param.m_iVsdEnd   / SLIDER_TIME)
+		);
+		x += Font.GetWidth() * 12;
+	}
+	
+	if(m_GpsLog){
+		DrawSyncInfoSub(
+			x, y, Font, L"GPSログ",
+			m_GpsLog->m_iLogStartTime,
+			m_GpsLog->GetTime(),
+			(int)(m_Param.m_iGpsStart / SLIDER_TIME),
+			(int)(m_Param.m_iGpsEnd   / SLIDER_TIME)
+		);
+		x += Font.GetWidth() * 12;
+	}
+}
