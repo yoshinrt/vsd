@@ -52,7 +52,7 @@
 
 typedef struct {
 	int	iLeft, iRight;
-} PolygonData_t;
+} FillInfo_t;
 
 /* 辺の定義 */
 struct Edge {
@@ -586,9 +586,9 @@ class CVsdFilter
 	void SetFrameMark(int iFrame);
 	int  GetFrameMark(int iFrame);
 	
-	std::unique_ptr<PolygonData_t[]> m_Polygon;
-	int m_iPolygonMinY;
-	int m_iPolygonMaxY;
+	std::vector<FillInfo_t> m_PolyFillData;
+	int m_iPolyFillMinY;
+	int m_iPolyFillMaxY;
 	
 	// 解像度変更検出用
 	int		m_iWidth;

@@ -29,15 +29,15 @@ inline void CVsdFilter::PutPixel(int x, int y, CPixelArg yc, UINT uFlag){
 	
 	if(uFlag & IMG_FILL){
 		// ポリゴン描画
-		if(x > m_Polygon[y].iRight){
-			m_Polygon[y].iRight = x;
+		if(x > m_PolyFillData[y].iRight){
+			m_PolyFillData[y].iRight = x;
 		}
-		if(x < m_Polygon[y].iLeft){
-			m_Polygon[y].iLeft  = x;
+		if(x < m_PolyFillData[y].iLeft){
+			m_PolyFillData[y].iLeft  = x;
 		}
 		
-		if(m_iPolygonMinY > y) m_iPolygonMinY = y;
-		if(m_iPolygonMaxY < y) m_iPolygonMaxY = y;
+		if(m_iPolyFillMinY > y) m_iPolyFillMinY = y;
+		if(m_iPolyFillMaxY < y) m_iPolyFillMaxY = y;
 	}else if(m_iClipX1 <= x && x <= m_iClipX2 && yc.alfa < 255){
 		PutPixelC(x, y, yc);
 	}
@@ -532,33 +532,33 @@ inline void CVsdFilter::InitPolygon(void){
 		#pragma omp parallel for
 	#endif
 	for(int y = 0; y < GetHeight(); ++y){
-		m_Polygon[y].iRight	= SHRT_MIN;	// right
-		m_Polygon[y].iLeft	= SHRT_MAX;	// left
+		m_PolyFillData[y].iRight	= SHRT_MIN;	// right
+		m_PolyFillData[y].iLeft		= SHRT_MAX;	// left
 	}
-	m_iPolygonMinY = GetHeight() - 1;
-	m_iPolygonMaxY = 0;
+	m_iPolyFillMinY = GetHeight() - 1;
+	m_iPolyFillMaxY = 0;
 }
 
 inline void CVsdFilter::FillPolygon(CPixelArg yc){
 	#ifdef _OPENMP_AVS
 		#pragma omp parallel for
 	#endif
-	for(int y = m_iPolygonMinY; y <= m_iPolygonMaxY; ++y){
+	for(int y = m_iPolyFillMinY; y <= m_iPolyFillMaxY; ++y){
 		if(
-			m_Polygon[y].iRight >= m_iClipX1 &&
-			m_Polygon[y].iLeft  <= m_iClipX2
+			m_PolyFillData[y].iRight >= m_iClipX1 &&
+			m_PolyFillData[y].iLeft  <= m_iClipX2
 		){
-			int x1 = m_Polygon[y].iLeft;
-			int x2 = m_Polygon[y].iRight;
+			int x1 = m_PolyFillData[y].iLeft;
+			int x2 = m_PolyFillData[y].iRight;
 			ClipX(x1, x2);
 			
 			FillLineC(x1, y, x2, yc);
 		}
-		m_Polygon[y].iRight	= SHRT_MIN;	// right
-		m_Polygon[y].iLeft	= SHRT_MAX;	// left
+		m_PolyFillData[y].iRight	= SHRT_MIN;	// right
+		m_PolyFillData[y].iLeft	= SHRT_MAX;	// left
 	}
-	m_iPolygonMinY = GetHeight() - 1;
-	m_iPolygonMaxY = 0;
+	m_iPolyFillMinY = GetHeight() - 1;
+	m_iPolyFillMaxY = 0;
 }
 
 /*** まともなポリゴン描画 ***************************************************/
@@ -1811,7 +1811,7 @@ BOOL CVsdFilter::DrawVSD(void){
 		m_bSaving	= IsSaving();
 		
 		// ポリゴン用バッファリサイズ
-		m_Polygon = std::make_unique<PolygonData_t[]>(m_iHeight);
+		m_PolyFillData.resize(m_iHeight);
 		InitPolygon();
 		
 		// JavaScript 再起動用に削除
