@@ -204,85 +204,67 @@ CVsdFilter::CVsdFilter(FILTER *filter, void *editp) :
 
 CVsdFilter::~CVsdFilter(){
 	Destructor();	// 基本クラスのデストラクタ
-	
-}
-
-/*** PutPixel ***************************************************************/
-
-/* 変換式
-Y  =  0.299R+0.587G+0.114B
-Cr =  0.500R-0.419G-0.081B
-Cb = -0.169R-0.332G+0.500B
-
-R = Y+1.402Cr 
-G = Y-0.714Cr-0.344Cb 
-B = Y+1.772Cb 
-*/
-
-void CVsdFilter::PutPixelC(int x, int y, const CPixelArg yc){
-	
-	PIXEL_YC	*ycp = fpip->ycp_edit;
-	
-	int	iIndex = GetIndex(x, y);
-	if(yc.alfa){
-		int iAlfa = (int)yc.alfa;
-		
-		ycp[iIndex].y  = (PIXEL_t)(yc.y  + ((ycp[iIndex].y  * iAlfa) >> 8));
-		ycp[iIndex].cr = (PIXEL_t)(yc.cr + ((ycp[iIndex].cr * iAlfa) >> 8));
-		ycp[iIndex].cb = (PIXEL_t)(yc.cb + ((ycp[iIndex].cb * iAlfa) >> 8));
-	}else{
-		ycp[iIndex] = (PIXEL_YC &)yc;
-	}
-}
-
-void CVsdFilter::FillLineC(int x1, int y1, int x2, const CPixelArg yc){
-	
-	PIXEL_YC	*ycp = fpip->ycp_edit;
-	
-	int idx1 = GetIndex(x1, y1);
-	int idx2 = GetIndex(x2, y1);
-	
-	int iIndex;
-	if(yc.alfa){
-		int iAlfa = (int)yc.alfa;
-		
-		for(iIndex = idx1; iIndex <= idx2; ++iIndex){
-			ycp[iIndex].y  = (PIXEL_t)(yc.y  + ((ycp[iIndex].y  * iAlfa) >> 8));
-			ycp[iIndex].cr = (PIXEL_t)(yc.cr + ((ycp[iIndex].cr * iAlfa) >> 8));
-			ycp[iIndex].cb = (PIXEL_t)(yc.cb + ((ycp[iIndex].cb * iAlfa) >> 8));
-		}
-	}else{
-		for(iIndex = idx1; iIndex <= idx2; ++iIndex){
-			ycp[iIndex] = (PIXEL_YC &)yc;
-		}
-	}
 }
 
 /*** PutImage ***************************************************************/
 
-void CVsdFilter::PutImage0C(
-	int x, int y, CVsdImage &img,
+void CVsdFilter::Overlay(
+	CVsdImage &img, int x, int y,
 	int ix_st, int iy_st, int ix_ed, int iy_ed
 ){
-	PIXEL_YC	*ycp = fpip->ycp_edit;
+	if(ix_st > ix_ed) std::swap(ix_st, ix_ed);
+	if(iy_st > iy_ed) std::swap(iy_st, iy_ed);
 	
-	for(int iy = iy_st; iy < iy_ed; ++iy, ++y){
-		
-		int	iIndex = GetIndex(x, y);
-		
-		for(int ix = ix_st; ix < ix_ed; ++ix, ++iIndex){
-			
-			CPixel yc(img.GetPixelRaw(ix, iy));
-			
-			if(yc.alfa != 256){
-				if(yc.alfa){
-					int iAlfa = (int)yc.alfa;
-					
-					ycp[iIndex].y  = (PIXEL_t)(yc.y  + ((ycp[iIndex].y  * iAlfa) >> 8));
-					ycp[iIndex].cr = (PIXEL_t)(yc.cr + ((ycp[iIndex].cr * iAlfa) >> 8));
-					ycp[iIndex].cb = (PIXEL_t)(yc.cb + ((ycp[iIndex].cb * iAlfa) >> 8));
-				}else{
-					ycp[iIndex] = (PIXEL_YC &)yc;
+	ix_ed = std::min(ix_ed, img.GetWidth());
+	iy_ed = std::min(iy_ed, img.GetHeight());
+	
+	PIXEL_YC *ycp = fpip->ycp_edit;
+	const int tileSize = static_cast<int>(CVsdImage::DIRTY_TILE_SIZE);
+
+	const int tx_st = ix_st / tileSize;
+	const int ty_st = iy_st / tileSize;
+	const int tx_ed = (ix_ed - 1) / tileSize;
+	const int ty_ed = (iy_ed - 1) / tileSize;
+
+	const int numTileRows = ty_ed - ty_st + 1;
+	const int numTileCols = tx_ed - tx_st + 1;
+	const int totalTiles = numTileRows * numTileCols;
+	if(totalTiles <= 0) return;
+
+	#pragma omp parallel for schedule(dynamic, 1)
+	for(int t = 0; t < totalTiles; ++t){
+		const int ty = ty_st + (t / numTileCols);
+		const int tx = tx_st + (t % numTileCols);
+
+		if(!img.IsTileDirty(tx, ty)) continue;
+
+		const int tile_ix_st = std::max(ix_st, tx * tileSize);
+		const int tile_ix_ed = std::min(ix_ed, (tx + 1) * tileSize);
+		const int tile_iy_st = std::max(iy_st, ty * tileSize);
+		const int tile_iy_ed = std::min(iy_ed, (ty + 1) * tileSize);
+
+		int cur_y = y + (tile_iy_st - iy_st);
+		const int cur_x_base = x + (tile_ix_st - ix_st);
+
+		for(int iy = tile_iy_st; iy < tile_iy_ed; ++iy, ++cur_y){
+			int iHostImgIdx = GetIndex(cur_x_base, cur_y);
+			int iImgIdx = img.GetWidth() * iy;
+
+			for(int ix = tile_ix_st; ix < tile_ix_ed; ++ix, ++iHostImgIdx){
+				//ycp[iHostImgIdx].y = 4095 - ycp[iHostImgIdx].y; // デバッグ用
+				
+				CPixelHost yc(img.m_ImgBuf[iImgIdx + ix]);
+
+				if(yc.alfa != CPixelHost::kAlfaMax){
+					if(yc.alfa){
+						int iAlfa = (int)yc.alfa;
+
+						ycp[iHostImgIdx].y  = (PIXEL_t)(yc.y  + ((ycp[iHostImgIdx].y  * iAlfa) >> 8));
+						ycp[iHostImgIdx].cr = (PIXEL_t)(yc.cr + ((ycp[iHostImgIdx].cr * iAlfa) >> 8));
+						ycp[iHostImgIdx].cb = (PIXEL_t)(yc.cb + ((ycp[iHostImgIdx].cb * iAlfa) >> 8));
+					}else{
+						ycp[iHostImgIdx] = (PIXEL_YC &)yc;
+					}
 				}
 			}
 		}

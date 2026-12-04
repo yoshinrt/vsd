@@ -1046,9 +1046,6 @@ void CLapLogAll::CalcLapInfo(int iFrameCnt, double dFPS){
 	m_iPrevFrame = iFrameCntRaw;
 	
 	// 各車の周回 index を求める
-	#ifdef _OPENMP_AVS
-		#pragma omp parallel for
-	#endif
 	for(UINT u = 0; u < m_wstrName.size(); ++u){
 		int iLapIdx = m_iAllLapIdx[u];
 		

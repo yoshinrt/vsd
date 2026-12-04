@@ -2,6 +2,7 @@
 
 #define _CRT_NO_VA_START_VALIDATION
 #define _USE_MATH_DEFINES
+#define NOMINMAX
 
 #include <windows.h>
 
@@ -48,7 +49,7 @@ inline bool JS_IsArray(JSContext*, JSValueConst val) {
 #ifdef _OPENMP
 	#include <omp.h>
 	#ifdef AVS_PLUGIN
-//		#define _OPENMP_AVS
+		#define _OPENMP_AVS
 	#endif
 #endif
 

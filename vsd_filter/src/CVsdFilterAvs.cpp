@@ -87,118 +87,102 @@ CVsdFilter::~CVsdFilter(){
 	
 }
 
-/*** PutPixel ***************************************************************/
-
-/* 変換式
-Y  =  0.299R+0.587G+0.114B
-Cr =  0.500R-0.419G-0.081B
-Cb = -0.169R-0.332G+0.500B
-
-R = Y+1.402Cr 
-G = Y-0.714Cr-0.344Cb 
-B = Y+1.772Cb 
-*/
-
-inline void CVsdFilter::PutPixelC(int iIndex, const CPixelArg yc, int iAlfa){
-	
-	m_pPlane[iIndex + 0] = (PIXEL_t)(
-		yc.y + ((m_pPlane[iIndex + 0] * iAlfa) >> 8)
-	);
-	m_pPlane[iIndex + 1] = (PIXEL_t)(
-		((iIndex & 2)? yc.cr : yc.cb) + ((((int)m_pPlane[iIndex + 1] - 0x80) * iAlfa) >> 8)
-	);
-}
-
-void CVsdFilter::PutPixelC(int x, int y, const CPixelArg yc){
-	
-	int	iIndex	= GetIndex(x, y);
-	
-	CPixel yca = yc;
-	int iAlfa = yca.alfa;
-	yca.alfa = yca.y;
-	
-	if(iAlfa){
-		iAlfa += iAlfa >> 7;
-		PutPixelC(iIndex, yc, iAlfa);
-	}else{
-		*(USHORT *)(m_pPlane + iIndex) = (x & 1) ? yca.ycr : yca.ycb;
-	}
-}
-
-void CVsdFilter::FillLineC(int x1, int y1, int x2, const CPixelArg yc){
-	
-	int iIndex = GetIndex(x1, y1);
-	
-	CPixel yca = yc;
-	int iAlfa = yca.alfa;
-	yca.alfa = yca.y;
-	
-	if(iAlfa){
-		iAlfa += iAlfa >> 7;
-		for(int x = x1; x <= x2; ++x, iIndex += 2){
-			PutPixelC(iIndex, yc, iAlfa);
-		}
-	}else{
-		// x1, x2 が半端な pixel なら，それだけ先に処理
-		if(x1 & 1){
-			*(USHORT *)(m_pPlane + iIndex) = yca.ycr;
-			++x1;
-			iIndex += 2;
-		}
-		if(!(x2 & 1)){
-			*(USHORT *)(m_pPlane + GetIndex(x2, y1)) = yca.ycb;
-			--x2;
-		}
-		for(int x = x1; x <= x2; x += 2, iIndex += 4){
-			*(UINT *)(m_pPlane + iIndex) = yca.ycbcr;
-		}
-	}
-}
-
 /*** PutImage ***************************************************************/
 
-void CVsdFilter::PutImage0C(
-	int x, int y, CVsdImage &img,
+void CVsdFilter::Overlay(
+	CVsdImage &img, int x, int y,
 	int ix_st, int iy_st, int ix_ed, int iy_ed
 ){
-	#ifdef _OPENMP_AVS
-		#pragma omp parallel for
-	#endif
-	for(int iy = iy_st; iy < iy_ed; ++iy, ++y){
-		
-		int	iIndex = GetIndex(x, y);
-		int ix = ix_st;
-		int sx = x;
-		
-		// 先頭の半端な 1pixel 処理
-		if(iIndex & 2){
-			CPixel yc(img.GetPixelRaw(ix, iy));
-			PutPixel(x, y, yc);
-			iIndex += 2;
-			++ix;
-			++sx;
-		}
-		for(; ix < ix_ed - 1; ix += 2, sx += 2, iIndex += 4){
-			CPixel yc0(img.GetPixelRaw(ix    , iy));
-			CPixel yc1(img.GetPixelRaw(ix + 1, iy));
+	x     &= ~1;
+	ix_st &= ~1;
+	ix_ed &= ~1;
+	
+	if(ix_st > ix_ed) std::swap(ix_st, ix_ed);
+	if(iy_st > iy_ed) std::swap(iy_st, iy_ed);
+	
+	ix_ed = std::min(ix_ed, img.GetWidth());
+	iy_ed = std::min(iy_ed, img.GetHeight());
+	
+	const int tileSize = static_cast<int>(CVsdImage::DIRTY_TILE_SIZE);
+
+	const int tx_st = ix_st / tileSize;
+	const int ty_st = iy_st / tileSize;
+	const int tx_ed = (ix_ed - 1) / tileSize;
+	const int ty_ed = (iy_ed - 1) / tileSize;
+
+	const int numTileRows = ty_ed - ty_st + 1;
+	const int numTileCols = tx_ed - tx_st + 1;
+	const int totalTiles = numTileRows * numTileCols;
+	if(totalTiles <= 0) return;
+
+	#pragma omp parallel for schedule(dynamic, 1)
+	for(int t = 0; t < totalTiles; ++t){
+		const int ty = ty_st + (t / numTileCols);
+		const int tx = tx_st + (t % numTileCols);
+
+		if(!img.IsTileDirty(tx, ty)) continue;
+
+		const int tile_ix_st = std::max(ix_st, tx * tileSize);
+		const int tile_ix_ed = std::min(ix_ed, (tx + 1) * tileSize);
+		const int tile_iy_st = std::max(iy_st, ty * tileSize);
+		const int tile_iy_ed = std::min(iy_ed, (ty + 1) * tileSize);
+
+		int cur_y = y + (tile_iy_st - iy_st);
+		const int cur_x_base = x + (tile_ix_st - ix_st);
+
+		for(int iy = tile_iy_st; iy < tile_iy_ed; ++iy, ++cur_y){
+			int	iIndex = GetIndex(cur_x_base, cur_y);	// バイト index
+			int iImgIdx = img.GetWidth() * iy;
 			
-			if(yc0.alfa == 0 && yc1.alfa == 0){
-				// 2ピクセルが共に 100% 不透明
-				yc0.cr	= (yc0.cr + yc1.cr) >> 1;
-				yc0.cb	= (yc0.cb + yc1.cb) >> 1;
-				yc0.alfa= yc1.y;
+			for(int ix = tile_ix_st; ix < tile_ix_ed; ix += 2, iIndex += 4){
+				CPixel yc0 = img.m_ImgBuf[iImgIdx + ix];
+				CPixel yc1 = img.m_ImgBuf[iImgIdx + ix + 1];
 				
-				*(UINT *)(m_pPlane + iIndex) = yc0.ycbcr;
-			}else{
+				// 2ピクセルともに透明
+				if(yc0.alfa == CPixel::kAlfaMax && yc1.alfa == CPixel::kAlfaMax) continue;
+
+				uint8_t *p = (uint8_t *)m_pPlane + iIndex;
+				
+				// 2ピクセルが共に 100% 不透明
+				if(yc0.alfa == 0 && yc1.alfa == 0){
+					p[0] = yc0.y;
+					p[1] = (yc0.cb + yc1.cb) >> 1;
+					p[2] = yc1.y;
+					p[3] = (yc0.cr + yc1.cr) >> 1;
+				}
+				
 				// そうではなかった
-				PutPixel(sx,     y, yc0);
-				PutPixel(sx + 1, y, yc1);
+				else{
+					int cr	= (yc0.cr + yc1.cr) >> 1;
+					int cb	= (yc0.cb + yc1.cb) >> 1;
+					
+					// 0:偶数xのy  1:cb  2:奇数xのy  3:cr
+					
+					if(yc0.alfa != CPixel::kAlfaMax){
+						if(yc0.alfa == 0){
+							p[0] = yc0.y;
+							p[1] = cb;
+						}else{
+							int alfa0  = yc0.alfa + (yc0.alfa >> 7);
+							
+							p[0] = ((p[0] * alfa0) >> 8) + yc0.y;
+							p[1] = (((p[1] - 0x80) * alfa0) >> 8) + cb;
+						}
+					}
+					
+					if(yc1.alfa != CPixel::kAlfaMax){
+						if(yc1.alfa == 0){
+							p[2] = yc1.y;
+							p[3] = cr;
+						}else{
+							int alfa1  = yc1.alfa + (yc1.alfa >> 7);
+							
+							p[2] = ((p[2] * alfa1) >> 8) + yc1.y;
+							p[3] = (((p[3] - 0x80) * alfa1) >> 8) + cr;
+						}
+					}
+				}
 			}
-		}
-		// 後端の半端な 1pixel 処理
-		if(ix < ix_ed){
-			CPixel yc(img.GetPixelRaw(ix, iy));
-			PutPixel(sx, y, yc);
 		}
 	}
 }

@@ -33,6 +33,7 @@ MakeJsIF({
 	Class		=> 'CVsdFilter',
 	JsClass		=> '__VSD_System__',
 	noDefaultConstructor	=> 1,
+	files		=> ["CVsdFilter.h", "CVsdImage.h"],
 });
 
 ### CVsdImage ################################################################
@@ -78,7 +79,9 @@ sub MakeJsIF {
 		$param->{JsClass}	=~ s/^CVsd//;
 	}
 	
-	$param->{file}			= $param->{Class} if(!defined($param->{file}));
+	if(!defined($param->{files})){
+		$param->{files} = [$param->{Class} . ".h"];
+	}
 	
 	$ind0 = "\t";
 	$ind1 = "\t$ind0";
@@ -95,146 +98,149 @@ sub MakeJsIF {
 	print(fpOut << "-----");
 	qjsb::ClassDef<$param->{Class}>(m_JsContext, "$param->{JsClass}")
 -----
-
-	open(fpIn,	"< $param->{file}.h");
-	while(<fpIn>){
-		if(/!js_func\b/ || /!js_global\b/){
-			
-			$bGlobal = /!js_global\b/;
-			
-			# 関数名
-			/(\S+)\s+\*?([\w_][\w_\d]*)\s*\(/;
-			($RetType, $FuncName) = ($1, $2);
-			
-			$ArgNum = 0;
-			$ArgMin = 0;
-			@Args = ();
-			$Defs = '';
-			
-			$Line = $_;
-			
-			# 引数，); まで読み込む
-			if($Line !~ /\)(?:\s*=\s*0\s*)?;/){
-				while(<fpIn>){
-					$Line .= $_;
-					last if($Line =~ /\)(?:\s*=\s*0\s*)?;/);
+	
+	$baseClass = 0;
+	
+	for $file (@{$param->{files}}){
+		open(fpIn,	"< $file");
+		while(<fpIn>){
+			if(/!js_func\b/ || /!js_global\b/){
+				
+				$bGlobal = /!js_global\b/;
+				
+				# 関数名
+				/(\S+)\s+\*?([\w_][\w_\d]*)\s*\(/;
+				($RetType, $FuncName) = ($1, $2);
+				
+				$ArgNum = 0;
+				$ArgMin = 0;
+				@Args = ();
+				$Defs = '';
+				
+				$Line = $_;
+				
+				# 引数，); まで読み込む
+				if($Line !~ /\)(?:\s*=\s*0\s*)?;/){
+					while(<fpIn>){
+						$Line .= $_;
+						last if($Line =~ /\)(?:\s*=\s*0\s*)?;/);
+					}
 				}
-			}
-			
-			$_ = $Line;
-			s/[\x0D]//g;
-			s/\bconst\b//g;
-			s/^.*?\([^\)]*?\n// || s/^.*?\(//;
-			s/[\n\s]*\).*$//s;
-			s/,\s*/\n/g;
-			s#\n\s*//# //#g;
-			s/(\w) &/$1& /g;
-			
-			@Line = split(/\n/, $_);
-			
-			foreach $_ (@Line){
-				/(\S+)/;	# 型
-				$Type = $1;
 				
-				$Default = /!default:(\S+)/ ? $1 : undef;
+				$_ = $Line;
+				s/[\x0D]//g;
+				s/\bconst\b//g;
+				s/^.*?\([^\)]*?\n// || s/^.*?\(//;
+				s/[\n\s]*\).*$//s;
+				s/,\s*/\n/g;
+				s#\n\s*//# //#g;
+				s/(\w) &/$1& /g;
 				
-				if($Type =~ /^(CVsd(\w+))&/){
-					($class, $jsClass) = ($1, $2);
+				@Line = split(/\n/, $_);
+				
+				foreach $_ (@Line){
+					/(\S+)/;	# 型
+					$Type = $1;
 					
+					$Default = /!default:(\S+)/ ? $1 : undef;
+					
+					if($Type =~ /^(CVsd(\w+))&/){
+						($class, $jsClass) = ($1, $2);
+						
 #-----
 					$Defs .= << "-----";
 			auto* arg$ArgNum = qjsb::from_js<$class*>(ctx, argv[$ArgNum]);
 			if (arg$ArgNum == nullptr) JsTypeError("argument $ArgNum must be $jsClass object");
 -----
+						
+						$Args[$ArgNum] = "*arg$ArgNum";
+					}
 					
-					$Args[$ArgNum] = "*arg$ArgNum";
+					elsif($Type eq 'char'){
+						# string 型
+						$Args[$ArgNum] = "qjsb::from_js<std::string>(ctx, argv[$ArgNum]).c_str()";
+					}
+					
+					elsif($Type =~ /^LPC?WSTR$/){
+						# WCHAR string 型
+						$Args[$ArgNum] = "Utf8ToWide(qjsb::from_js<std::string>(ctx, argv[$ArgNum])).c_str()";
+					}
+					
+					elsif($Type =~ /std::string&/){
+						# std::string 型
+						$Args[$ArgNum] = "qjsb::from_js<std::string>(ctx, argv[$ArgNum])";
+					}
+					
+					elsif($Type =~ /std::string/){
+						# std::string 型
+						$Args[$ArgNum] = "★const std::string& に変えるべき";
+						#$Args[$ArgNum] = "std::move(qjsb::from_js<std::string>(ctx, argv[$ArgNum]))";
+					}
+					
+					elsif($Type eq 'double'){
+						$Args[$ArgNum] = "qjsb::from_js<double>(ctx, argv[$ArgNum])";
+					}
+					
+					elsif($Type eq 'int' || $Type eq 'UINT'){
+						# int/UINT 型
+						$Args[$ArgNum] = "qjsb::from_js<int>(ctx, argv[$ArgNum])";
+					}
+					
+					elsif($Type eq 'CPixel'){
+						# (・∀・)ラヴィ!!
+						$Args[$ArgNum] = "CPixel(qjsb::from_js<int>(ctx, argv[$ArgNum]))";
+					}
+					
+					elsif($Type eq 'void'){
+						next;
+					}
+					
+					else{
+						$Args[$ArgNum] = "????";
+					}
+					
+					if(defined($Default)){
+						$Args[$ArgNum] = "argc <= $ArgNum ? $Default : $Args[$ArgNum]";
+					}else{
+						++$ArgMin;
+					}
+					
+					++$ArgNum;
 				}
 				
-				elsif($Type eq 'char'){
-					# string 型
-					$Args[$ArgNum] = "qjsb::from_js<std::string>(ctx, argv[$ArgNum]).c_str()";
+				$Args = join(",\n${ind3}", @Args);
+				$Args = "\n${ind3}$Args\n${ind2}" if($Args ne '');
+				
+				$Len = $ArgMin == $ArgNum ?
+					"argc == $ArgNum" :
+					"$ArgMin <= argc && argc <= $ArgNum";
+				
+				$Defs =~ s/^\t+//;
+				
+				# 返り値
+				if($RetType eq 'void'){
+					$PreRet		= '';
+					$PostRet	= '; return JS_UNDEFINED;';
 				}
 				
-				elsif($Type =~ /^LPC?WSTR$/){
-					# WCHAR string 型
-					$Args[$ArgNum] = "Utf8ToWide(qjsb::from_js<std::string>(ctx, argv[$ArgNum])).c_str()";
+				elsif(
+					$RetType eq 'int' || $RetType eq 'UINT' || $RetType eq 'double' ||
+					$RetType eq 'std::string'
+				){
+					$PreRet		= 'return qjsb::to_js(ctx, ';
+					$PostRet	= ');';
 				}
 				
-				elsif($Type =~ /std::string&/){
-					# std::string 型
-					$Args[$ArgNum] = "qjsb::from_js<std::string>(ctx, argv[$ArgNum])";
-				}
-				
-				elsif($Type =~ /std::string/){
-					# std::string 型
-					$Args[$ArgNum] = "★const std::string& に変えるべき";
-					#$Args[$ArgNum] = "std::move(qjsb::from_js<std::string>(ctx, argv[$ArgNum]))";
-				}
-				
-				elsif($Type eq 'double'){
-					$Args[$ArgNum] = "qjsb::from_js<double>(ctx, argv[$ArgNum])";
-				}
-				
-				elsif($Type eq 'int' || $Type eq 'UINT'){
-					# int/UINT 型
-					$Args[$ArgNum] = "qjsb::from_js<int>(ctx, argv[$ArgNum])";
-				}
-				
-				elsif($Type eq 'CPixelArg'){
-					# (・∀・)ラヴィ!!
-					$Args[$ArgNum] = "CPixel(qjsb::from_js<int>(ctx, argv[$ArgNum]))";
-				}
-				
-				elsif($Type eq 'void'){
-					next;
+				elsif($RetType eq 'char'){
+					$PreRet		= 'return qjsb::to_js(ctx, std::string(';
+					$PostRet	= '));';
 				}
 				
 				else{
-					$Args[$ArgNum] = "????";
+					$PreRet		= '???';
+					$PostRet	= " unknown type:$RetType	= ";
 				}
-				
-				if(defined($Default)){
-					$Args[$ArgNum] = "argc <= $ArgNum ? $Default : $Args[$ArgNum]";
-				}else{
-					++$ArgMin;
-				}
-				
-				++$ArgNum;
-			}
-			
-			$Args = join(",\n${ind3}", @Args);
-			$Args = "\n${ind3}$Args\n${ind2}" if($Args ne '');
-			
-			$Len = $ArgMin == $ArgNum ?
-				"argc == $ArgNum" :
-				"$ArgMin <= argc && argc <= $ArgNum";
-			
-			$Defs =~ s/^\t+//;
-			
-			# 返り値
-			if($RetType eq 'void'){
-				$PreRet		= '';
-				$PostRet	= '; return JS_UNDEFINED;';
-			}
-			
-			elsif(
-				$RetType eq 'int' || $RetType eq 'UINT' || $RetType eq 'double' ||
-				$RetType eq 'std::string'
-			){
-				$PreRet		= 'return qjsb::to_js(ctx, ';
-				$PostRet	= ');';
-			}
-			
-			elsif($RetType eq 'char'){
-				$PreRet		= 'return qjsb::to_js(ctx, std::string(';
-				$PostRet	= '));';
-			}
-			
-			else{
-				$PreRet		= '???';
-				$PostRet	= " unknown type:$RetType	= ";
-			}
-			if($bGlobal){
+				if($bGlobal){
 #-----
 				$GlobalBind .= << "-----";
 	m_JsContext.bindFunctionRaw("$FuncName", [](JSContext* ctx, JSValueConst, int argc, JSValueConst* argv) -> JSValue {
@@ -243,7 +249,7 @@ sub MakeJsIF {
 		${PreRet}CScript::$FuncName($Args)${PostRet}
 	});
 -----
-			}else{
+				}else{
 #-----
 				print(fpOut << "-----");
 		.method("$FuncName", [](JSContext* ctx, $param->{Class}* self, int argc, JSValueConst* argv) -> JSValue {
@@ -252,45 +258,52 @@ sub MakeJsIF {
 			${PreRet}self->$FuncName($Args)${PostRet}
 		})
 -----
+				
+				}
+			}
+			elsif(/!js_(?:var|const):(\w+)/){
+				$JSvar = $1;
+				
+				s/[\x0D\x0A]//g;
+				s/\s*[{=;].*//;
+				s/\(\s*void\s*\)/()/;
+				s/^\s+//g;
+				/(\S+)$/;
+				
+				/(.+)\s(\w+)\s*(\(\))?$/;
+				($type, $var, $func) = ($1, $2, $3);
+				$func = '' if(!defined $func);
+				
+				if(
+					$type =~ /int|UINT|double|std::string/ &&
+					$func
+				){
+					# property get 関数を直接指定
+					print(fpOut "${ind1}.property(\"$JSvar\", \&$param->{Class}::$var)\n");
+				}else{
+					# ラムダでリード
+					print(fpOut "${ind1}.property(\"$JSvar\", [](const $param->{Class}* self){return self->$var$func;})\n");
+				}
+			}
 			
+			elsif(/!(js_constructor|js_bind)\b/){
+				
+				# 基本クラスの constructor は無視
+				if(!($1 eq 'js_constructor' && $baseClass)){
+					
+					$param->{noDefaultConstructor} = 1 if($1 eq 'js_constructor');
+					
+					while(<fpIn>){
+						last if(m#\*/#);
+						s/\r//g;
+						print(fpOut);
+					}
+				}
 			}
 		}
-		elsif(/!js_(?:var|const):(\w+)/){
-			$JSvar = $1;
-			
-			s/[\x0D\x0A]//g;
-			s/\s*[{=;].*//;
-			s/\(\s*void\s*\)/()/;
-			s/^\s+//g;
-			/(\S+)$/;
-			
-			/(.+)\s(\w+)\s*(\(\))?$/;
-			($type, $var, $func) = ($1, $2, $3);
-			$func = '' if(!defined $func);
-			
-			if(
-				$type =~ /int|UINT|double|std::string/ &&
-				$func
-			){
-				# property get 関数を直接指定
-				print(fpOut "${ind1}.property(\"$JSvar\", \&$param->{Class}::$var)\n");
-			}else{
-				# ラムダでリード
-				print(fpOut "${ind1}.property(\"$JSvar\", [](const $param->{Class}* self){return self->$var$func;})\n");
-			}
-		}
-		
-		elsif(/!(js_constructor|js_bind)\b/){
-			$param->{noDefaultConstructor} = 1 if($1 eq 'js_constructor');
-			
-			while(<fpIn>){
-				last if(m#\*/#);
-				s/\r//g;
-				print(fpOut);
-			}
-		}
+		close(fpIn);
+		$baseClass = 1;
 	}
-	close(fpIn);
 	
 	print(fpOut "${ind1}.constructor<>()\n") if(!$param->{noDefaultConstructor});
 	print(fpOut "${ind1}.endClass();\n")
