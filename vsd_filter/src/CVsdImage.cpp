@@ -653,41 +653,45 @@ void CVsdImage::FillLineC(int x1, int y1, int x2, CPixel yc){
 
 /*** DrawLine ***************************************************************/
 
-void CVsdImage::DrawLine1(int x1, int y1, int x2, int y2, CPixel yc, UINT uPattern){
+void CVsdImage::DrawLine1(double x1, double y1, double x2, double y2, CPixel yc, UINT uPattern){
 	
 	int i;
 	
-	if(IsClipped(x1, y1, x2, y2)) return;
+	int ix1 = ToInt(x1);
+	int iy1 = ToInt(y1);
+	int ix2 = ToInt(x2);
+	int iy2 = ToInt(y2);
 	
-	if(y1 == y2 && uPattern == -1){
-		if(!IsClipped(x1, y1, x2) && yc.alfa < 255){
-			Sort2(x1, x2);
-			ClipX(x1, x2);
-			FillLineC(x1, y1, x2, yc);
+	if(IsClipped(ix1, iy1, ix2, iy2)) return;
+	
+	if(iy1 == iy2 && uPattern == -1){
+		if(!IsClipped(ix1, iy1, ix2) && yc.alfa < 255){
+			Sort2(ix1, ix2);
+			ClipX(ix1, ix2);
+			FillLineC(ix1, iy1, ix2, yc);
 		}
 		return;
 	}
 	
-	int	iXdiff = std::abs(x1 - x2) + 1;
-	int iYdiff = std::abs(y1 - y2) + 1;
+	int	iXdiff = std::abs(ix1 - ix2) + 1;
+	int iYdiff = std::abs(iy1 - iy2) + 1;
 	
-	int iXsign = (x2 > x1) ? 1 : -1;
-	int iYsign = (y2 > y1) ? 1 : -1;
+	int iXsign = (ix2 > ix1) ? 1 : -1;
+	int iYsign = (iy2 > iy1) ? 1 : -1;
 	
-	// ★早期終了条件を追加する
 	/* 傾きが1より小さい場合 */
 	if(iXdiff > iYdiff){
 		int E = iYdiff - 2 * iXdiff;
 		for(i = 0; i < iXdiff; i++){
 			
-			if(uPattern == 0xFFFFFFFF || uPattern & (1 << (x1 & 0x1F))){
-				PutPixel(x1, y1, yc);
+			if(uPattern == 0xFFFFFFFF || uPattern & (1 << (ix1 & 0x1F))){
+				PutPixel(ix1, iy1, yc);
 			}
 			
-			x1 += iXsign;
+			ix1 += iXsign;
 			E += 2 * iYdiff;
 			if(E > 0){
-				y1 += iYsign;
+				iy1 += iYsign;
 				E -= 2 * iXdiff;
 			}
 		}
@@ -698,23 +702,25 @@ void CVsdImage::DrawLine1(int x1, int y1, int x2, int y2, CPixel yc, UINT uPatte
 			
 			if(
 				uPattern == 0xFFFFFFFF ||
-				uPattern & (1 << (y1 & 0x1F))
-			) PutPixel(x1, y1, yc);
+				uPattern & (1 << (iy1 & 0x1F))
+			) PutPixel(ix1, iy1, yc);
 			
-			y1 += iYsign;
+			iy1 += iYsign;
 			E += 2 * iXdiff;
 			if(E > 0){
-				x1 += iXsign;
+				ix1 += iXsign;
 				E -= 2 * iYdiff;
 			}
 		}
 	}
 }
 
-void CVsdImage::DrawLine(int x1, int y1, int x2, int y2, CPixel yc, int width, UINT uPattern){
+void CVsdImage::DrawLine(double x1, double y1, double x2, double y2, CPixel yc, double width, UINT uPattern){
 	if(width < 1) width = 1;
 	
-	if(width == 1 || uPattern != -1){
+	if(width == 1){
+		DrawLine1(x1, y1, x2, y2, yc, uPattern);
+	}else if(uPattern != 0xFFFFFFFF){
 		for(int y = 0; y < width; ++y) for(int x = 0; x < width; ++x){
 			DrawLine1(
 				x1 + x - width / 2, y1 + y - width / 2,
@@ -723,17 +729,17 @@ void CVsdImage::DrawLine(int x1, int y1, int x2, int y2, CPixel yc, int width, U
 			);
 		}
 	}else if(x1 == x2){
-		x1 -= width / 2;
+		int ix1 = ToInt(x1 - width / 2);
 		DrawRect(
-			x1, y1,
-			x1 + width - 1, y2,
+			ix1, ToInt(y1),
+			ix1 + ToInt(width) - 1, ToInt(y2),
 			yc, IMG_FILL
 		);
 	}else if(y1 == y2){
-		y1 -= width / 2;
+		int iy1 = ToInt(y1 - width / 2);
 		DrawRect(
-			x1, y1,
-			x2, y1 + width - 1,
+			ToInt(x1), iy1,
+			ToInt(x2), iy1 + ToInt(width) - 1,
 			yc, IMG_FILL
 		);
 	}else{
@@ -1163,71 +1169,69 @@ void CVsdImage::DrawPolygon(const std::vector<double>& pixs, CPixel yc, UINT uFl
 	}
 	
 	// 凹んでいても塗れるモード
+	
+	// 頂点数が3未満（要素数6未満）または座標ペアが不完全な場合は何もしない
 	const size_t n = pixs.size() / 2;
 	if (n < 3) return;
 
-	// Y座標の最小・最大を int で求める
-	int minY = static_cast<int>(pixs[1]);
-	int maxY = minY;
+	// Y座標の最小・最大（走査線範囲）を求める
+	double minY = pixs[1];
+	double maxY = pixs[1];
 	for (size_t i = 1; i < n; ++i) {
-		const int y = static_cast<int>(pixs[i * 2 + 1]);
+		const double y = pixs[i * 2 + 1];
 		if (y < minY) minY = y;
 		if (y > maxY) maxY = y;
 	}
 
-	int yStart = std::max(minY, m_iClipY1);
-	int yEnd   = std::min(maxY, m_iClipY2);
-
+	// 走査線Yの整数範囲
+	int yStart = std::max(m_iClipY1, static_cast<int>(std::ceil(minY)));
+	int yEnd   = std::min(m_iClipY2, static_cast<int>(std::floor(maxY)));
 	if (yStart > yEnd) return;
 
-	std::vector<double> xIntersections;
-	xIntersections.reserve(n);
+	std::vector<double> intersections;
+	intersections.reserve(n);
 
+	// 各走査線 y についてポリゴン辺との交差X座標を求める
 	for (int y = yStart; y <= yEnd; ++y) {
-		xIntersections.clear();
+		const double scanY = static_cast<double>(y) + 0.5; // ピクセル中心基準でサンプリング
+		intersections.clear();
 
 		for (size_t i = 0; i < n; ++i) {
 			const size_t j = (i + 1) % n;
-			const int x0 = static_cast<int>(pixs[i * 2 + 0]);
-			const int y0 = static_cast<int>(pixs[i * 2 + 1]);
-			const int x1 = static_cast<int>(pixs[j * 2 + 0]);
-			const int y1 = static_cast<int>(pixs[j * 2 + 1]);
+			const double x0 = pixs[i * 2 + 0];
+			const double y0 = pixs[i * 2 + 1];
+			const double x1 = pixs[j * 2 + 0];
+			const double y1 = pixs[j * 2 + 1];
 
+			// 水平辺はスキップ（隣接辺の端点判定で処理）
 			if (y0 == y1) continue;
 
-			// [min(y0, y1), max(y0, y1)) の半開区間で頂点共有の二重交差を防止
-			const bool hit = ((y0 <= y) && (y < y1)) || ((y1 <= y) && (y < y0));
-			if (hit) {
-				const double xCross = static_cast<double>(x0) +
-					static_cast<double>(x1 - x0) * static_cast<double>(y - y0) / static_cast<double>(y1 - y0);
-				xIntersections.push_back(xCross);
+			// 半開区間 [min(y0, y1), max(y0, y1)) で交差判定し、頂点共有時の二重カウントを防ぐ
+			const bool cond1 = (y0 <= scanY) && (scanY < y1);
+			const bool cond2 = (y1 <= scanY) && (scanY < y0);
+			if (cond1 || cond2) {
+				const double t = (scanY - y0) / (y1 - y0);
+				const double xIntersect = x0 + t * (x1 - x0);
+				intersections.push_back(xIntersect);
 			}
 		}
 
-		if (xIntersections.size() < 2) continue;
+		if (intersections.size() < 2) continue;
 
-		std::sort(xIntersections.begin(), xIntersections.end());
+		std::sort(intersections.begin(), intersections.end());
 
-		for (size_t k = 0; k + 1 < xIntersections.size(); k += 2) {
-			// 左端は切り上げ、右端は切り捨てでピクセル境界に合わせる
-			const double dLeft = xIntersections[k];
-			const double dRight = xIntersections[k + 1];
-
-			int x1 = static_cast<int>(dLeft);
-			if (static_cast<double>(x1) < dLeft) ++x1;
-
-			int x2 = static_cast<int>(dRight);
-			if (static_cast<double>(x2) > dRight) --x2;
-
-			// 範囲制限
-			x1 = std::max(x1, m_iClipX1);
-			x2 = std::min(x2, m_iClipX2);
-
+		// 交差点を2つずつペアにして水平線を描画
+		for (size_t k = 0; k + 1 < intersections.size(); k += 2) {
+			int x1 = static_cast<int>(std::ceil(intersections[k] - 0.5));
+			int x2 = static_cast<int>(std::floor(intersections[k + 1] - 0.5));
+			
+			x1 = std::max(m_iClipX1, x1);
+			x2 = std::min(m_iClipX2, x2);
+			
 			if (x1 <= x2) FillLineC(x1, y, x2, yc);
 		}
 	}
 }
-
 // 高速モード，凸図形のみ
 void CVsdImage::DrawPolygonFast(UINT uEdgeCnt, Edge *EdgeList, CPixel yc){
 	

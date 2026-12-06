@@ -116,11 +116,11 @@ class CVsdImage {
 		int ix_st, int iy_st, int ix_ed, int iy_ed
 	);
 	
-	void DrawLine1(int x1, int y1, int x2, int y2, CPixel yc, UINT uPattern = 0xFFFFFFFF);
+	void DrawLine1(double x1, double y1, double x2, double y2, CPixel yc, UINT uPattern = 0xFFFFFFFF);
 	void DrawLine(		// !js_func
-		int x1, int y1, int x2, int y2,
+		double x1, double y1, double x2, double y2,
 		CPixel yc,
-		int width,		// !default:1
+		double width,		// !default:1
 		UINT uPattern = 0xFFFFFFFF	// !default:0xFFFFFFFF
 	);
 	
