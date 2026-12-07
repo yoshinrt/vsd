@@ -1016,7 +1016,7 @@ int CVsdImage::DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, CPixel yc){
 				if(iDensity == 64){
 					PutPixel(x + iOrgX + i, y + FontGlyph.iOrgY + j, yc);
 				}else{
-					PutPixel(x + iOrgX + i, y + FontGlyph.iOrgY + j, CPixel(yc, iDensity));
+					PutPixel(x + iOrgX + i, y + FontGlyph.iOrgY + j, CPixel::Blend(yc, iDensity));
 				}
 			}
 		}
@@ -1391,7 +1391,7 @@ void CVsdImage::PutImage0C(
 
 				if(yc.alfa != CPixel::kAlfaMax){
 					if(yc.alfa){
-						m_ImgBuf[iIndex] = CPixel(m_ImgBuf[iIndex], yc);
+						m_ImgBuf[iIndex] = CPixel::Blend(m_ImgBuf[iIndex], yc);
 					}else{
 						m_ImgBuf[iIndex] = yc;
 					}

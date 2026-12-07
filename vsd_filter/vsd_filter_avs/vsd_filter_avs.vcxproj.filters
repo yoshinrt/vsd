@@ -59,9 +59,6 @@
     <ClInclude Include="..\src\CPixel.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="..\src\CPixelBase.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="..\src\CScript.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>

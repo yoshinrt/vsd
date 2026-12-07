@@ -124,7 +124,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="..\src\CPixel.h" />
-    <ClInclude Include="..\src\CPixelBase.h" />
     <ClInclude Include="..\src\CScript.h" />
     <ClInclude Include="..\src\CSemaphore.h" />
     <ClInclude Include="..\src\CVsdFile.h" />

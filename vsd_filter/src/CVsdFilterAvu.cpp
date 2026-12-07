@@ -253,17 +253,20 @@ void CVsdFilter::Overlay(
 			for(int ix = tile_ix_st; ix < tile_ix_ed; ++ix, ++iHostImgIdx){
 				//ycp[iHostImgIdx].y = 4095 - ycp[iHostImgIdx].y; // デバッグ用
 				
-				CPixelHost yc(img.m_ImgBuf[iImgIdx + ix]);
+				CPixel yc			= img.m_ImgBuf[iImgIdx + ix];
+				PIXEL_YC& hostPixel	= ycp[iHostImgIdx];
 
-				if(yc.alfa != CPixelHost::kAlfaMax){
+				if(yc.alfa != CPixel::kAlfaMax){
 					if(yc.alfa){
-						int iAlfa = (int)yc.alfa;
+						int iAlfa = yc.alfa + (yc.alfa >> 7);
 
-						ycp[iHostImgIdx].y  = (PIXEL_t)(yc.y  + ((ycp[iHostImgIdx].y  * iAlfa) >> 8));
-						ycp[iHostImgIdx].cr = (PIXEL_t)(yc.cr + ((ycp[iHostImgIdx].cr * iAlfa) >> 8));
-						ycp[iHostImgIdx].cb = (PIXEL_t)(yc.cb + ((ycp[iHostImgIdx].cb * iAlfa) >> 8));
+						hostPixel.y  = (short)(yc.GetAvuY()  + ((hostPixel.y  * iAlfa) >> 8));
+						hostPixel.cb = (short)(yc.GetAvuCb() + ((hostPixel.cb * iAlfa) >> 8));
+						hostPixel.cr = (short)(yc.GetAvuCr() + ((hostPixel.cr * iAlfa) >> 8));
 					}else{
-						ycp[iHostImgIdx] = (PIXEL_YC &)yc;
+						hostPixel.y  = (short)yc.GetAvuY();
+						hostPixel.cb = (short)yc.GetAvuCb();
+						hostPixel.cr = (short)yc.GetAvuCr();
 					}
 				}
 			}

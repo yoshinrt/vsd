@@ -4,13 +4,13 @@
     <LocalDebuggerWorkingDirectory>D:\Data\Video\Car\Kart\20140209_maishima\</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
     <LocalDebuggerCommand>"C:\Program Files (x86)\MediaPlayerClassic\mpc-be.exe"</LocalDebuggerCommand>
-    <LocalDebuggerCommandArguments>"C:\Users\yoshi\AppData\Local\Temp\mpc_playlist\20110503_秋吉台.nmea.avs"</LocalDebuggerCommandArguments>
+    <LocalDebuggerCommandArguments>"D:\Data\Video\Car\Kart\20140209_maishima\FILE0002.avs"</LocalDebuggerCommandArguments>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LocalDebuggerWorkingDirectory>D:\Data\Video\Car\Kart\20140209_maishima\</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
     <LocalDebuggerCommand>"C:\Program Files\MediaPlayerClassic\mpc-be64.exe"</LocalDebuggerCommand>
-    <LocalDebuggerCommandArguments>"C:\Users\yoshi\AppData\Local\Temp\mpc_playlist\20110503_秋吉台.nmea.avs"</LocalDebuggerCommandArguments>
+    <LocalDebuggerCommandArguments>"D:\Data\Video\Car\Kart\20140209_maishima\FILE0002.avs"</LocalDebuggerCommandArguments>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LocalDebuggerCommand>"C:\Program Files (x86)\MediaPlayerClassic\mpc-be.exe"</LocalDebuggerCommand>
@@ -19,10 +19,10 @@
     <LocalDebuggerCommand>"C:\Program Files\MediaPlayerClassic\mpc-be64.exe"</LocalDebuggerCommand>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <LocalDebuggerCommandArguments>"C:\Users\yoshi\AppData\Local\Temp\mpc_playlist\20110503_秋吉台.nmea.avs"</LocalDebuggerCommandArguments>
+    <LocalDebuggerCommandArguments>"D:\Data\Video\Car\Kart\20140209_maishima\FILE0002.avs"</LocalDebuggerCommandArguments>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <LocalDebuggerCommandArguments>"C:\Users\yoshi\AppData\Local\Temp\mpc_playlist\20110503_秋吉台.nmea.avs"</LocalDebuggerCommandArguments>
+    <LocalDebuggerCommandArguments>"D:\Data\Video\Car\Kart\20140209_maishima\FILE0002.avs"</LocalDebuggerCommandArguments>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LocalDebuggerWorkingDirectory>D:\Data\Video\Car\Kart\20140209_maishima\</LocalDebuggerWorkingDirectory>

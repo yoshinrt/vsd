@@ -69,7 +69,7 @@ void CVsdFilter::DrawGraphSub(
 		int iPosY = y2 - (int)(-Data.GetMin() * iHeight / (Data.GetMax() - Data.GetMin()));
 		DrawLine1(
 			x1, iPosY, x2, iPosY,
-			CPixel(yc, CPixel::kDensityMax / 4)
+			CPixel::Blend(yc, CPixel::kDensityMax / 4)
 		);
 	}
 	
@@ -278,7 +278,7 @@ void CVsdFilter::DrawMap(
 				DrawLine(
 					iGx,     iGy,
 					iGxPrev, iGyPrev,
-					CPixel(ycG0, dG >= 0 ? ycGPlus : ycGMinus, iAlfa, 256),
+					CPixel::Blend(ycG0, dG >= 0 ? ycGPlus : ycGMinus, iAlfa, 256),
 					iLineWidth
 				);
 				iGxPrev = iGx;
@@ -303,9 +303,9 @@ void CVsdFilter::DrawMap(
 	if((uFlag & DRAW_MAP_START) && m_LapLog && m_LapLog->m_iLapMode == LAPMODE_GPS){
 		double dAngle = m_Param.m_iMapAngle * (-ToRAD / 10);
 		
-		int xs1 = x1 + (int)((cos(dAngle) * m_dStartLineX1 + sin(dAngle) * m_dStartLineY1 - dMapOffsX) * dScale);
+		int xs1 = x1 + (int)(( cos(dAngle) * m_dStartLineX1 + sin(dAngle) * m_dStartLineY1 - dMapOffsX) * dScale);
 		int ys1 = y1 + (int)((-sin(dAngle) * m_dStartLineX1 + cos(dAngle) * m_dStartLineY1 - dMapOffsY) * dScale);
-		int xs2 = x1 + (int)((cos(dAngle) * m_dStartLineX2 + sin(dAngle) * m_dStartLineY2 - dMapOffsX) * dScale);
+		int xs2 = x1 + (int)(( cos(dAngle) * m_dStartLineX2 + sin(dAngle) * m_dStartLineY2 - dMapOffsX) * dScale);
 		int ys2 = y1 + (int)((-sin(dAngle) * m_dStartLineX2 + cos(dAngle) * m_dStartLineY2 - dMapOffsY) * dScale);
 		
 		DrawLine1(xs1, ys1, xs2, ys2, color_blue);

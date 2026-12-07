@@ -88,7 +88,7 @@ class CVsdImage {
 		if (yc.alfa == 0){
 			m_ImgBuf[index] = yc;
 		}else{
-			m_ImgBuf[index] = CPixel(m_ImgBuf[index], yc);
+			m_ImgBuf[index] = CPixel::Blend(m_ImgBuf[index], yc);
 		}
 	}
 
