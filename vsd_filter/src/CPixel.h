@@ -92,7 +92,7 @@ class CPixel {
 	}
 	
 	// フォント用アンチエイリアスカラー生成
-	static constexpr int kDensityMax = 64;
+	template<int kDensityMax>
 	static CPixel Blend(CPixel yc0, int iDensity){
 		CPixel yc;
 		

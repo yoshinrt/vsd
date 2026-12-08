@@ -632,11 +632,11 @@ inline void CVsdImage::PutPixel(int x, int y, CPixel yc, UINT uFlag){
 		if(IsClippedY(y, y)) return;
 		
 		// ポリゴン描画
-		if(x > m_PolyFillData[y].iRight){
-			m_PolyFillData[y].iRight = x;
+		if(x > m_PolyFillData[y].fRight){
+			m_PolyFillData[y].fRight = (float)x;
 		}
-		if(x < m_PolyFillData[y].iLeft){
-			m_PolyFillData[y].iLeft  = x;
+		if(x < m_PolyFillData[y].fLeft){
+			m_PolyFillData[y].fLeft  = (float)x;
 		}
 		
 		if(m_iPolyFillMinY > y) m_iPolyFillMinY = y;
@@ -721,7 +721,7 @@ void CVsdImage::DrawLine1(double x1, double y1, double x2, double y2, CPixel yc,
 	}
 }
 
-void CVsdImage::DrawLine(double x1, double y1, double x2, double y2, CPixel yc, double width, UINT uPattern){
+void CVsdImage::DrawLineAA(double x1, double y1, double x2, double y2, CPixel yc, double width, UINT uPattern){
 	if(width < 1) width = 1;
 	
 	if(width == 1){
@@ -762,6 +762,150 @@ void CVsdImage::DrawLine(double x1, double y1, double x2, double y2, CPixel yc, 
 		
 		DrawPolygonFast(4, EdgeList, yc);
 	}
+}
+
+void CVsdImage::DrawLine(double x0, double y0, double x1, double y1, CPixel yc, double width, UINT uPattern){
+	if(width <= 0) return;
+	
+	double diffx = x1 - x0;
+	double diffy = y1 - y0;
+	
+	// width 分太らせる
+	double L = std::sqrt(diffx * diffx + diffy * diffy);	// x - y 三角形の斜辺長さ
+	if(L <= 0) return;
+	
+	double widthx = -diffy / L * (width / 2);
+	double widthy =  diffx / L * (width / 2);
+	
+	double x2 = x0 + widthx;
+	x0 -=            widthx;
+	double y2 = y0 + widthy;
+	y0 -=            widthy;
+	
+	double x3 = x1 + widthx;
+	x1 -=            widthx;
+	double y3 = y1 + widthy;
+	y1 -=            widthy;
+	
+	// 位置正規化
+	//   辺が xy 軸と平行なら，左上:p0, 左下:p1, 右上:p2, 右下:p3
+	//   そうでなければ 上:p0 下:p3 左:p1 右:p2 にする
+	if(y0 > y1 || (y0 == y1 && x0 > x1)){
+		std::swap(x0, x1);
+		std::swap(y0, y1);
+		std::swap(x2, x3);
+		std::swap(y2, y3);
+	}
+	if(y0 > y2 || (y0 == y2 && x0 > x2)){
+		std::swap(x0, x2);
+		std::swap(y0, y2);
+		std::swap(x1, x3);
+		std::swap(y1, y3);
+	}
+	
+	if(x1 > x2){
+		std::swap(x1, x2);
+		std::swap(y1, y2);
+	}
+	
+	// チェック
+	assert(y0 <= y1 && y0 <= y2 && y0 <= y3);
+	assert(y3 >= y0 && y3 >= y1 && y3 >= y2);
+	assert(x1 <= x0 && x1 <= x2 && x1 <= x3);
+	assert(x2 >= x0 && x2 >= x1 && x2 >= x3);
+	
+	// fill box 生成
+	m_iPolyFillMinY = (int)std::ceil(y0);
+	m_iPolyFillMaxY = (int)std::floor(y3);
+
+	auto ComputeFillArea = [&](double x0, double y0, double x1, double y1){
+		if (y0 == y1) return;
+		int iy0 = (int)std::ceil(y0);
+		int iy1 = (int)std::floor(y1);
+
+		double a = (x1 - x0) / (y1 - y0);
+		double x = x0 + a * (iy0 - y0);
+
+		for(int i = iy0; i <= iy1; ++i){
+			if(x < m_PolyFillData[i].fLeft ) m_PolyFillData[i].fLeft  = (float)x;
+			if(x > m_PolyFillData[i].fRight) m_PolyFillData[i].fRight = (float)x;
+			x += a;
+		}
+	};
+
+	ComputeFillArea(x0, y0, x1, y1);
+	ComputeFillArea(x0, y0, x2, y2);
+	ComputeFillArea(x1, y1, x3, y3);
+	ComputeFillArea(x2, y2, x3, y3);
+
+	auto DrawLine1AA =  [this](double x0, double y0, double x1, double y1, CPixel yc){
+		double dx = x1 - x0;
+		double dy = y1 - y0;
+		
+		bool swap = false;
+		
+		// 傾きを 1以下にして，x軸方向に走査する
+		if(std::abs(dy) > std::abs(dx)){
+			swap = true;
+			std::swap(x0, y0);
+			std::swap(x1, y1);
+			std::swap(dx, dy);
+		}
+
+		// x 増加方向にする
+		if(x0 > x1){
+			std::swap(x0, x1);
+			std::swap(y0, y1);
+		}
+
+		int ix0 = (int)std::ceil(x0);
+		int ix1 = (int)std::floor(x1);
+
+		double a	= (y1 - y0) / (x1 - x0);
+		double y	= y0 + a * (ix0 - x0);
+		int iy		= (int)std::floor(y);
+		double e	= y - iy;
+		
+		for(int i = ix0; i <= ix1; ++i){
+			int ialfa = (int)std::floor(e * 256);
+			
+			int xx, yy;	// swap を戻した座標
+			if(swap){
+				xx = iy; yy = i;
+			}else{
+				xx = i; yy = iy;
+			}
+			
+			// (x, y) が塗りつぷし範囲でなければ pixel を置く
+			if(!(m_PolyFillData[yy].fLeft <= xx && xx <= m_PolyFillData[yy].fRight)){
+				CPixel yc0 = CPixel::Blend<256>(yc, 256 - ialfa);
+				PutPixel(xx, yy, yc0);
+			}
+
+			// (x, y + 1) が塗りつぷし範囲でなければ pixel を置く
+			if(swap) ++xx; else ++yy;
+			if(!(m_PolyFillData[yy].fLeft <= xx && xx <= m_PolyFillData[yy].fRight)){
+				CPixel yc0 = CPixel::Blend<256>(yc, ialfa);
+				PutPixel(xx, yy, yc0);
+			}
+
+			e += a;
+			if(e >= 1){
+				++iy;
+				e -= 1;
+			}else if(e <= 0){
+				--iy;
+				e += 1;
+			}
+		}
+	};
+	
+	DrawLine1AA(x0, y0, x1, y1, yc);
+	DrawLine1AA(x0, y0, x2, y2, yc);
+	DrawLine1AA(x1, y1, x3, y3, yc);
+	DrawLine1AA(x2, y2, x3, y3, yc);
+	
+	FillPolygon(yc);
 }
 
 /*** DrawRect ***************************************************************/
@@ -1025,7 +1169,7 @@ int CVsdImage::DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, CPixel yc){
 				if(iDensity == 64){
 					PutPixel(x + iOrgX + i, y + FontGlyph.iOrgY + j, yc);
 				}else{
-					PutPixel(x + iOrgX + i, y + FontGlyph.iOrgY + j, CPixel::Blend(yc, iDensity));
+					PutPixel(x + iOrgX + i, y + FontGlyph.iOrgY + j, CPixel::Blend<64>(yc, iDensity));
 				}
 			}
 		}
@@ -1117,7 +1261,10 @@ void CVsdImage::DrawTextAlign(int x, int y, UINT uAlign, LPCWSTR wszMsg, CVsdFon
 /*** ポリゴン描画 (今は DrawCircle の fill にしか使ってないはず *************/
 
 inline void CVsdImage::InitPolyFillData(void){
-	std::fill(m_PolyFillData.begin(), m_PolyFillData.end(), FillInfo_t{SHRT_MAX, SHRT_MIN});
+	std::fill(
+		m_PolyFillData.begin(), m_PolyFillData.end(),
+		FillInfo_t{std::numeric_limits<float>::max(), -std::numeric_limits<float>::max()}
+	);
 	
 	m_iPolyFillMinY = GetHeight() - 1;
 	m_iPolyFillMaxY = 0;
@@ -1129,17 +1276,17 @@ inline void CVsdImage::FillPolygon(CPixel yc){
 	#endif
 	for(int y = m_iPolyFillMinY; y <= m_iPolyFillMaxY; ++y){
 		if(
-			m_PolyFillData[y].iRight >= m_iClipX1 &&
-			m_PolyFillData[y].iLeft  <= m_iClipX2
+			m_PolyFillData[y].fRight >= m_iClipX1 &&
+			m_PolyFillData[y].fLeft  <= m_iClipX2
 		){
-			int x1 = m_PolyFillData[y].iLeft;
-			int x2 = m_PolyFillData[y].iRight;
+			int x1 = (int)ceil(m_PolyFillData[y].fLeft);
+			int x2 = (int)floor(m_PolyFillData[y].fRight);
 			ClipX(x1, x2);
 			
 			FillLineC(x1, y, x2, yc);
 		}
-		m_PolyFillData[y].iRight	= SHRT_MIN;	// right
-		m_PolyFillData[y].iLeft	= SHRT_MAX;	// left
+		m_PolyFillData[y].fRight	= -std::numeric_limits<float>::max();	// right
+		m_PolyFillData[y].fLeft		=  std::numeric_limits<float>::max();	// left
 	}
 	m_iPolyFillMinY = GetHeight() - 1;
 	m_iPolyFillMaxY = 0;

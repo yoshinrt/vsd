@@ -16,7 +16,7 @@ class CVsdImage {
 	/*** new type ***************************************************************/
 	
 	typedef struct {
-		int	iLeft, iRight;
+		float fLeft, fRight;
 	} FillInfo_t;
 	
 	/* 辺の定義 */
@@ -118,6 +118,12 @@ class CVsdImage {
 	
 	void DrawLine1(double x1, double y1, double x2, double y2, CPixel yc, UINT uPattern = 0xFFFFFFFF);
 	void DrawLine(		// !js_func
+		double x1, double y1, double x2, double y2,
+		CPixel yc,
+		double width,		// !default:1
+		UINT uPattern = 0xFFFFFFFF	// !default:0xFFFFFFFF
+	);
+	void DrawLineAA(		// !js_func
 		double x1, double y1, double x2, double y2,
 		CPixel yc,
 		double width,		// !default:1

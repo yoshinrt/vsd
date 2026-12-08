@@ -69,7 +69,7 @@ void CVsdFilter::DrawGraphSub(
 		int iPosY = y2 - (int)(-Data.GetMin() * iHeight / (Data.GetMax() - Data.GetMin()));
 		DrawLine1(
 			x1, iPosY, x2, iPosY,
-			CPixel::Blend(yc, CPixel::kDensityMax / 4)
+			CPixel::Blend<256>(yc, 64)
 		);
 	}
 	
