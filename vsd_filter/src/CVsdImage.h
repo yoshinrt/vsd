@@ -111,7 +111,7 @@ class CVsdImage {
 		int iImgH = INT_MIN		// !default:INT_MIN
 	);
 	// 座標，width 等補正後
-	void PutImage0C(
+	void PutImageForEachTile(
 		int x, int y, CVsdImage& img,
 		int ix_st, int iy_st, int ix_ed, int iy_ed
 	);

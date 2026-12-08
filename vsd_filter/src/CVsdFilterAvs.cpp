@@ -115,7 +115,9 @@ void CVsdFilter::Overlay(
 	const int totalTiles = numTileRows * numTileCols;
 	if(totalTiles <= 0) return;
 
-	#pragma omp parallel for schedule(dynamic, 1)
+	#ifdef AGRESSIVE_OPENMP
+		#pragma omp parallel for schedule(dynamic, 1)
+	#endif
 	for(int t = 0; t < totalTiles; ++t){
 		const int ty = ty_st + (t / numTileCols);
 		const int tx = tx_st + (t % numTileCols);

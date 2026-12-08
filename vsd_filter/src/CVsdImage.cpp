@@ -15,15 +15,6 @@
 
 /*** マクロ *****************************************************************/
 
-#define UpdateMinMax(ycbcr){\
-	if(ycbcr.alfa != CPixel::kAlfaMax){\
-		if(iMinX > x) iMinX = x; \
-		if(iMaxX < x) iMaxX = x; \
-		if(iMinY > y) iMinY = y; \
-		if(iMaxY < y) iMaxY = y; \
-	} \
-}
-
 #define SPRINTF_BUF		128
 
 static int ToInt(double d){return (int)(d + 0.5);}
@@ -157,13 +148,6 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 	// 画像の読み込み
 	//-------------------------------------------------------------
 	UINT	result = ERR_OK;
-	
-	int	iMinX = MAXINT;
-	int iMinY = MAXINT;
-	int iMaxX = MININT;
-	int iMaxY = MININT;
-	
-	CPixel	yc;
 	Gdiplus::Bitmap*	pBitmap = nullptr;
 	
 	HGLOBAL		hBuffer		= nullptr;
@@ -288,22 +272,46 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 	
 	if(pBitmap && pBitmap->GetLastStatus() == Gdiplus::Ok){
 		//---- 画像サイズ分の領域確保
-		Initialize(pBitmap->GetWidth(), pBitmap->GetHeight());
+		const UINT width  = pBitmap->GetWidth();
+		const UINT height = pBitmap->GetHeight();
+		Initialize(width, height);
 		
-		//---- 画像イメージの読み込み
-		for(int y = 0; y < m_iHeight; ++y) for(int x = 0; x < m_iWidth; ++x){
-			Gdiplus::Color srcColor;
-			pBitmap->GetPixel(x, y, &srcColor);
-			
-			yc.Set(
-				255 - srcColor.GetA(),
-				srcColor.GetR(),
-				srcColor.GetG(),
-				srcColor.GetB()
-			);
-			m_ImgBuf[x + y * m_iWidth] = yc;
-			
-			UpdateMinMax(yc);
+		//---- 画像イメージの読み込み（LockBits で先頭ポインタを取得）
+		Gdiplus::Rect rect(0, 0, static_cast<INT>(width), static_cast<INT>(height));
+		Gdiplus::BitmapData bmpData{};
+		if (pBitmap->LockBits(&rect, Gdiplus::ImageLockModeRead, PixelFormat32bppARGB, &bmpData) == Gdiplus::Ok) {
+			const auto* scan0 = static_cast<const uint8_t*>(bmpData.Scan0);
+			const int stride  = bmpData.Stride;
+		
+			#ifdef AGRESSIVE_OPENMP
+				#pragma omp parallel for
+			#endif
+			for (int y = 0; y < static_cast<int>(height); ++y) {
+				const auto* row = reinterpret_cast<const uint32_t*>(
+					scan0 + static_cast<ptrdiff_t>(y) * stride
+				);
+				const int dstRowOffset = y * m_iWidth;
+		
+				for (int x = 0; x < static_cast<int>(width); ++x) {
+					// PixelFormat32bppARGB（リトルエンディアン メモリ順: B, G, R, A）
+					const uint32_t argb = row[x];
+					const int b = static_cast<int>(argb & 0xFF);
+					const int g = static_cast<int>((argb >> 8) & 0xFF);
+					const int r = static_cast<int>((argb >> 16) & 0xFF);
+					const int a = static_cast<int>((argb >> 24) & 0xFF);
+		
+					CPixel yc;
+					yc.Set(255 - a, r, g, b);
+					m_ImgBuf[dstRowOffset + x] = yc;
+		
+					if (a) MarkDirty(x, y);
+				}
+			}
+		
+			pBitmap->UnlockBits(&bmpData);
+		} else {
+			result    = ERR_CANT_OPEN_FILE;
+			m_iStatus = IMG_STATUS_LOAD_FAILED;
 		}
 	}else{
 		result		= ERR_CANT_OPEN_FILE;
@@ -313,8 +321,6 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 	delete pBitmap;
 	if(pBuffer)	GlobalUnlock(hBuffer);
 	if(hBuffer)	GlobalFree(hBuffer);
-	
-	MarkDirty(iMinX, iMinY, iMaxX, iMaxY);
 	
 	if(result == ERR_OK) m_iStatus	= IMG_STATUS_LOAD_COMPLETE;
 	return result;
@@ -489,7 +495,7 @@ UINT CVsdImage::Resize(int iWidth, int iHeight){
 		Swap(&OldImg);
 		Initialize(iWidth, iHeight);
 		
-		#ifdef _OPENMP_AVS
+		#ifdef AGRESSIVE_OPENMP
 			#pragma omp parallel for
 		#endif
 		for(int y = 0; y < iHeight; ++y) for(int x = 0; x < iWidth; ++x){
@@ -512,7 +518,7 @@ UINT CVsdImage::Resize(int iWidth, int iHeight){
 			
 			if(iWidth > OldImg.m_iWidth){
 				// x 拡大
-				#ifdef _OPENMP_AVS
+				#ifdef AGRESSIVE_OPENMP
 					#pragma omp parallel for
 				#endif
 				for(int y = 0; y < OldImg.m_iHeight; ++y) for(int x = 0; x < iWidth; ++x){
@@ -525,7 +531,7 @@ UINT CVsdImage::Resize(int iWidth, int iHeight){
 				}
 			}else{
 				// x 縮小
-				#ifdef _OPENMP_AVS
+				#ifdef AGRESSIVE_OPENMP
 					#pragma omp parallel for
 				#endif
 				for(int y = 0; y < OldImg.m_iHeight; ++y) for(int x = 0; x < iWidth; ++x){
@@ -550,7 +556,7 @@ UINT CVsdImage::Resize(int iWidth, int iHeight){
 			
 			if(iHeight > OldImg.m_iHeight){
 				// y 拡大
-				#ifdef _OPENMP_AVS
+				#ifdef AGRESSIVE_OPENMP
 					#pragma omp parallel for
 				#endif
 				for(int y = 0; y < iHeight; ++y) for(int x = 0; x < iWidth; ++x){
@@ -563,7 +569,7 @@ UINT CVsdImage::Resize(int iWidth, int iHeight){
 				}
 			}else{
 				// y 縮小
-				#ifdef _OPENMP_AVS
+				#ifdef AGRESSIVE_OPENMP
 					#pragma omp parallel for
 				#endif
 				for(int y = 0; y < iHeight; ++y) for(int x = 0; x < iWidth; ++x){
@@ -593,7 +599,7 @@ UINT CVsdImage::Rotate(int cx, int cy, double dAngle){
 	double dSin = sin(dAngle * ToRAD);
 	double dCos = cos(dAngle * ToRAD);
 	
-	#ifdef _OPENMP_AVS
+	#ifdef AGRESSIVE_OPENMP
 		#pragma omp parallel for
 	#endif
 	for(int y = 0; y < m_iHeight; ++y) for(int x = 0; x < m_iWidth; ++x){
@@ -773,7 +779,7 @@ void CVsdImage::DrawRect(
 		Sort2(y1, y2);
 		Clip(x1, y1, x2, y2);
 		
-		#ifdef _OPENMP_AVS
+		#ifdef AGRESSIVE_OPENMP
 			#pragma omp parallel for
 		#endif
 		for(y = y1; y <= y2; ++y){
@@ -1009,6 +1015,9 @@ int CVsdImage::DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, CPixel yc){
 	}else if(!Font.IsNoAntialias()){
 		int iBmpW = (FontGlyph.iW + 3) & ~3;
 		
+		#ifdef AGRESSIVE_OPENMP
+			#pragma omp parallel for
+		#endif
 		for(int j = 0; j < FontGlyph.iH; ++j) for(int i = 0; i < FontGlyph.iW; ++i){
 			int iDensity = FontGlyph.buf[iBmpW * j + i];	// 0～64
 			
@@ -1024,6 +1033,9 @@ int CVsdImage::DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, CPixel yc){
 		int iBmpW = ((FontGlyph.iW + 31) & ~31) / 8;
 		
 		UINT uBitmap;
+		#ifdef AGRESSIVE_OPENMP
+			#pragma omp parallel for
+		#endif
 		for(int j = 0; j < FontGlyph.iH; ++j) for(int i = 0; i < FontGlyph.iW; ++i){
 			if((i & 0x7) == 0) uBitmap = FontGlyph.buf[iBmpW * j + (i >> 3)];
 			
@@ -1112,7 +1124,7 @@ inline void CVsdImage::InitPolyFillData(void){
 }
 
 inline void CVsdImage::FillPolygon(CPixel yc){
-	#ifdef _OPENMP_AVS
+	#ifdef AGRESSIVE_OPENMP
 		#pragma omp parallel for
 	#endif
 	for(int y = m_iPolyFillMinY; y <= m_iPolyFillMaxY; ++y){
@@ -1345,14 +1357,14 @@ void CVsdImage::PutImage(
 	if(GetHeight() < y + iImgH) iImgH = GetHeight() - y;
 	iy_ed = iy_st + iImgH;
 	
-	PutImage0C(x, y, img, ix_st, iy_st, ix_ed, iy_ed);
+	PutImageForEachTile(x, y, img, ix_st, iy_st, ix_ed, iy_ed);
 }
 
 /////////////////////////////////////////////////////////////////////////////
 // 座標，width 等補正後
 //   *ed はその座標を含まない
 
-void CVsdImage::PutImage0C(
+void CVsdImage::PutImageForEachTile(
 	int x, int y, CVsdImage &img,
 	int ix_st, int iy_st, int ix_ed, int iy_ed
 ){
@@ -1367,6 +1379,10 @@ void CVsdImage::PutImage0C(
 	const int numTileCols = tx_ed - tx_st + 1;
 	const int totalTiles = numTileRows * numTileCols;
 	if(totalTiles <= 0) return;
+
+	#ifdef AGRESSIVE_OPENMP
+		#pragma omp parallel for schedule(dynamic, 1)
+	#endif
 
 	for(int t = 0; t < totalTiles; ++t){
 		const int ty = ty_st + (t / numTileCols);
