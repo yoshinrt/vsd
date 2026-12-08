@@ -117,17 +117,19 @@ class CVsdImage {
 	);
 	
 	void DrawLine1(double x1, double y1, double x2, double y2, CPixel yc, UINT uPattern = 0xFFFFFFFF);
+	void DrawLine1AA(double x1, double y1, double x2, double y2, CPixel yc);
+	
 	void DrawLine(		// !js_func
 		double x1, double y1, double x2, double y2,
 		CPixel yc,
 		double width,		// !default:1
 		UINT uPattern = 0xFFFFFFFF	// !default:0xFFFFFFFF
 	);
+	
 	void DrawLineAA(		// !js_func
 		double x1, double y1, double x2, double y2,
 		CPixel yc,
-		double width,		// !default:1
-		UINT uPattern = 0xFFFFFFFF	// !default:0xFFFFFFFF
+		double width = 1		// !default:1
 	);
 	
 	void DrawRect(	// !js_func

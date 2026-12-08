@@ -51,7 +51,7 @@ inline bool JS_IsArray(JSContext*, JSValueConst val) {
 	#ifdef AVS_PLUGIN
 	#endif
 	
-	#define AGRESSIVE_OPENMP
+	//#define AGRESSIVE_OPENMP
 #endif
 
 inline constexpr double	LOG_FREQ	= 16.0;

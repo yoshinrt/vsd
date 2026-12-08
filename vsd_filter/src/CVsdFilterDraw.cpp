@@ -81,16 +81,16 @@ void CVsdFilter::DrawGraphSub(
 		
 		int iPosY = y2 - (int)((dVal - Data.GetMin()) * iHeight / (Data.GetMax() - Data.GetMin()));
 		if(iPrevY != INVALID_INT)
-			DrawLine1(x1 + x - GRAPH_STEP, iPrevY, x1 + x, iPosY, yc);
+			DrawLine(x1 + x - GRAPH_STEP, iPrevY, x1 + x, iPosY, yc, 1);
 		
 		iPrevY = iPosY;
 		
 		if(x == iWidth / 2){
 			int x = x1 + iWidth / 2;
-			DrawLine1(
+			DrawLine(
 				x, iPosY,
 				x + 10, iPosY - 10,
-				yc
+				yc, 1
 			);
 			
 			swprintf(wszBuf, sizeof(wszBuf) / sizeof(*wszBuf), wszFormat, dVal);

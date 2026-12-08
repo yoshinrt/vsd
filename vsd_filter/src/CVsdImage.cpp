@@ -660,16 +660,13 @@ void CVsdImage::FillLineC(int x1, int y1, int x2, CPixel yc){
 /*** DrawLine ***************************************************************/
 
 void CVsdImage::DrawLine1(double x1, double y1, double x2, double y2, CPixel yc, UINT uPattern){
-	
-	int i;
-	
 	int ix1 = ToInt(x1);
 	int iy1 = ToInt(y1);
 	int ix2 = ToInt(x2);
 	int iy2 = ToInt(y2);
-	
+
 	if(IsClipped(ix1, iy1, ix2, iy2)) return;
-	
+
 	if(iy1 == iy2 && uPattern == -1){
 		if(!IsClipped(ix1, iy1, ix2) && yc.alfa < 255){
 			Sort2(ix1, ix2);
@@ -678,94 +675,107 @@ void CVsdImage::DrawLine1(double x1, double y1, double x2, double y2, CPixel yc,
 		}
 		return;
 	}
-	
-	int	iXdiff = std::abs(ix1 - ix2) + 1;
+
+	int iXdiff = std::abs(ix1 - ix2) + 1;
 	int iYdiff = std::abs(iy1 - iy2) + 1;
-	
+
 	int iXsign = (ix2 > ix1) ? 1 : -1;
 	int iYsign = (iy2 > iy1) ? 1 : -1;
-	
-	/* 傾きが1より小さい場合 */
-	if(iXdiff > iYdiff){
-		int E = iYdiff - 2 * iXdiff;
-		for(i = 0; i < iXdiff; i++){
-			
-			if(uPattern == 0xFFFFFFFF || uPattern & (1 << (ix1 & 0x1F))){
-				PutPixel(ix1, iy1, yc);
-			}
-			
-			ix1 += iXsign;
-			E += 2 * iYdiff;
-			if(E > 0){
-				iy1 += iYsign;
-				E -= 2 * iXdiff;
-			}
+
+	bool bSwap = (iYdiff > iXdiff);
+	if(bSwap){
+		std::swap(ix1, iy1);
+		std::swap(iXdiff, iYdiff);
+		std::swap(iXsign, iYsign);
+	}
+
+	int E = iYdiff - 2 * iXdiff;
+	for(int i = 0; i < iXdiff; ++i){
+		int px = bSwap ? iy1 : ix1;
+		int py = bSwap ? ix1 : iy1;
+		int patCoord = bSwap ? py : px;
+
+		if(uPattern == 0xFFFFFFFF || (uPattern & (1 << (patCoord & 0x1F)))){
+			PutPixel(px, py, yc);
 		}
-	/* 傾きが1以上の場合 */
-	}else{
-		int E = iXdiff - 2 * iYdiff;
-		for(i = 0; i < iYdiff; i++){
-			
-			if(
-				uPattern == 0xFFFFFFFF ||
-				uPattern & (1 << (iy1 & 0x1F))
-			) PutPixel(ix1, iy1, yc);
-			
+
+		ix1 += iXsign;
+		E += 2 * iYdiff;
+		if(E > 0){
 			iy1 += iYsign;
-			E += 2 * iXdiff;
-			if(E > 0){
-				ix1 += iXsign;
-				E -= 2 * iYdiff;
-			}
+			E -= 2 * iXdiff;
 		}
 	}
 }
 
-void CVsdImage::DrawLineAA(double x1, double y1, double x2, double y2, CPixel yc, double width, UINT uPattern){
-	if(width < 1) width = 1;
+void CVsdImage::DrawLine1AA(double x0, double y0, double x1, double y1, CPixel yc){
+	double dx = x1 - x0;
+	double dy = y1 - y0;
 	
-	if(width == 1){
-		DrawLine1(x1, y1, x2, y2, yc, uPattern);
-	}else if(uPattern != 0xFFFFFFFF){
-		for(int y = 0; y < width; ++y) for(int x = 0; x < width; ++x){
-			DrawLine1(
-				x1 + x - width / 2, y1 + y - width / 2,
-				x2 + x - width / 2, y2 + y - width / 2,
-				yc, uPattern
-			);
-		}
-	}else if(x1 == x2){
-		int ix1 = ToInt(x1 - width / 2);
-		DrawRect(
-			ix1, ToInt(y1),
-			ix1 + ToInt(width) - 1, ToInt(y2),
-			yc, IMG_FILL
-		);
-	}else if(y1 == y2){
-		int iy1 = ToInt(y1 - width / 2);
-		DrawRect(
-			ToInt(x1), iy1,
-			ToInt(x2), iy1 + ToInt(width) - 1,
-			yc, IMG_FILL
-		);
-	}else{
-		Edge EdgeList[4];
-		
-		double dx = x2 - x1;
-		double dy = y2 - y1;
-		double scale = width / 2 / sqrt(dx * dx + dy * dy);
-		
-		EdgeList[0].dx = x1 + dy * scale; EdgeList[0].dy = y1 - dx * scale;
-		EdgeList[1].dx = x1 - dy * scale; EdgeList[1].dy = y1 + dx * scale;
-		EdgeList[2].dx = x2 - dy * scale; EdgeList[2].dy = y2 + dx * scale;
-		EdgeList[3].dx = x2 + dy * scale; EdgeList[3].dy = y2 - dx * scale;
-		
-		DrawPolygonFast(4, EdgeList, yc);
+	bool swap = false;
+	
+	// 傾きを 1以下にして，x軸方向に走査する
+	if(std::abs(dy) > std::abs(dx)){
+		swap = true;
+		std::swap(x0, y0);
+		std::swap(x1, y1);
+		std::swap(dx, dy);
 	}
-}
 
-void CVsdImage::DrawLine(double x0, double y0, double x1, double y1, CPixel yc, double width, UINT uPattern){
+	// x 増加方向にする
+	if(x0 > x1){
+		std::swap(x0, x1);
+		std::swap(y0, y1);
+	}
+
+	int ix0 = (int)std::ceil(x0);
+	int ix1 = (int)std::floor(x1);
+
+	double a	= (y1 - y0) / (x1 - x0);
+	double y	= y0 + a * (ix0 - x0);
+	int iy		= (int)std::floor(y);
+	double e	= y - iy;
+	
+	for(int i = ix0; i <= ix1; ++i){
+		int ialfa = (int)std::floor(e * 256);
+		
+		int xx, yy;	// swap を戻した座標
+		if(swap){
+			xx = iy; yy = i;
+		}else{
+			xx = i; yy = iy;
+		}
+		
+		// (x, y) が塗りつぷし範囲でなければ pixel を置く
+		if(!(m_PolyFillData[yy].fLeft <= xx && xx <= m_PolyFillData[yy].fRight)){
+			CPixel yc0 = CPixel::Blend<256>(yc, 256 - ialfa);
+			PutPixel(xx, yy, yc0);
+		}
+
+		// (x, y + 1) が塗りつぷし範囲でなければ pixel を置く
+		if(swap) ++xx; else ++yy;
+		if(!(m_PolyFillData[yy].fLeft <= xx && xx <= m_PolyFillData[yy].fRight)){
+			CPixel yc0 = CPixel::Blend<256>(yc, ialfa);
+			PutPixel(xx, yy, yc0);
+		}
+
+		e += a;
+		if(e >= 1){
+			++iy;
+			e -= 1;
+		}else if(e <= 0){
+			--iy;
+			e += 1;
+		}
+	}
+};
+
+void CVsdImage::DrawLineAA(double x0, double y0, double x1, double y1, CPixel yc, double width){
 	if(width <= 0) return;
+	if(width == 1){
+		DrawLine1AA(x0, y0, x1, y1, yc);
+		return;
+	}
 	
 	double diffx = x1 - x0;
 	double diffy = y1 - y0;
@@ -838,74 +848,34 @@ void CVsdImage::DrawLine(double x0, double y0, double x1, double y1, CPixel yc, 
 	ComputeFillArea(x1, y1, x3, y3);
 	ComputeFillArea(x2, y2, x3, y3);
 
-	auto DrawLine1AA =  [this](double x0, double y0, double x1, double y1, CPixel yc){
-		double dx = x1 - x0;
-		double dy = y1 - y0;
-		
-		bool swap = false;
-		
-		// 傾きを 1以下にして，x軸方向に走査する
-		if(std::abs(dy) > std::abs(dx)){
-			swap = true;
-			std::swap(x0, y0);
-			std::swap(x1, y1);
-			std::swap(dx, dy);
-		}
-
-		// x 増加方向にする
-		if(x0 > x1){
-			std::swap(x0, x1);
-			std::swap(y0, y1);
-		}
-
-		int ix0 = (int)std::ceil(x0);
-		int ix1 = (int)std::floor(x1);
-
-		double a	= (y1 - y0) / (x1 - x0);
-		double y	= y0 + a * (ix0 - x0);
-		int iy		= (int)std::floor(y);
-		double e	= y - iy;
-		
-		for(int i = ix0; i <= ix1; ++i){
-			int ialfa = (int)std::floor(e * 256);
-			
-			int xx, yy;	// swap を戻した座標
-			if(swap){
-				xx = iy; yy = i;
-			}else{
-				xx = i; yy = iy;
-			}
-			
-			// (x, y) が塗りつぷし範囲でなければ pixel を置く
-			if(!(m_PolyFillData[yy].fLeft <= xx && xx <= m_PolyFillData[yy].fRight)){
-				CPixel yc0 = CPixel::Blend<256>(yc, 256 - ialfa);
-				PutPixel(xx, yy, yc0);
-			}
-
-			// (x, y + 1) が塗りつぷし範囲でなければ pixel を置く
-			if(swap) ++xx; else ++yy;
-			if(!(m_PolyFillData[yy].fLeft <= xx && xx <= m_PolyFillData[yy].fRight)){
-				CPixel yc0 = CPixel::Blend<256>(yc, ialfa);
-				PutPixel(xx, yy, yc0);
-			}
-
-			e += a;
-			if(e >= 1){
-				++iy;
-				e -= 1;
-			}else if(e <= 0){
-				--iy;
-				e += 1;
-			}
-		}
-	};
-	
 	DrawLine1AA(x0, y0, x1, y1, yc);
 	DrawLine1AA(x0, y0, x2, y2, yc);
 	DrawLine1AA(x1, y1, x3, y3, yc);
 	DrawLine1AA(x2, y2, x3, y3, yc);
 	
 	FillPolygon(yc);
+}
+
+void CVsdImage::DrawLine(double x1, double y1, double x2, double y2, CPixel yc, double width, UINT uPattern) {
+	if (width < 1) width = 1;
+
+	if (uPattern != 0xFFFFFFFF) {
+		if (width == 1) {
+			DrawLine1(x1, y1, x2, y2, yc, uPattern);
+		}
+		else {
+			for (int y = 0; y < width; ++y) for (int x = 0; x < width; ++x) {
+				DrawLine1(
+					x1 + x - width / 2, y1 + y - width / 2,
+					x2 + x - width / 2, y2 + y - width / 2,
+					yc, uPattern
+				);
+			}
+		}
+	}
+	else {
+		DrawLineAA(x1, y1, x2, y2, yc, width);
+	}
 }
 
 /*** DrawRect ***************************************************************/
