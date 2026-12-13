@@ -760,7 +760,7 @@ int CVsdLog::ReadLog(LPCWSTR wszFileName, LPCWSTR wszReaderFunc, std::unique_ptr
 		AddStopRecord(iCnt,     GetTime(iCnt - 1) + TIME_STOP_MARGIN);
 		AddStopRecord(iCnt + 1, WATCHDOG_TIME);
 		
-		#define DUMP_LOG
+		//#define DUMP_LOG
 		#if defined DEBUG && defined DUMP_LOG
 			Dump("C:\\Users\\yoshi\\Documents\\develop\\vsd\\vsd_filter\\z_gpslog_raw.txt");
 		#endif

@@ -232,12 +232,8 @@ class CLogVariant : public CLog {
 	T	m_Max;
 	
 	// 最大・最小設定ヘルパ
-	void SetMax(UCHAR	&v){v = UCHAR_MAX;}	void SetMin(UCHAR	&v){v = 0;}
-	void SetMax(USHORT	&v){v = USHRT_MAX;}	void SetMin(USHORT	&v){v = 0;}
-	void SetMax(short	&v){v = SHRT_MAX;}	void SetMin(short	&v){v = SHRT_MIN;}
-	void SetMax(UINT	&v){v = UINT_MAX;}	void SetMin(UINT	&v){v = 0;}
-	void SetMax(int		&v){v = INT_MAX;}	void SetMin(int		&v){v = INT_MIN;}
-	void SetMax(float	&v){v = FLT_MAX;}	void SetMin(float	&v){v = -FLT_MAX;}
+	void SetMax(T &v){v = std::numeric_limits<T>::max();}
+	void SetMin(T &v){v = std::numeric_limits<T>::lowest();}
 	
 	// 内部形式変換
 	T Scaled(double d){return (T)(d * Scale);}
@@ -245,11 +241,11 @@ class CLogVariant : public CLog {
 };
 
 typedef CLogVariant<float>				CLogFloat;
-typedef CLogVariant<short,	4096>		CLogShort4096;
+typedef CLogVariant<short,	4096>		CLogShortQ12;
 typedef CLogVariant<USHORT,	64>			CLogUShort64;
 typedef CLogVariant<USHORT,	128>		CLogUShort128;
 typedef CLogVariant<USHORT>				CLogUShort;
-typedef CLogVariant<UINT,	1024>		CLogUInt1024;
+typedef CLogVariant<UINT,	1024>		CLogUIntQ10;
 typedef CLogVariant<int,	1 << 23>	CLogIntQ23;
 
 class CLogInt : public CLogVariant<int> {
