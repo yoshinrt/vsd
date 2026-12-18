@@ -240,6 +240,13 @@ class CLogVariant : public CLog {
 	double UnScaled(T v){return (double)v / Scale;}
 };
 
+typedef CLogVariant<int8_t>				CLogInt8;
+typedef CLogVariant<int16_t>			CLogInt16;
+typedef CLogVariant<int32_t>			CLogInt32;
+typedef CLogVariant<uint8_t>			CLogUInt8;
+typedef CLogVariant<uint16_t>			CLogUInt16;
+typedef CLogVariant<uint32_t>			CLogUInt32;
+typedef CLogVariant<double>				CLogDouble;
 typedef CLogVariant<float>				CLogFloat;
 typedef CLogVariant<short,	4096>		CLogShortQ12;
 typedef CLogVariant<USHORT,	64>			CLogUShort64;
@@ -374,7 +381,7 @@ class CVsdLog {
 	
 	// element 生成
 	
-	CLog *GenerateElement(const std::string& u8strKey, size_t size = 0);
+	CLog *GenerateElement(const std::string& u8strKey, size_t size = 0, const std::string& type = "");
 	
 	// レコードコピー
 	void CopyRecord(int iTo, int iFrom);

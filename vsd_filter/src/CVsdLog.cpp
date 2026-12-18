@@ -130,7 +130,7 @@ void CVsdLog::Dump(const char *szFileName){
 
 /*** key 生成 ***************************************************************/
 
-CLog *CVsdLog::GenerateElement(const std::string& u8strKey, size_t size){
+CLog *CVsdLog::GenerateElement(const std::string& u8strKey, size_t size, const std::string& type){
 	auto* pLog = GetLog(u8strKey);
 	if(pLog) return pLog;
 	
@@ -143,7 +143,14 @@ CLog *CVsdLog::GenerateElement(const std::string& u8strKey, size_t size){
 		else if(u8strKey == #name) { upLog = std::make_unique<type>(this, size); m_pLog##name = static_cast<type *>(upLog.get()); }
 	#include "def_log.h"
 	else{
-		upLog = std::make_unique<CLogFloat>(this, size);
+		if     (type == "int8"  ) upLog = std::make_unique<CLogInt8  >(this, size);
+		else if(type == "int16" ) upLog = std::make_unique<CLogInt16 >(this, size);
+		else if(type == "int32" ) upLog = std::make_unique<CLogInt32 >(this, size);
+		else if(type == "uint8" ) upLog = std::make_unique<CLogUInt8 >(this, size);
+		else if(type == "uint16") upLog = std::make_unique<CLogUInt16>(this, size);
+		else if(type == "uint32") upLog = std::make_unique<CLogUInt32>(this, size);
+		else if(type == "double") upLog = std::make_unique<CLogDouble>(this, size);
+		else upLog = std::make_unique<CLogFloat>(this, size);
 	}
 	
 	CLog *pRaw = upLog.get();
@@ -537,7 +544,16 @@ int CVsdLog::ReadLog(LPCWSTR wszFileName, LPCWSTR wszReaderFunc, std::unique_ptr
 				}
 				
 				// u8strKey で vector 作成
-				CArrays.push_back(GenerateElement(u8strKey));
+				std::string logType;
+				qjsb::Value jsType(ctx, JS_GetPropertyStr(ctx, JsArr.get(), "type"));
+				if(JS_IsString(jsType.get())){
+					const char* strType = JS_ToCString(ctx, jsType.get());
+					if(strType){
+						logType = strType;
+						JS_FreeCString(ctx, strType);
+					}
+				}
+				CArrays.push_back(GenerateElement(u8strKey, 0, logType));
 				
 				Skip:
 				// JS の property 名解決後の Array の vector を作る
