@@ -2,7 +2,7 @@
 	#define DEF_LOG_T(name, type)	DEF_LOG(name)
 #endif
 
-DEF_LOG_T(Time,			CLogInt)
+DEF_LOG_T(Time,			CLogTime)
 DEF_LOG(Speed)
 DEF_LOG_T(Tacho,		CLogUShort)
 DEF_LOG_T(Distance,		CLogUIntQ10)

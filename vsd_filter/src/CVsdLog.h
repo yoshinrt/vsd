@@ -255,10 +255,10 @@ typedef CLogVariant<USHORT>				CLogUShort;
 typedef CLogVariant<UINT,	1024>		CLogUIntQ10;
 typedef CLogVariant<int,	1 << 23>	CLogIntQ23;
 
-class CLogInt : public CLogVariant<int> {
+class CLogTime : public CLogVariant<int> {
   public:
 
-	CLogInt(CVsdLog* pParent, size_t size = 0) : CLogVariant<int>(pParent, size) {}
+	CLogTime(CVsdLog* pParent, size_t size = 0) : CLogVariant<int>(pParent, size) {}
 	int GetIntRaw(int iIndex){return m_Log[iIndex];}
 	int GetInt(double dIndex){
 		double alfa = dIndex - (UINT)dIndex;

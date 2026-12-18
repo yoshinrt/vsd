@@ -142,16 +142,14 @@ CLog *CVsdLog::GenerateElement(const std::string& u8strKey, size_t size, const s
 	#define DEF_LOG_T(name, type)	\
 		else if(u8strKey == #name) { upLog = std::make_unique<type>(this, size); m_pLog##name = static_cast<type *>(upLog.get()); }
 	#include "def_log.h"
-	else{
-		if     (type == "int8"  ) upLog = std::make_unique<CLogInt8  >(this, size);
-		else if(type == "int16" ) upLog = std::make_unique<CLogInt16 >(this, size);
-		else if(type == "int32" ) upLog = std::make_unique<CLogInt32 >(this, size);
-		else if(type == "uint8" ) upLog = std::make_unique<CLogUInt8 >(this, size);
-		else if(type == "uint16") upLog = std::make_unique<CLogUInt16>(this, size);
-		else if(type == "uint32") upLog = std::make_unique<CLogUInt32>(this, size);
-		else if(type == "double") upLog = std::make_unique<CLogDouble>(this, size);
-		else upLog = std::make_unique<CLogFloat>(this, size);
-	}
+	else if(type == "int8"  ) upLog = std::make_unique<CLogInt8  >(this, size);
+	else if(type == "int16" ) upLog = std::make_unique<CLogInt16 >(this, size);
+	else if(type == "int32" ) upLog = std::make_unique<CLogInt32 >(this, size);
+	else if(type == "uint8" ) upLog = std::make_unique<CLogUInt8 >(this, size);
+	else if(type == "uint16") upLog = std::make_unique<CLogUInt16>(this, size);
+	else if(type == "uint32") upLog = std::make_unique<CLogUInt32>(this, size);
+	else if(type == "float" ) upLog = std::make_unique<CLogFloat >(this, size);
+	else					  upLog = std::make_unique<CLogDouble>(this, size);
 	
 	CLog *pRaw = upLog.get();
 	m_Logs[u8strKey] = std::move(upLog);
@@ -469,6 +467,15 @@ static double JsArrayGetNumber(JSContext* ctx, const qjsb::Value& arr, uint32_t 
 	return v;
 }
 
+static double JsArrayGetMiddleNumber(
+	JSContext* ctx,
+	const qjsb::Value& arr
+) {
+	const uint32_t length = JsArrayLength(ctx, arr);
+	if (length == 0) return NaN;
+	return JsArrayGetNumber(ctx, arr, length / 2);
+}
+
 /*** ログリード *************************************************************/
 
 int CVsdLog::ReadLog(LPCWSTR wszFileName, LPCWSTR wszReaderFunc, std::unique_ptr<CLapLog> &pLapLog){
@@ -530,32 +537,31 @@ int CVsdLog::ReadLog(LPCWSTR wszFileName, LPCWSTR wszReaderFunc, std::unique_ptr
 					continue;
 				}
 
-				if     (!strcmp(u8strKey, "Time"		)) uIdxTime			= uIdx;
-				else if(!strcmp(u8strKey, "Distance"	)) uIdxDistance		= uIdx;
-				else if(!strcmp(u8strKey, "Direction"	)) uIdxDirection	= uIdx;
-				else if(!strcmp(u8strKey, "Speed"		)) uIdxSpeed		= uIdx;
-				else if(!strcmp(u8strKey, "Tacho"		)) uIdxTacho		= uIdx;
-				else if(!strcmp(u8strKey, "Longitude"	)) uIdxLong			= uIdx;
-				else if(!strcmp(u8strKey, "Latitude"	)) uIdxLati			= uIdx;
-				else if(!strcmp(u8strKey, "LapTime")){
+				if(!strcmp(u8strKey, "LapTime")){
 					uIdxLapTime	= uIdx;
 					CArrays.push_back(nullptr);
-					goto Skip;	// LapTime は CVsdLog には積まない
-				}
-				
-				// u8strKey で vector 作成
-				std::string logType;
-				qjsb::Value jsType(ctx, JS_GetPropertyStr(ctx, JsArr.get(), "type"));
-				if(JS_IsString(jsType.get())){
-					const char* strType = JS_ToCString(ctx, jsType.get());
-					if(strType){
-						logType = strType;
-						JS_FreeCString(ctx, strType);
+				}else{
+					if     (!strcmp(u8strKey, "Time"		)) uIdxTime			= uIdx;
+					else if(!strcmp(u8strKey, "Distance"	)) uIdxDistance		= uIdx;
+					else if(!strcmp(u8strKey, "Direction"	)) uIdxDirection	= uIdx;
+					else if(!strcmp(u8strKey, "Speed"		)) uIdxSpeed		= uIdx;
+					else if(!strcmp(u8strKey, "Tacho"		)) uIdxTacho		= uIdx;
+					else if(!strcmp(u8strKey, "Longitude"	)) uIdxLong			= uIdx;
+					else if(!strcmp(u8strKey, "Latitude"	)) uIdxLati			= uIdx;
+					
+					// u8strKey で vector 作成
+					std::string logType;
+					qjsb::Value jsType(ctx, JS_GetPropertyStr(ctx, JsArr.get(), "type"));
+					if(JS_IsString(jsType.get())){
+						const char* strType = JS_ToCString(ctx, jsType.get());
+						if(strType){
+							logType = strType;
+							JS_FreeCString(ctx, strType);
+						}
 					}
+					CArrays.push_back(GenerateElement(u8strKey, 0, logType));
 				}
-				CArrays.push_back(GenerateElement(u8strKey, 0, logType));
 				
-				Skip:
 				// JS の property 名解決後の Array の vector を作る
 				JSArrays.push_back(std::move(JsArr));
 				
@@ -581,8 +587,8 @@ int CVsdLog::ReadLog(LPCWSTR wszFileName, LPCWSTR wszReaderFunc, std::unique_ptr
 				double	dLong0;
 				double	dLati0;
 				
-				dLong0 = JsArrayGetNumber(ctx, JSArrays[uIdxLong], 0);
-				dLati0 = JsArrayGetNumber(ctx, JSArrays[uIdxLati], 0);
+				dLong0 = JsArrayGetMiddleNumber(ctx, JSArrays[uIdxLong]);
+				dLati0 = JsArrayGetMiddleNumber(ctx, JSArrays[uIdxLati]);
 				
 				m_dLong2Meter =  GPSLogGetLength(dLong0, dLati0, dLong0 + 1.0 / 3600, dLati0) * 3600;
 				m_dLati2Meter = -GPSLogGetLength(dLong0, dLati0, dLong0, dLati0 + 1.0 / 3600) * 3600;
