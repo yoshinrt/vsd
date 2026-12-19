@@ -747,14 +747,20 @@ void CVsdImage::DrawLine1AA(double x0, double y0, double x1, double y1, CPixel y
 		}
 		
 		// (x, y) が塗りつぷし範囲でなければ pixel を置く
-		if(!(m_PolyFillData[yy].fLeft <= xx && xx <= m_PolyFillData[yy].fRight)){
+		if(
+			0 <= yy && yy < m_iHeight &&
+			!(m_PolyFillData[yy].fLeft <= xx && xx <= m_PolyFillData[yy].fRight)
+		){
 			CPixel yc0 = CPixel::Blend<256>(yc, 256 - ialfa);
 			PutPixel(xx, yy, yc0);
 		}
 
 		// (x, y + 1) が塗りつぷし範囲でなければ pixel を置く
 		if(swap) ++xx; else ++yy;
-		if(!(m_PolyFillData[yy].fLeft <= xx && xx <= m_PolyFillData[yy].fRight)){
+		if(
+			0 <= yy && yy < m_iHeight &&
+			!(m_PolyFillData[yy].fLeft <= xx && xx <= m_PolyFillData[yy].fRight)
+		){
 			CPixel yc0 = CPixel::Blend<256>(yc, ialfa);
 			PutPixel(xx, yy, yc0);
 		}
@@ -825,13 +831,13 @@ void CVsdImage::DrawLineAA(double x0, double y0, double x1, double y1, CPixel yc
 	assert(x2 >= x0 && x2 >= x1 && x2 >= x3);
 	
 	// fill box 生成
-	m_iPolyFillMinY = (int)std::ceil(y0);
-	m_iPolyFillMaxY = (int)std::floor(y3);
+	m_iPolyFillMinY = (int)std::ceil(y0);  if(m_iPolyFillMinY < 0) m_iPolyFillMinY = 0;
+	m_iPolyFillMaxY = (int)std::floor(y3); if(m_iPolyFillMaxY >= m_iHeight) m_iPolyFillMaxY = m_iHeight - 1;
 
 	auto ComputeFillArea = [&](double x0, double y0, double x1, double y1){
 		if (y0 == y1) return;
-		int iy0 = (int)std::ceil(y0);
-		int iy1 = (int)std::floor(y1);
+		int iy0 = (int)std::ceil(y0);  if (iy0 < 0) iy0 = 0;
+		int iy1 = (int)std::floor(y1); if (iy1 >= m_iHeight) iy1 = m_iHeight - 1;
 
 		double a = (x1 - x0) / (y1 - y0);
 		double x = x0 + a * (iy0 - y0);
