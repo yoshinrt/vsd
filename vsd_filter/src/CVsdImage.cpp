@@ -150,8 +150,8 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 	UINT	result = ERR_OK;
 	Gdiplus::Bitmap*	pBitmap = nullptr;
 	
-	HGLOBAL		hBuffer		= nullptr;
-	void*		pBuffer		= nullptr;
+	std::vector<uint8_t>	vecBuffer;
+	IStream*				pIStream = nullptr;
 	
 	if(
 		wcsncmp(wszFileName, L"http://",  7) == 0 ||
@@ -180,8 +180,9 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 		}
 		
 		// URL で開く
-		HINTERNET	hInternet	= nullptr;
-		HINTERNET	hFile		= nullptr;
+		HINTERNET	hSession	= nullptr;
+		HINTERNET	hConnect	= nullptr;
+		HINTERNET	hRequest	= nullptr;
 		
 		DWORD		dwReadSize;
 		BOOL		bResult;
@@ -191,57 +192,86 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 		#endif
 		
 		do{
-			if(
-				!(
-					(
-						/* WININET初期化 */
-						hInternet = InternetOpen(
-							//"WININET Sample Program",
-							L"Mozilla/5.0 (compatible; MSIE 10.0; Windows NT 6.1; Trident/6.0)",
-							INTERNET_OPEN_TYPE_PRECONFIG,
-							nullptr, nullptr, 0
-						)
-					) && (
-						/* URLのオープン */
-						hFile = InternetOpenUrlW(hInternet, wszFileName, nullptr, 0, 0, 0)
-					)
-				)
-			){
-				#ifdef DEBUG
-					DWORD	dwError = GetLastError();
-					WCHAR	wszBuffer[1024];
-					DWORD	dwBufferLength = 1024;
-					InternetGetLastResponseInfoW(
-						&dwError,
-						wszBuffer,
-						&dwBufferLength
-					);
-				#endif
+			// URL の分解
+			URL_COMPONENTS	urlComp{};
+			WCHAR			wszHost[256]{};
+			WCHAR			wszPath[2048]{};
+			
+			urlComp.dwStructSize		= sizeof(urlComp);
+			urlComp.lpszHostName		= wszHost;
+			urlComp.dwHostNameLength	= _countof(wszHost);
+			urlComp.lpszUrlPath			= wszPath;
+			urlComp.dwUrlPathLength		= _countof(wszPath);
+			
+			if(!WinHttpCrackUrl(wszFileName, 0, 0, &urlComp)){
 				result		= ERR_WININET;
 				m_iStatus	= IMG_STATUS_LOAD_FAILED;
 				break;
 			}
 			
-			// グローバルメモリ確保
-			#define IMG_BUF_SIZE (1024 * 1024)
+			const DWORD dwFlags = (urlComp.nScheme == INTERNET_SCHEME_HTTPS) ? WINHTTP_FLAG_SECURE : 0;
 			
 			if(
 				!(
-					(hBuffer = GlobalAlloc(GMEM_MOVEABLE, IMG_BUF_SIZE)) &&
-					(pBuffer = GlobalLock(hBuffer))
+					(
+						/* WINHTTP初期化 */
+						hSession = WinHttpOpen(
+							L"vsd_filter/1.0 (+https://github.com/yoshinrt/vsd)",
+							WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+							WINHTTP_NO_PROXY_NAME,
+							WINHTTP_NO_PROXY_BYPASS,
+							0
+						)
+					) && (
+						hConnect = WinHttpConnect(hSession, wszHost, urlComp.nPort, 0)
+					) && (
+						hRequest = WinHttpOpenRequest(
+							hConnect, L"GET", wszPath,
+							nullptr, WINHTTP_NO_REFERER,
+							WINHTTP_DEFAULT_ACCEPT_TYPES, dwFlags
+						)
+					) && (
+						WinHttpSendRequest(
+							hRequest,
+							WINHTTP_NO_ADDITIONAL_HEADERS, 0,
+							WINHTTP_NO_REQUEST_DATA, 0, 0, 0
+						)
+					) && (
+						WinHttpReceiveResponse(hRequest, nullptr)
+					)
 				)
 			){
-				result		= ERR_GLOBAL_MEM;
+				result		= ERR_WININET;
 				m_iStatus	= IMG_STATUS_LOAD_FAILED;
 				break;
 			}
 			
-			/* オープンしたURLからデータを(BUF_SIZEバイトずつ)読み込む */
-			UINT	uTotalSize = 0;
+			// Content-Length が取得できれば事前に領域を予約
+			DWORD dwContentLength = 0;
+			DWORD dwLenSize = sizeof(dwContentLength);
+			if(
+				WinHttpQueryHeaders(
+					hRequest,
+					WINHTTP_QUERY_CONTENT_LENGTH | WINHTTP_QUERY_FLAG_NUMBER,
+					WINHTTP_HEADER_NAME_BY_INDEX,
+					&dwContentLength, &dwLenSize, WINHTTP_NO_HEADER_INDEX
+				) &&
+				dwContentLength > 0 &&
+				dwContentLength <= 32 * 1024 * 1024
+			){
+				vecBuffer.reserve(dwContentLength);
+			}
 			
+			/* オープンしたURLからデータを読み込む */
 			do{
-				bResult = InternetReadFile(hFile, (char *)pBuffer + uTotalSize, IMG_BUF_SIZE - uTotalSize, &dwReadSize);
-				uTotalSize += dwReadSize;
+				DWORD dwAvail = 0;
+				bResult = WinHttpQueryDataAvailable(hRequest, &dwAvail);
+				if(!bResult || dwAvail == 0) break;
+				
+				const size_t offset = vecBuffer.size();
+				vecBuffer.resize(offset + dwAvail);
+				bResult = WinHttpReadData(hRequest, vecBuffer.data() + offset, dwAvail, &dwReadSize);
+				vecBuffer.resize(offset + dwReadSize);
 				
 				/* 全て読み込んだらループを抜ける */
 			}while(
@@ -249,17 +279,18 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 				m_iStatus != IMG_STATUS_DESTROYED
 			);
 			
-			IStream* pIStream;
 			if(
 				m_iStatus != IMG_STATUS_DESTROYED &&
-				CreateStreamOnHGlobal(hBuffer, FALSE, &pIStream) == S_OK
+				!vecBuffer.empty() &&
+				(pIStream = SHCreateMemStream(vecBuffer.data(), static_cast<UINT>(vecBuffer.size()))) != nullptr
 			) pBitmap = Gdiplus::Bitmap::FromStream(pIStream);
 			
 		}while(0);
 		
 		/* 後処理 */
-		if(hFile)		InternetCloseHandle(hFile);
-		if(hInternet)	InternetCloseHandle(hInternet);
+		if(hRequest)	WinHttpCloseHandle(hRequest);
+		if(hConnect)	WinHttpCloseHandle(hConnect);
+		if(hSession)	WinHttpCloseHandle(hSession);
 		
 		#ifdef DEBUG
 			DebugMsgD("Async image: get in %dms\n", GetTickCount() - uStartTime);
@@ -319,8 +350,7 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 	}
 	
 	delete pBitmap;
-	if(pBuffer)	GlobalUnlock(hBuffer);
-	if(hBuffer)	GlobalFree(hBuffer);
+	if(pIStream)	pIStream->Release();
 	
 	if(result == ERR_OK) m_iStatus	= IMG_STATUS_LOAD_COMPLETE;
 	return result;

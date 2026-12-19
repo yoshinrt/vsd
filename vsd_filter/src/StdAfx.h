@@ -18,6 +18,7 @@
 #include <math.h>
 #include <mutex>
 #include <numbers>
+#include <shlwapi.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -29,7 +30,7 @@
 #include <time.h>
 #include <vector>
 #include <wincon.h>
-#include <wininet.h>
+#include <winhttp.h>
 
 #include <zlib.h>
 #include <contrib/minizip/unzip.h>
