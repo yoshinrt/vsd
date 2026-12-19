@@ -38,7 +38,10 @@ function ReadTorqueLiteLog( Files ){
 		"Acceleration Sensor(X axis)(g)"	: [ "Gx",			1 ],
 	};
 	
-	return ReadCSV( Files, ParamDef );
+	ret = ReadCSV( Files, ParamDef );
+	if(Log.Tacho !== undefined) Log.Tacho.type = "uint16";
+	if(Log.Accel !== undefined) Log.Tacho.type = "uint8";
+	return ret;
 	
 	function StrToUTC( str ){
 		// 08-9-2012 11:02:36 (JST)

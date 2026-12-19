@@ -30,6 +30,10 @@ function ReadVsdLog( Files ){
 	};
 	
 	var Cnt = ReadVsdSub( Files, ParamDef );
+	
+	if(Log.Tacho !== undefined) Log.Tacho.type = "uint16";
+	if(Log.Accel !== undefined) Log.Tacho.type = "uint8";
+	
 	if( !LapTimeExist ) delete Log.LapTime;
 	if( GpsTime.length == 0 ) return Cnt;
 	
