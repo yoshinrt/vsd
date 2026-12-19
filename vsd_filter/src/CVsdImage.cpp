@@ -47,16 +47,23 @@ CVsdImage::~CVsdImage(){
 
 void CVsdImage::Dispose(){
 	DebugMsgD("delete CVsdImage %X\n", this);
-	m_iStatus	= IMG_STATUS_DESTROYED;
 	
+	m_iStatus.store(IMG_STATUS_DESTROYED, std::memory_order_release);
+	m_uAsyncGen.fetch_add(1, std::memory_order_acq_rel);
+
+	std::shared_ptr<std::atomic<bool>> cancelToken;
+	{
+		std::lock_guard<std::mutex> lock(m_Mutex);
+		cancelToken = m_AsyncCancel;
+		if(cancelToken) cancelToken->store(true, std::memory_order_release);
+	}
+
 	// ASync ロード完了まで待つ
 	{
 		std::unique_lock<std::mutex> lock(m_Mutex);
 		m_CondVar.wait(lock, [this]{ return !m_bLoading; });
 	}
-	
-	m_wstrFileName.clear();
-	m_wstrFileName.clear();
+
 	m_ImgBuf.clear();
 	m_DirtyTiles.clear();
 }
@@ -117,11 +124,9 @@ void CVsdImage::MarkDirty(int x1, int y1, int x2, int y2, int padding){
 void CVsdImage::Clone(const CVsdImage *pOrg){
 	m_iWidth		= pOrg->m_iWidth;
 	m_iHeight		= pOrg->m_iHeight;
-	m_iStatus		= pOrg->m_iStatus;
 	m_iDirtyCols	= pOrg->m_iDirtyCols;
 	m_iDirtyRows	= pOrg->m_iDirtyRows;
 	
-	m_wstrFileName	= pOrg->m_wstrFileName;
 	m_ImgBuf		= pOrg->m_ImgBuf;
 	m_DirtyTiles	= pOrg->m_DirtyTiles;
 	m_PolyFillData	= pOrg->m_PolyFillData;
@@ -130,11 +135,9 @@ void CVsdImage::Clone(const CVsdImage *pOrg){
 void CVsdImage::Swap(CVsdImage *pOrg){
 	std::swap(m_iWidth,			pOrg->m_iWidth);
 	std::swap(m_iHeight,		pOrg->m_iHeight);
-	std::swap(m_iStatus,		pOrg->m_iStatus);
 	std::swap(m_iDirtyCols,		pOrg->m_iDirtyCols);
 	std::swap(m_iDirtyRows,		pOrg->m_iDirtyRows);
 	
-	std::swap(m_wstrFileName,	pOrg->m_wstrFileName);
 	std::swap(m_ImgBuf,			pOrg->m_ImgBuf);
 	std::swap(m_DirtyTiles,		pOrg->m_DirtyTiles);
 	std::swap(m_PolyFillData,	pOrg->m_PolyFillData);
@@ -159,22 +162,42 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 	){
 		if(uFlag & IMG_INET_ASYNC){
 			// 非同期読み込みなのでスレッド起動
+			std::wstring wstrUrl(wszFileName);
+			uint64_t gen = 0;
+			auto cancelToken = std::make_shared<std::atomic<bool>>(false);
 			{
 				std::lock_guard<std::mutex> lock(m_Mutex);
-				m_wstrFileName = wszFileName;
+				if(m_AsyncCancel) m_AsyncCancel->store(true, std::memory_order_release);
+				m_AsyncCancel = cancelToken;
+				gen = m_uAsyncGen.fetch_add(1, std::memory_order_acq_rel) + 1;
 				m_bLoading = true;
+				m_iStatus.store(IMG_STATUS_LOAD_INCOMPLETE, std::memory_order_release);
 			}
-			
-			std::thread LoadThread([this]{
-				Load(m_wstrFileName.c_str());
+
+			std::thread LoadThread([this, url = std::move(wstrUrl), gen, cancelToken]() mutable {
+				UINT loadResult = ERR_OK;
+				if(
+					!cancelToken->load(std::memory_order_acquire) &&
+					m_iStatus.load(std::memory_order_acquire) != IMG_STATUS_DESTROYED
+				){
+					loadResult = Load(url.c_str(), 0);
+				}
 				{
 					std::lock_guard<std::mutex> lock(m_Mutex);
-					m_wstrFileName.clear();
+					if(gen == m_uAsyncGen.load(std::memory_order_acquire)){
+						if(m_iStatus.load(std::memory_order_acquire) != IMG_STATUS_DESTROYED){
+							if(cancelToken->load(std::memory_order_acquire) || loadResult != ERR_OK){
+								m_iStatus.store(IMG_STATUS_LOAD_FAILED, std::memory_order_release);
+							}else{
+								m_iStatus.store(IMG_STATUS_LOAD_COMPLETE, std::memory_order_release);
+							}
+						}
+					}
 					m_bLoading = false;
 				}
 				m_CondVar.notify_all();
 			});
-			
+
 			LoadThread.detach();
 			return result;
 		}

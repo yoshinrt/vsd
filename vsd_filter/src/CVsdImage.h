@@ -332,7 +332,10 @@ class CVsdImage {
 		IMG_STATUS_DESTROYED,
 	};
 	
-	volatile int	m_iStatus	= IMG_STATUS_LOAD_INCOMPLETE;
+	// メンバ変数
+	std::atomic<int> m_iStatus{ IMG_STATUS_LOAD_INCOMPLETE }; // volatile int から置換
+	std::atomic<uint64_t> m_uAsyncGen{ 0 };
+	std::shared_ptr<std::atomic<bool>> m_AsyncCancel;
 	
 	std::vector<CPixel>	m_ImgBuf;
 	int m_iWidth	= 0;
@@ -351,8 +354,6 @@ class CVsdImage {
 	int m_iTextPosX, m_iTextPosY;
 	
   private:
-	std::wstring		m_wstrFileName;
-	
 	std::vector<FillInfo_t> m_PolyFillData;
 	int m_iPolyFillMinY;
 	int m_iPolyFillMaxY;
