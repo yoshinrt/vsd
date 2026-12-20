@@ -48,15 +48,8 @@ CVsdImage::~CVsdImage(){
 void CVsdImage::Dispose(){
 	DebugMsgD("delete CVsdImage %X\n", this);
 	
-	m_iStatus.store(IMG_STATUS_DESTROYED, std::memory_order_release);
-	m_uAsyncGen.fetch_add(1, std::memory_order_acq_rel);
-
-	std::shared_ptr<std::atomic<bool>> cancelToken;
-	{
-		std::lock_guard<std::mutex> lock(m_Mutex);
-		cancelToken = m_AsyncCancel;
-		if(cancelToken) cancelToken->store(true, std::memory_order_release);
-	}
+	m_iStatus.store(CHttpClient::Cancelled, std::memory_order_release);
+	m_HttpClient.Dispose();
 
 	// ASync ロード完了まで待つ
 	{
@@ -155,227 +148,147 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 	
 	std::vector<uint8_t>	vecBuffer;
 	IStream*				pIStream = nullptr;
+
+	auto decodeBitmap = [this](Gdiplus::Bitmap* pBmp) -> UINT {
+		UINT decodeResult = ERR_OK;
+		if(pBmp && pBmp->GetLastStatus() == Gdiplus::Ok){
+			//---- 画像サイズ分の領域確保
+			const UINT width  = pBmp->GetWidth();
+			const UINT height = pBmp->GetHeight();
+			Initialize(width, height);
+			
+			//---- 画像イメージの読み込み（LockBits で先頭ポインタを取得）
+			Gdiplus::Rect rect(0, 0, static_cast<INT>(width), static_cast<INT>(height));
+			Gdiplus::BitmapData bmpData{};
+			if (pBmp->LockBits(&rect, Gdiplus::ImageLockModeRead, PixelFormat32bppARGB, &bmpData) == Gdiplus::Ok) {
+				const auto* scan0 = static_cast<const uint8_t*>(bmpData.Scan0);
+				const int stride  = bmpData.Stride;
+			
+				#ifdef AGRESSIVE_OPENMP
+					#pragma omp parallel for
+				#endif
+				for (int y = 0; y < static_cast<int>(height); ++y) {
+					const auto* row = reinterpret_cast<const uint32_t*>(
+						scan0 + static_cast<ptrdiff_t>(y) * stride
+					);
+					const int dstRowOffset = y * m_iWidth;
+			
+					for (int x = 0; x < static_cast<int>(width); ++x) {
+						// PixelFormat32bppARGB（リトルエンディアン メモリ順: B, G, R, A）
+						const uint32_t argb = row[x];
+						const int b = static_cast<int>(argb & 0xFF);
+						const int g = static_cast<int>((argb >> 8) & 0xFF);
+						const int r = static_cast<int>((argb >> 16) & 0xFF);
+						const int a = static_cast<int>((argb >> 24) & 0xFF);
+			
+						CPixel yc;
+						yc.Set(255 - a, r, g, b);
+						m_ImgBuf[dstRowOffset + x] = yc;
+			
+						if (a) MarkDirty(x, y);
+					}
+				}
+			
+				pBmp->UnlockBits(&bmpData);
+			} else {
+				decodeResult = ERR_CANT_OPEN_FILE;
+			}
+		}else{
+			decodeResult = ERR_CANT_OPEN_FILE;
+		}
+		return decodeResult;
+	};
 	
 	if(
 		wcsncmp(wszFileName, L"http://",  7) == 0 ||
 		wcsncmp(wszFileName, L"https://", 8) == 0
 	){
 		if(uFlag & IMG_INET_ASYNC){
-			// 非同期読み込みなのでスレッド起動
-			std::wstring wstrUrl(wszFileName);
-			uint64_t gen = 0;
-			auto cancelToken = std::make_shared<std::atomic<bool>>(false);
+			// CHttpClient::OpenAsync で非同期読み込み
 			{
 				std::lock_guard<std::mutex> lock(m_Mutex);
-				if(m_AsyncCancel) m_AsyncCancel->store(true, std::memory_order_release);
-				m_AsyncCancel = cancelToken;
-				gen = m_uAsyncGen.fetch_add(1, std::memory_order_acq_rel) + 1;
 				m_bLoading = true;
-				m_iStatus.store(IMG_STATUS_LOAD_INCOMPLETE, std::memory_order_release);
+				m_iStatus.store(CHttpClient::Loading, std::memory_order_release);
 			}
 
-			std::thread LoadThread([this, url = std::move(wstrUrl), gen, cancelToken]() mutable {
-				UINT loadResult = ERR_OK;
+			result = m_HttpClient.OpenAsync(wszFileName, [this, decodeBitmap](UINT httpStatus){
+				UINT loadResult = ERR_WININET;
 				if(
-					!cancelToken->load(std::memory_order_acquire) &&
-					m_iStatus.load(std::memory_order_acquire) != IMG_STATUS_DESTROYED
+					m_iStatus.load(std::memory_order_acquire) != CHttpClient::Cancelled &&
+					httpStatus == CHttpClient::Completed
 				){
-					loadResult = Load(url.c_str(), 0);
+					std::vector<uint8_t> buf = m_HttpClient.GetData();
+					IStream* pStm = nullptr;
+					Gdiplus::Bitmap* pBmp = nullptr;
+					if(!buf.empty() && (pStm = SHCreateMemStream(buf.data(), static_cast<UINT>(buf.size()))) != nullptr){
+						pBmp = Gdiplus::Bitmap::FromStream(pStm);
+					}
+					loadResult = decodeBitmap(pBmp);
+					delete pBmp;
+					if(pStm) pStm->Release();
 				}
 				{
 					std::lock_guard<std::mutex> lock(m_Mutex);
-					if(gen == m_uAsyncGen.load(std::memory_order_acquire)){
-						if(m_iStatus.load(std::memory_order_acquire) != IMG_STATUS_DESTROYED){
-							if(cancelToken->load(std::memory_order_acquire) || loadResult != ERR_OK){
-								m_iStatus.store(IMG_STATUS_LOAD_FAILED, std::memory_order_release);
-							}else{
-								m_iStatus.store(IMG_STATUS_LOAD_COMPLETE, std::memory_order_release);
-							}
+					if(m_iStatus.load(std::memory_order_acquire) != CHttpClient::Cancelled){
+						if(loadResult != ERR_OK){
+							m_iStatus.store(CHttpClient::Failed, std::memory_order_release);
+						}else{
+							m_iStatus.store(CHttpClient::Completed, std::memory_order_release);
 						}
 					}
 					m_bLoading = false;
 				}
 				m_CondVar.notify_all();
 			});
-
-			LoadThread.detach();
+			if(result != ERR_OK){
+				{
+					std::lock_guard<std::mutex> lock(m_Mutex);
+					if(m_iStatus.load(std::memory_order_acquire) != CHttpClient::Cancelled){
+						m_iStatus.store(CHttpClient::Failed, std::memory_order_release);
+					}
+					m_bLoading = false;
+				}
+				m_CondVar.notify_all();
+			}
 			return result;
 		}
 		
-		// URL で開く
-		HINTERNET	hSession	= nullptr;
-		HINTERNET	hConnect	= nullptr;
-		HINTERNET	hRequest	= nullptr;
-		
-		DWORD		dwReadSize;
-		BOOL		bResult;
-		
-		#ifdef DEBUG
-			UINT uStartTime = GetTickCount();
-		#endif
-		
-		do{
-			// URL の分解
-			URL_COMPONENTS	urlComp{};
-			WCHAR			wszHost[256]{};
-			WCHAR			wszPath[2048]{};
-			
-			urlComp.dwStructSize		= sizeof(urlComp);
-			urlComp.lpszHostName		= wszHost;
-			urlComp.dwHostNameLength	= _countof(wszHost);
-			urlComp.lpszUrlPath			= wszPath;
-			urlComp.dwUrlPathLength		= _countof(wszPath);
-			
-			if(!WinHttpCrackUrl(wszFileName, 0, 0, &urlComp)){
-				result		= ERR_WININET;
-				m_iStatus	= IMG_STATUS_LOAD_FAILED;
-				break;
+		// CHttpClient で URL を同期取得
+		result = m_HttpClient.Open(wszFileName, CHttpClient::Sync);
+		if(
+			result != ERR_OK ||
+			m_HttpClient.GetStatus() != CHttpClient::Completed
+		){
+			result = ERR_WININET;
+			if(m_iStatus.load(std::memory_order_acquire) != CHttpClient::Cancelled){
+				m_iStatus.store(CHttpClient::Failed, std::memory_order_release);
 			}
-			
-			const DWORD dwFlags = (urlComp.nScheme == INTERNET_SCHEME_HTTPS) ? WINHTTP_FLAG_SECURE : 0;
-			
-			if(
-				!(
-					(
-						/* WINHTTP初期化 */
-						hSession = WinHttpOpen(
-							L"vsd_filter/1.0 (+https://github.com/yoshinrt/vsd)",
-							WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
-							WINHTTP_NO_PROXY_NAME,
-							WINHTTP_NO_PROXY_BYPASS,
-							0
-						)
-					) && (
-						hConnect = WinHttpConnect(hSession, wszHost, urlComp.nPort, 0)
-					) && (
-						hRequest = WinHttpOpenRequest(
-							hConnect, L"GET", wszPath,
-							nullptr, WINHTTP_NO_REFERER,
-							WINHTTP_DEFAULT_ACCEPT_TYPES, dwFlags
-						)
-					) && (
-						WinHttpSendRequest(
-							hRequest,
-							WINHTTP_NO_ADDITIONAL_HEADERS, 0,
-							WINHTTP_NO_REQUEST_DATA, 0, 0, 0
-						)
-					) && (
-						WinHttpReceiveResponse(hRequest, nullptr)
-					)
-				)
-			){
-				result		= ERR_WININET;
-				m_iStatus	= IMG_STATUS_LOAD_FAILED;
-				break;
-			}
-			
-			// Content-Length が取得できれば事前に領域を予約
-			DWORD dwContentLength = 0;
-			DWORD dwLenSize = sizeof(dwContentLength);
-			if(
-				WinHttpQueryHeaders(
-					hRequest,
-					WINHTTP_QUERY_CONTENT_LENGTH | WINHTTP_QUERY_FLAG_NUMBER,
-					WINHTTP_HEADER_NAME_BY_INDEX,
-					&dwContentLength, &dwLenSize, WINHTTP_NO_HEADER_INDEX
-				) &&
-				dwContentLength > 0 &&
-				dwContentLength <= 32 * 1024 * 1024
-			){
-				vecBuffer.reserve(dwContentLength);
-			}
-			
-			/* オープンしたURLからデータを読み込む */
-			do{
-				DWORD dwAvail = 0;
-				bResult = WinHttpQueryDataAvailable(hRequest, &dwAvail);
-				if(!bResult || dwAvail == 0) break;
-				
-				const size_t offset = vecBuffer.size();
-				vecBuffer.resize(offset + dwAvail);
-				bResult = WinHttpReadData(hRequest, vecBuffer.data() + offset, dwAvail, &dwReadSize);
-				vecBuffer.resize(offset + dwReadSize);
-				
-				/* 全て読み込んだらループを抜ける */
-			}while(
-				!(bResult && (dwReadSize == 0)) &&
-				m_iStatus != IMG_STATUS_DESTROYED
-			);
-			
-			if(
-				m_iStatus != IMG_STATUS_DESTROYED &&
-				!vecBuffer.empty() &&
-				(pIStream = SHCreateMemStream(vecBuffer.data(), static_cast<UINT>(vecBuffer.size()))) != nullptr
-			) pBitmap = Gdiplus::Bitmap::FromStream(pIStream);
-			
-		}while(0);
-		
-		/* 後処理 */
-		if(hRequest)	WinHttpCloseHandle(hRequest);
-		if(hConnect)	WinHttpCloseHandle(hConnect);
-		if(hSession)	WinHttpCloseHandle(hSession);
-		
-		#ifdef DEBUG
-			DebugMsgD("Async image: get in %dms\n", GetTickCount() - uStartTime);
-		#endif
+			return result;
+		}
+
+		vecBuffer = m_HttpClient.GetData();
+		if(
+			m_iStatus.load(std::memory_order_acquire) != CHttpClient::Cancelled &&
+			!vecBuffer.empty() &&
+			(pIStream = SHCreateMemStream(vecBuffer.data(), static_cast<UINT>(vecBuffer.size()))) != nullptr
+		){
+			pBitmap = Gdiplus::Bitmap::FromStream(pIStream);
+		}
 	}else{
 		//--- 画像ファイルを開く
 		//  【対応画像形式】  BMP, JPEG, PNG, GIF, TIFF, WMF, EMF
 		pBitmap = Gdiplus::Bitmap::FromFile(wszFileName);
 	}
 	
-	if(pBitmap && pBitmap->GetLastStatus() == Gdiplus::Ok){
-		//---- 画像サイズ分の領域確保
-		const UINT width  = pBitmap->GetWidth();
-		const UINT height = pBitmap->GetHeight();
-		Initialize(width, height);
-		
-		//---- 画像イメージの読み込み（LockBits で先頭ポインタを取得）
-		Gdiplus::Rect rect(0, 0, static_cast<INT>(width), static_cast<INT>(height));
-		Gdiplus::BitmapData bmpData{};
-		if (pBitmap->LockBits(&rect, Gdiplus::ImageLockModeRead, PixelFormat32bppARGB, &bmpData) == Gdiplus::Ok) {
-			const auto* scan0 = static_cast<const uint8_t*>(bmpData.Scan0);
-			const int stride  = bmpData.Stride;
-		
-			#ifdef AGRESSIVE_OPENMP
-				#pragma omp parallel for
-			#endif
-			for (int y = 0; y < static_cast<int>(height); ++y) {
-				const auto* row = reinterpret_cast<const uint32_t*>(
-					scan0 + static_cast<ptrdiff_t>(y) * stride
-				);
-				const int dstRowOffset = y * m_iWidth;
-		
-				for (int x = 0; x < static_cast<int>(width); ++x) {
-					// PixelFormat32bppARGB（リトルエンディアン メモリ順: B, G, R, A）
-					const uint32_t argb = row[x];
-					const int b = static_cast<int>(argb & 0xFF);
-					const int g = static_cast<int>((argb >> 8) & 0xFF);
-					const int r = static_cast<int>((argb >> 16) & 0xFF);
-					const int a = static_cast<int>((argb >> 24) & 0xFF);
-		
-					CPixel yc;
-					yc.Set(255 - a, r, g, b);
-					m_ImgBuf[dstRowOffset + x] = yc;
-		
-					if (a) MarkDirty(x, y);
-				}
-			}
-		
-			pBitmap->UnlockBits(&bmpData);
-		} else {
-			result    = ERR_CANT_OPEN_FILE;
-			m_iStatus = IMG_STATUS_LOAD_FAILED;
-		}
-	}else{
-		result		= ERR_CANT_OPEN_FILE;
-		m_iStatus	= IMG_STATUS_LOAD_FAILED;
+	result = decodeBitmap(pBitmap);
+	if(result != ERR_OK){
+		m_iStatus = CHttpClient::Failed;
 	}
 	
 	delete pBitmap;
 	if(pIStream)	pIStream->Release();
 	
-	if(result == ERR_OK) m_iStatus	= IMG_STATUS_LOAD_COMPLETE;
+	if(result == ERR_OK) m_iStatus	= CHttpClient::Completed;
 	return result;
 }
 

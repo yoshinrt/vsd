@@ -24,10 +24,13 @@ const LMS_HORIZONTAL	= 0;
 const LMS_VERTICAL		= 1 << 4
 const GRAPH_HTILE		= 1 << 30;
 const GRAPH_VTILE		= 1 << 31;
-const IMG_INET_ASYNC				= 1 << 0;
-const IMG_STATUS_LOAD_COMPLETE		= 0;
-const IMG_STATUS_LOAD_INCOMPLETE	= 1;
-const IMG_STATUS_LOAD_FAILED		= 2;
+
+const HTTP_ASYNC				= 1 << 0;
+const HTTP_STATUS_IDLE			= 0;
+const HTTP_STATUS_LOADING		= 1;
+const HTTP_STATUS_COMPLETED		= 2;
+const HTTP_STATUS_FAILED		= 3;
+const HTTP_STATUS_CANCELLED		= 4;
 
 //****************************************************************************
 
@@ -123,7 +126,7 @@ Vsd.DrawGoogleMaps = function( param ){
 	// 次のマップデータ取得が完了した
 	if(
 		param.MapImgNext !== undefined &&
-		param.MapImgNext.Status == IMG_STATUS_LOAD_COMPLETE
+		param.MapImgNext.Status == HTTP_STATUS_COMPLETED
 	){
 		param.MapImg.Dispose();
 		param.MapImg		= param.MapImgNext;
@@ -158,7 +161,7 @@ Vsd.DrawGoogleMaps = function( param ){
 	){
 		param.MapImgNext = new Image(
 			param.GMapURL + Log.Latitude + "," + Log.Longitude,
-			IMG_INET_ASYNC
+			HTTP_ASYNC
 		);
 		param.Time			= Vsd.DateTime;
 		param.Long			= Log.Longitude;
@@ -333,7 +336,7 @@ Vsd.DrawRoadMap = function( param ){
 			var key = TileX + "," + TileY;
 			if( Vsd.IsSaving && param.MapImg[ key ].WaitAsyncLoadComplete( 10000 ));
 			
-			if( param.MapImg[ key ].Status == IMG_STATUS_LOAD_COMPLETE ){
+			if( param.MapImg[ key ].Status == HTTP_STATUS_COMPLETED ){
 				Vsd.PutImage( param.X + x, param.Y + y, param.MapImg[ key ], 0, OffsX, OffsY, w, h );
 			}else{
 				NoMap( param.X + x, param.Y + y, param.X + x + w - 1, param.Y + y + h - 1 );
@@ -375,7 +378,7 @@ Vsd.DrawRoadMap = function( param ){
 					}else{
 						url = param.GMapURL + Tile2Lat( y + 0.5, param.TileZoom ) + "," + Tile2Lng( x + 0.5, param.TileZoom );
 					}
-					param.MapImg[ key ] = new Image( url, IMG_INET_ASYNC );
+					param.MapImg[ key ] = new Image( url, HTTP_ASYNC );
 					//Print( "new " + key + "=" + url + "\n" );
 				}
 			}

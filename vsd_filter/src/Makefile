@@ -14,6 +14,7 @@ ScriptIF.cpp : \
 	CVsdImage.h \
 	CVsdFont.h \
 	CVsdFile.h \
+	CHttpClient.h \
 	CScript.h
 	./$< $@
 

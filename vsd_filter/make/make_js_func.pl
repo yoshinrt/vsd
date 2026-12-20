@@ -54,6 +54,12 @@ MakeJsIF({
 	Class		=> 'CVsdFile',
 });
 
+### CHttpClient ##############################################################
+
+MakeJsIF({
+	Class		=> 'CHttpClient',
+});
+
 ### Global ###################################################################
 
 MakeJsIF({
@@ -77,6 +83,7 @@ sub MakeJsIF {
 	if(!defined($param->{JsClass})){
 		$param->{JsClass}	= $param->{Class};
 		$param->{JsClass}	=~ s/^CVsd//;
+		$param->{JsClass}	=~ s/^C//;
 	}
 	
 	if(!defined($param->{files})){
@@ -196,7 +203,7 @@ sub MakeJsIF {
 					}
 					
 					else{
-						$Args[$ArgNum] = "????";
+						$Args[$ArgNum] = "???? --> $Type";
 					}
 					
 					if(defined($Default)){
@@ -264,6 +271,7 @@ sub MakeJsIF {
 			elsif(/!js_(?:var|const):(\w+)/){
 				$JSvar = $1;
 				
+				s/\b(const)\b/ /g;
 				s/[\x0D\x0A]//g;
 				s/\s*[{=;].*//;
 				s/\(\s*void\s*\)/()/;

@@ -8,7 +8,9 @@
 
 #include <algorithm>
 #include <assert.h>
+#include <atomic>
 #include <condition_variable>
+#include <cstdint>
 #include <ctype.h>
 #include <float.h>
 #include <functional>
@@ -16,6 +18,7 @@
 #include <limits>
 #include <map>
 #include <math.h>
+#include <memory>
 #include <mutex>
 #include <numbers>
 #include <shlwapi.h>

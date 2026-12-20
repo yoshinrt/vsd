@@ -116,7 +116,7 @@ DrawStreetView = function( param ){
 			
 			if( param.StViewImg[ Idx ] !== undefined ) param.StViewImg[ Idx ].Dispose();
 			param.StViewImg[ Idx ] =
-				new Image( GetImageURL( FrameCnt + i * param.UpdateTime ), IMG_INET_ASYNC );
+				new Image( GetImageURL( FrameCnt + i * param.UpdateTime ), HTTP_ASYNC );
 		}
 		
 		param.DispIdx = ( ImgIdx + param.ImgCacheCnt - 1 ) % param.ImgCacheCnt;
@@ -137,14 +137,14 @@ DrawStreetView = function( param ){
 			param.StViewImg[ ImgIdx ].Dispose();
 			param.StViewImg[ ImgIdx ] = new Image(
 				GetImageURL( FrameCnt + param.ImgCacheCnt * param.UpdateTime ),
-				IMG_INET_ASYNC
+				HTTP_ASYNC
 			);
 		}
 	}else{
 		if( ImgIdx != param.DispIdx ){
 			var DispIdxNext = ( param.DispIdx + 1 ) % param.ImgCacheCnt;
 			
-			if( param.StViewImg[ DispIdxNext ].Status != IMG_STATUS_LOAD_COMPLETE ){
+			if( param.StViewImg[ DispIdxNext ].Status != HTTP_STATUS_COMPLETED ){
 				// DispIdx + 1 を表示する時間になっても DispIdx + 1 が
 				// ロードできていない時は DispIdx + 1 ⇔ DispIdx を swap
 				// して，DispIdx を引き続き表示
@@ -162,7 +162,7 @@ DrawStreetView = function( param ){
 						param.DispIdx - ImgIdx
 					) * param.UpdateTime + FrameCnt
 				),
-				IMG_INET_ASYNC
+				HTTP_ASYNC
 			);
 			param.DispIdx = DispIdxNext;
 		}
@@ -247,7 +247,7 @@ function Draw(){
 		
 		var Cnt = 0;
 		for( var i = 0; i < StreetViewParam.ImgCacheCnt; ++i ){
-			if( StreetViewParam.StViewImg[ i ].Status == IMG_STATUS_LOAD_COMPLETE ) ++Cnt;
+			if( StreetViewParam.StViewImg[ i ].Status == HTTP_STATUS_COMPLETED ) ++Cnt;
 		}
 		Vsd.DrawText( 0, Y,
 			Sprintf( "%2d/%2d", Cnt, StreetViewParam.ImgCacheCnt ),

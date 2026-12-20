@@ -2,13 +2,14 @@
 	
 	VSD -- vehicle data logger system  Copyright(C) by DDS
 	
-	CVsdImage.cpp - Image file operation
+	CVsdImage.h - Image file operation
 	
 *****************************************************************************/
 
 #pragma once
 #include "CPixel.h"
 #include "CVsdFont.h"
+#include "CHttpClient.h"
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -325,17 +326,9 @@ class CVsdImage {
 	
 	//////////////////////////////////////////////////////////////////////////
 	
-	enum {
-		IMG_STATUS_LOAD_COMPLETE,
-		IMG_STATUS_LOAD_INCOMPLETE,
-		IMG_STATUS_LOAD_FAILED,
-		IMG_STATUS_DESTROYED,
-	};
-	
 	// メンバ変数
-	std::atomic<int> m_iStatus{ IMG_STATUS_LOAD_INCOMPLETE }; // volatile int から置換
-	std::atomic<uint64_t> m_uAsyncGen{ 0 };
-	std::shared_ptr<std::atomic<bool>> m_AsyncCancel;
+	std::atomic<int> m_iStatus{ CHttpClient::Loading }; // volatile int から置換
+	CHttpClient m_HttpClient;
 	
 	std::vector<CPixel>	m_ImgBuf;
 	int m_iWidth	= 0;
