@@ -198,66 +198,36 @@ Vsd.DrawCarIndicator = function( cx, cy, angle, size, color ){
 //*** Geocoding 処理 *********************************************************
 
 Vsd.Geocoding = function( param ){
-	return '';
-	
 	// XMLHttpRequest 作成
 	if( param.HttpRequest === undefined ){
-		param.HttpRequest = CreateXMLHttpRequest();
-		param.Address = "(取得しています...)";
+		param.HttpRequest = new HttpClient;
+		param.Address = "(取得中...)";
 		param.Result = undefined;
-		param.PrevTime = -0x7FFFFFFF;
-		
-		// HTTP リクエスト完了
-		param.HttpRequest.onreadystatechange = function(){
-			if( param.HttpRequest.readyState == 4 ){
-				if( param.HttpRequest.status === 200 || param.HttpRequest.status === 0 ){
-					param.Result = JSON.parse( param.HttpRequest.responseText );
-					if( param.Result.results.length > 0 ){
-						var i;
-						
-						// 道路名，郵便番号 をスキップ
-						for( i = 0; i < param.Result.results.length - 1; ++i ){
-							if(( "" + param.Result.results[ i ].types ).match( /political/ )) break;
-						}
-						
-						param.Address = param.Result.results[ i ].formatted_address
-							.replace( /^日本, (?:〒\d+.\d+ )?/, "" );
-					}else{
-						param.Address = "(取得できません)";
-					}
-				}
-			}
-		}
+		param.PrevTime = -0x60000000;
+	}
+	
+	// HTTP リクエスト完了
+	if(param.HttpRequest.Status == HTTP_STATUS_COMPLETED && param.HttpRequest.HttpStatus === 200){
+		const data = JSON.parse(param.HttpRequest.Text);
+		param.Address = data.display_name;
 	}
 	
 	// リクエスト送信
 	if(
 		(
-			param.HttpRequest.readyState == 0 ||
-			param.HttpRequest.readyState == 4
+			param.HttpRequest.Status == HTTP_STATUS_IDLE ||
+			param.HttpRequest.Status == HTTP_STATUS_COMPLETED
 		) &&
 		Math.abs( param.PrevTime - Vsd.FrameCnt / Vsd.FramePerSecond * 1000 ) >= param.UpdateTime
 	){
-		param.HttpRequest.open(
-			"GET",
-			"https://maps.googleapis.com/maps/api/geocode/json?sensor=false&latlng=" +
-				Log.Latitude + "," + Log.Longitude + GetAPIKey( GoogleGeocodingAPIKey, "&key=" ),
-			true
+		param.HttpRequest.Open(
+			`https://nominatim.openstreetmap.org/reverse?lat=${Log.Latitude}&lon=${Log.Longitude}&format=json`,
+			HTTP_ASYNC
 		);
-		
-		param.HttpRequest.send();
 		param.PrevTime = Vsd.FrameCnt / Vsd.FramePerSecond * 1000;
 	}
 	
 	return param.Address;
-	
-	// XMLHttpRequest 生成
-	function CreateXMLHttpRequest(){
-		try{ return new ActiveXObject( "Msxml2.XMLHTTP.6.0" ) }catch( e ){}
-		try{ return new ActiveXObject( "Msxml2.XMLHTTP.3.0" ) }catch( e ){}
-		try{ return new ActiveXObject( "Microsoft.XMLHTTP"  ) }catch( e ){}
-		return false;
-	}
 }
 
 //*** OpenStreetMap 描画 *****************************************************
