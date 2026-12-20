@@ -21,9 +21,6 @@
     <ClInclude Include="..\src\CScript.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="..\src\CSemaphore.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="..\src\CVsdFile.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
