@@ -70,6 +70,8 @@ void CVsdImage::Initialize(int x, int y){
 	m_iDirtyCols	= (x + DIRTY_TILE_SIZE - 1) / DIRTY_TILE_SIZE;
 	m_iDirtyRows	= (y + DIRTY_TILE_SIZE - 1) / DIRTY_TILE_SIZE;
 	
+	SetClip();
+	
 	m_ImgBuf.resize(m_iWidth * m_iHeight, color_transparent);
 	m_DirtyTiles.resize(m_iDirtyCols * m_iDirtyRows, 0);
 	m_PolyFillData.resize(m_iHeight);
@@ -119,6 +121,10 @@ void CVsdImage::Clone(const CVsdImage *pOrg){
 	m_iHeight		= pOrg->m_iHeight;
 	m_iDirtyCols	= pOrg->m_iDirtyCols;
 	m_iDirtyRows	= pOrg->m_iDirtyRows;
+	m_iClipX1	= pOrg->m_iClipX1;
+	m_iClipY1	= pOrg->m_iClipY1;
+	m_iClipX2	= pOrg->m_iClipX2;
+	m_iClipY2	= pOrg->m_iClipY2;
 	
 	m_ImgBuf		= pOrg->m_ImgBuf;
 	m_DirtyTiles	= pOrg->m_DirtyTiles;
@@ -130,6 +136,10 @@ void CVsdImage::Swap(CVsdImage *pOrg){
 	std::swap(m_iHeight,		pOrg->m_iHeight);
 	std::swap(m_iDirtyCols,		pOrg->m_iDirtyCols);
 	std::swap(m_iDirtyRows,		pOrg->m_iDirtyRows);
+	std::swap(m_iClipX1,		pOrg->m_iClipX1);
+	std::swap(m_iClipY1,		pOrg->m_iClipY1);
+	std::swap(m_iClipX2,		pOrg->m_iClipX2);
+	std::swap(m_iClipY2,		pOrg->m_iClipY2);
 	
 	std::swap(m_ImgBuf,			pOrg->m_ImgBuf);
 	std::swap(m_DirtyTiles,		pOrg->m_DirtyTiles);
@@ -797,13 +807,13 @@ void CVsdImage::DrawLineAA(double x0, double y0, double x1, double y1, CPixel yc
 	assert(x2 >= x0 && x2 >= x1 && x2 >= x3);
 	
 	// fill box 生成
-	m_iPolyFillMinY = (int)std::ceil(y0);  if(m_iPolyFillMinY < 0) m_iPolyFillMinY = 0;
-	m_iPolyFillMaxY = (int)std::floor(y3); if(m_iPolyFillMaxY >= m_iHeight) m_iPolyFillMaxY = m_iHeight - 1;
+	m_iPolyFillMinY = std::max((int)std::ceil(y0),  m_iClipY1);
+	m_iPolyFillMaxY = std::min((int)std::floor(y3), m_iClipY2);
 
 	auto ComputeFillArea = [&](double x0, double y0, double x1, double y1){
 		if (y0 == y1) return;
-		int iy0 = (int)std::ceil(y0);  if (iy0 < 0) iy0 = 0;
-		int iy1 = (int)std::floor(y1); if (iy1 >= m_iHeight) iy1 = m_iHeight - 1;
+		int iy0 = std::max((int)std::ceil(y0),  m_iClipY1);
+		int iy1 = std::min((int)std::floor(y1), m_iClipY2);
 
 		double a = (x1 - x0) / (y1 - y0);
 		double x = x0 + a * (iy0 - y0);
@@ -1096,7 +1106,7 @@ int CVsdImage::DrawFont0(int x, int y, WCHAR c, CVsdFont& Font, CPixel yc){
 	int iCellIncX = Font.IsFixed() ? Font.GetWidth() : FontGlyph.iCellIncX;
 	int iOrgX = (iCellIncX - FontGlyph.iW) / 2;
 	
-	if(iOrgX + FontGlyph.iW <= m_iClipX1){
+	if(x + iOrgX + FontGlyph.iW <= m_iClipX1){
 		// nop
 	}else if(!Font.IsNoAntialias()){
 		int iBmpW = (FontGlyph.iW + 3) & ~3;
@@ -1408,17 +1418,17 @@ void CVsdImage::PutImage(
 	}
 	
 	// スクリーン座標が左にはみ出していたら，補正
-	if(x < 0){
-		ix_st -= x;
-		iImgW += x;
-		x = 0;
+	if(x < m_iClipX1){
+		ix_st += m_iClipX1 - x;
+		iImgW -= m_iClipX1 - x;
+		x = m_iClipX1;
 	}
 	
 	// ImgW をはみ出していたら，iImgW を補正
 	if(img.m_iWidth < ix_st + iImgW) iImgW = img.m_iWidth - ix_st;
 	
 	// スクリーン右をはみ出していたら，iImgW を補正
-	if(GetWidth() < x + iImgW) iImgW = GetWidth() - x;
+	if(m_iClipX2 - x + 1 < iImgW) iImgW = m_iClipX2 - x + 1;
 	ix_ed = ix_st + iImgW;
 	
 	// ImgY の補正（m_iOffsY = 0）
@@ -1433,18 +1443,19 @@ void CVsdImage::PutImage(
 	}
 	
 	// スクリーン座標が上にはみ出していたら，補正
-	if(y < 0){
-		iy_st -= y;
-		iImgH += y;
-		y = 0;
+	if(y < m_iClipY1){
+		iy_st += m_iClipY1 - y;
+		iImgH -= m_iClipY1 - y;
+		y = m_iClipY1;
 	}
 	
 	// ImgH をはみ出していたら，iImgH を補正
 	if(img.m_iHeight < iy_st + iImgH) iImgH = img.m_iHeight - iy_st;
 	
 	// スクリーン下をはみ出していたら，iImgH を補正
-	if(GetHeight() < y + iImgH) iImgH = GetHeight() - y;
+	if(m_iClipY2 - y + 1 < iImgH) iImgH = m_iClipY2 - y + 1;
 	iy_ed = iy_st + iImgH;
+	if(iImgW <= 0 || iImgH <= 0) return;
 	
 	PutImageForEachTile(x, y, img, ix_st, iy_st, ix_ed, iy_ed);
 }
