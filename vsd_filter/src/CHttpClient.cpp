@@ -96,21 +96,21 @@ UINT CHttpClient::WaitAsyncComplete(){
 	return m_eStatus.load(std::memory_order_acquire);
 }
 
-/*** Open *******************************************************************/
+/*** Request *******************************************************************/
 
-UINT CHttpClient::Open(const std::string& strUrl, UINT mode){
-	return Open(Utf8ToWide(strUrl).c_str(), mode);
+UINT CHttpClient::Request(const std::string& strUrl, UINT mode){
+	return Request(Utf8ToWide(strUrl).c_str(), mode);
 }
 
-UINT CHttpClient::Open(LPCWSTR wszUrl, UINT mode){
-	return OpenInternal(wszUrl, mode, CompleteCallback{});
+UINT CHttpClient::Request(LPCWSTR wszUrl, UINT mode){
+	return RequestInternal(wszUrl, mode, CompleteCallback{});
 }
 
-UINT CHttpClient::OpenAsync(LPCWSTR wszUrl, CompleteCallback onComplete){
-	return OpenInternal(wszUrl, Async, std::move(onComplete));
+UINT CHttpClient::RequestAsync(LPCWSTR wszUrl, CompleteCallback onComplete){
+	return RequestInternal(wszUrl, Async, std::move(onComplete));
 }
 
-UINT CHttpClient::OpenInternal(LPCWSTR wszUrl, UINT mode, CompleteCallback onComplete){
+UINT CHttpClient::RequestInternal(LPCWSTR wszUrl, UINT mode, CompleteCallback onComplete){
 	if(!wszUrl || wszUrl[0] == L'\0'){
 		m_uError.store(ERROR_INVALID_PARAMETER, std::memory_order_release);
 		m_iHttpStatus.store(0, std::memory_order_release);
@@ -126,7 +126,7 @@ UINT CHttpClient::OpenInternal(LPCWSTR wszUrl, UINT mode, CompleteCallback onCom
 	{
 		std::lock_guard<std::mutex> lock(m_Mutex);
 
-		// 非同期実行中の Open は単に fail させる
+		// 非同期実行中の Request は単に fail させる
 		if(m_bLoading){
 			return ERR_WININET;
 		}

@@ -31,17 +31,17 @@ class CHttpClient {
 	CHttpClient(const CHttpClient&)            = delete;
 	CHttpClient& operator=(const CHttpClient&) = delete;
 
-	// Open URL synchronously or asynchronously.
+	// Request URL synchronously or asynchronously.
 	// Returns ERR_OK on success (or async launch success), error_code otherwise.
 	// Fails immediately if an async request is already running.
-	UINT Open(LPCWSTR wszUrl, UINT mode = Sync);
-	UINT Open(	// !js_func
+	UINT Request(LPCWSTR wszUrl, UINT mode = Sync);
+	UINT Request(	// !js_func
 		const std::string& strUrl,
 		UINT mode = Sync	// !default:0
 	);
 
 	using CompleteCallback = std::function<void(UINT uStatus)>;
-	UINT OpenAsync(LPCWSTR wszUrl, CompleteCallback onComplete);
+	UINT RequestAsync(LPCWSTR wszUrl, CompleteCallback onComplete);
 
 	// Cancel ongoing async request (if any) and wait for thread exit.
 	void Dispose(); // !js_func
@@ -57,7 +57,7 @@ class CHttpClient {
 	UINT WaitAsyncComplete();
 
   private:
-	UINT OpenInternal(LPCWSTR wszUrl, UINT mode, CompleteCallback onComplete);
+	UINT RequestInternal(LPCWSTR wszUrl, UINT mode, CompleteCallback onComplete);
 	UINT ExecuteSync(
 		const std::wstring& wstrUrl,
 		uint64_t gen,

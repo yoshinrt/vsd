@@ -211,7 +211,7 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 				m_iStatus.store(CHttpClient::Loading, std::memory_order_release);
 			}
 
-			result = m_HttpClient.OpenAsync(wszFileName, [this, decodeBitmap](UINT httpStatus){
+			result = m_HttpClient.RequestAsync(wszFileName, [this, decodeBitmap](UINT httpStatus){
 				UINT loadResult = ERR_WININET;
 				if(
 					m_iStatus.load(std::memory_order_acquire) != CHttpClient::Cancelled &&
@@ -254,7 +254,7 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 		}
 		
 		// CHttpClient で URL を同期取得
-		result = m_HttpClient.Open(wszFileName, CHttpClient::Sync);
+		result = m_HttpClient.Request(wszFileName, CHttpClient::Sync);
 		if(
 			result != ERR_OK ||
 			m_HttpClient.GetStatus() != CHttpClient::Completed

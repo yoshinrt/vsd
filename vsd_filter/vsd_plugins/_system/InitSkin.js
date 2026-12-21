@@ -220,7 +220,7 @@ Vsd.Geocoding = function( param ){
 		) &&
 		Math.abs( param.PrevTime - Vsd.FrameCnt / Vsd.FramePerSecond * 1000 ) >= param.UpdateTime
 	){
-		param.HttpRequest.Open(
+		param.HttpRequest.Request(
 			`https://nominatim.openstreetmap.org/reverse?lat=${Log.Latitude}&lon=${Log.Longitude}&format=json`,
 			HTTP_ASYNC
 		);
