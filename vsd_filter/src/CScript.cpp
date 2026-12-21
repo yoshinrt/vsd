@@ -330,6 +330,9 @@ UINT CScript::Initialize(){
 		function Include(file){VsdScript.Include(file);}
 		function Sprintf(...arg){return VsdScript.Sprintf(...arg);}
 		function Printf(...arg){Print(Sprintf(...arg));}
+		for(const cls of [Image, Font, File, HttpClient]){
+			cls.prototype[Symbol.dispose] = cls.prototype.Dispose;
+		}
 	)");
 }
 
