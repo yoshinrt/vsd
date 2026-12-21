@@ -36,6 +36,11 @@ CVsdImage::CVsdImage(qjsb::Value file_img, qjsb::Value flag){
 		auto* pOrg = qjsb::from_js<CVsdImage*>(file_img.ctx(), file_img.get());
 		if (pOrg == nullptr) JsTypeError("argument 1 must be Image object");
 		Clone(pOrg);
+	}else if(JS_IsNumber(file_img.get()) && JS_IsNumber(flag.get())){
+		Initialize(
+			qjsb::from_js<int>(file_img.ctx(), file_img.get()),
+			qjsb::from_js<int>(flag.ctx(), flag.get())
+		);
 	}else{
 		Load(Utf8ToWide(qjsb::from_js<std::string>(file_img.ctx(), file_img.get())).c_str(), qjsb::from_js<UINT>(flag.ctx(), flag.get()));
 	}
