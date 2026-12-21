@@ -58,10 +58,6 @@
 <td><a href="#Object_File">File</a></td>
 <td>ファイルを扱うためのオブジェクトです</td>
 </tr>
-<tr>
-<td><a href="#Object_ActiveXObject">ActiveXObject</a></td>
-<td>オートメーション オブジェクトへのインターフェイスを提供するオブジェクトです</td>
-</tr>
 </tbody>
 </table>
 <a name="Object_Global"></a>
@@ -71,12 +67,12 @@
 <table border="">
 <tbody>
 <tr><th colspan="2">メソッド</th></tr>
-<tr><td><a href="#Global_GetDistanceByLngLat">GetDistanceByLngLat()</a></td><td>緯度・経度を指定した 2点間の距離を求めます</td></tr>
-<tr><td><a href="#Global_Include">Include()</a></td><td>他の JavaScript ファイルをインクルードします</td></tr>
-<tr><td><a href="#Global_MessageBox">MessageBox()</a></td><td>メッセージボックスを表示します</td></tr>
-<tr><td><a href="#Global_Print">Print()</a></td><td>コンソールに文字列表示します</td></tr>
-<tr><td><a href="#Global_Printf">Printf()</a></td><td>書式指定変換した文字列をコンソールに表示します</td></tr>
-<tr><td><a href="#Global_Sprintf">Sprintf()</a></td><td>書式指定変換した文字列を返します</td></tr>
+<tr><td><a href="#Global_GetDistanceByLngLat">GetDistanceByLngLat( lng1, lat1, lng2, lat2 )</a></td><td>緯度・経度を指定した 2点間の距離を求めます</td></tr>
+<tr><td><a href="#Global_Include">Include( file )</a></td><td>他の JavaScript ファイルをインクルードします</td></tr>
+<tr><td><a href="#Global_MessageBox">MessageBox( string [, caption [, type]] )</a></td><td>メッセージボックスを表示します</td></tr>
+<tr><td><a href="#Global_Print">Print( string )</a></td><td>コンソールに文字列表示します</td></tr>
+<tr><td><a href="#Global_Printf">Printf( format [, arg ...] )</a></td><td>書式指定変換した文字列をコンソールに表示します</td></tr>
+<tr><td><a href="#Global_Sprintf">Sprintf( format [, arg ...] )</a></td><td>書式指定変換した文字列を返します</td></tr>
 </tbody>
 </table>
 <a name="Global_MessageBox"></a>
@@ -279,83 +275,83 @@ file を「Vsd.SkinDir + "file.js"」等とすることで，インクルード�
 <th colspan="2">メソッド</th>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawArc">DrawArc()</a></td>
+<td><a href="#Image_DrawArc">DrawArc( x, y, a, b, start_angle, end_angle, color [, flag] )</a></td>
 <td>円弧・楕円を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawCircle">DrawCircle()</a></td>
+<td><a href="#Image_DrawCircle">DrawCircle( x, y, r, color [, flag] )</a></td>
 <td>円・楕円を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawGSnake">DrawGSnake()</a></td>
+<td><a href="#Vsd_DrawGSnake">DrawGSnake( x, y, r, ball_r, width, color_ball, color_line [, length] )</a></td>
 <td>G スネークを描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawGoogleMaps">DrawGoogleMaps()</a></td>
-<td>Google マップを描画します</td>
+<td><a href="#Vsd_DrawGoogleMaps"><strike>DrawGoogleMaps( param )</strike></a></td>
+<td><strike>Google マップを描画します</strike> サポート外</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawGraph">DrawGraph()</a></td>
+<td><a href="#Vsd_DrawGraph">DrawGraph( x1, y1, x2, y2, font, flag, param )</a></td>
 <td>各種グラフを描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawLapTime">DrawLapTime()</a></td>
+<td><a href="#Vsd_DrawLapTime">DrawLapTime( x, y, align, font [, color [, color_best [, color_plus [, color_outline]]]] )</a></td>
 <td>ラップタイム表示を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawLapTimeLog">DrawLapTimeLog()</a></td>
+<td><a href="#Vsd_DrawLapTimeLog">DrawLapTimeLog( x, y, align, lap_num, font [, color [, color_best [, color_outline]]] )</a></td>
 <td>ラップタイム表示を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawLine">DrawLine()</a></td>
+<td><a href="#Image_DrawLine">DrawLine( x1, y1, x2, y2, color [, width [, pattern]] )</a></td>
 <td>直線を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawLinearMeterScale">DrawLinearMeterScale()</a></td>
+<td><a href="#Vsd_DrawLinearMeterScale">DrawLinearMeterScale( param )</a></td>
 <td>線形メーター用の目盛りを描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawMap">DrawMap()</a></td>
+<td><a href="#Vsd_DrawMap">DrawMap( x1, y1, x2, y2, align, width, r, color_indicator, color_0g, color_plus, color_minus )</a></td>
 <td>走行軌跡を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawMapPosition">DrawMapPosition()</a></td>
+<td><a href="#Vsd_DrawMapPosition">DrawMapPosition( x1, y1, x2, y2, align, width, color_line, font [, color_font [, color_outline]] )</a></td>
 <td>走行軌跡と全車位置を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawNeedle">DrawNeedle()</a></td>
+<td><a href="#Image_DrawNeedle">DrawNeedle( x, y, r1, r2, min_angle, max_angle, value, color [, width] )</a></td>
 <td>円形メータ用の針を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawRect">DrawRect()</a></td>
+<td><a href="#Image_DrawRect">DrawRect( x1, y1, x2, y2, color [, flag] )</a></td>
 <td>四角形を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawRoadMap">DrawRoadMap()</a></td>
+<td><a href="#Vsd_DrawRoadMap">DrawRoadMap( param )</a></td>
 <td>地図 (OpenStreetMap) を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawPolygon">DrawPolygon()</a></td>
+<td><a href="#Image_DrawPolygon">DrawPolygon( points, color [, flag] )</a></td>
 <td>多角形を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawRaceLapTime">DrawRaceLapTime()</a></td>
+<td><a href="#Vsd_DrawRaceLapTime">DrawRaceLapTime( x, y, align, num, font [, color [, color_outline]] )</a></td>
 <td>全車ラップタイムを表示します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawRoundMeterScale">DrawRoundMeterScale()</a></td>
+<td><a href="#Vsd_DrawRoundMeterScale">DrawRoundMeterScale( param )</a></td>
 <td>円形メーター用の目盛りを描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawText">DrawText()</a></td>
+<td><a href="#Image_DrawText">DrawText( x, y, text, font [, color [, outline_color]] )</a></td>
 <td>文字列を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_DrawText">DrawTextAlign()</a></td>
+<td><a href="#Image_DrawText">DrawTextAlign( x, y, align, text, font [, color [, outline_color]] )</a></td>
 <td>文字列の配置方法を指定して文字列を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_FormatTime">FormatTime()</a></td>
+<td><a href="#Vsd_FormatTime">FormatTime( time )</a></td>
 <td>数値を時間を表す文字列に変換します</td>
 </tr>
 <tr>
@@ -363,11 +359,11 @@ file を「Vsd.SkinDir + "file.js"」等とすることで，インクルード�
 <td>Google マップの逆ジオコーディングによる住所を取得します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_PutImage">PutImage()</a></td>
+<td><a href="#Image_PutImage">PutImage( x, y, image [, align [, img_x , img_y , img_w , img_h ]] )</a></td>
 <td>画像を描画します</td>
 </tr>
 <tr>
-<td><a href="#Vsd_PutPixel">PutPixel()</a></td>
+<td><a href="#Image_PutPixel">PutPixel( x, y, color )</a></td>
 <td>点を描画します</td>
 </tr>
 </tbody>
@@ -388,13 +384,13 @@ file を「Vsd.SkinDir + "file.js"」等とすることで，インクルード�
 時間に関しては，すべてミリ秒単位の整数が取得されます．<a href="#Vsd_FormatTime">FormatTime()</a> を使用することで，時間を表す文字列に変換できます．
 <p>
 <a name="Vsd_LapTime"></a><b>Vsd.LapTime</b><br />
-現在走行中のラップタイムをミリ秒単位で取得します．現在がラップタイム計測中の期間でない場合は，undefined が返されます．<br />
+現在走行中のラップタイムをミリ秒単位で取得します．現在がラップタイム計測中の期間でない場合は，TIME_NONE が返されます．<br />
 <a name="Vsd_BestLapTime"></a><b>Vsd.BestLapTime</b><br />
-ベストラップタイムをミリ秒単位で取得します．ラップタイム計測をおこなっていない場合は，undefined が返されます．<br />
+ベストラップタイムをミリ秒単位で取得します．ラップタイム計測をおこなっていない場合は，TIME_NONE が返されます．<br />
 <a name="Vsd_ElapsedTime"></a><b>Vsd.ElapsedTime</b><br />
-現在走行中のラップの経過時間をミリ秒単位で取得します．現在がラップタイム計測中の期間でない場合は，undefined が返されます．<br />
+現在走行中のラップの経過時間をミリ秒単位で取得します．現在がラップタイム計測中の期間でない場合は，TIME_NONE が返されます．<br />
 <a name="Vsd_DiffTime"></a><b>Vsd.DiffTime</b><br />
-現在走行中のラップの，ベストラップとの時間差をミリ秒単位で取得します．現在がラップタイム計測中の期間でない場合は，undefined が返されます．<br />
+現在走行中のラップの，ベストラップとの時間差をミリ秒単位で取得します．現在がラップタイム計測中の期間でない場合は，TIME_NONE が返されます．<br />
 <a name="Vsd_DateTime"></a><b>Vsd.DateTime</b><br />
 GPS 時刻を取得します．1970年1月1日0時0分0秒（UTC）からの経過時間（ミリ秒単位）です．<br />
 <a name="Vsd_LapCnt"></a><b>Vsd.LapCnt</b><br />
@@ -415,212 +411,6 @@ VSD 設定ダイアログの 走行軌跡長さ のスライダ値を取得し�
 VSD for GPS のリビジョン番号を取得します．<br />
 <a name="Vsd_IsSaving"></a><b>Vsd.IsSaving</b><br />
 AVIUtl が動画保存を実行中の場合，0 以外の値になります．<br />
-<a name="Vsd_PutPixel"></a>
-<hr />
-<h2><a name="TOC-1-"></a>1ピクセルを描画</h2>
-<b>Vsd.PutPixel</b>( x, y, color )
-<p>
-</p>
-<h3><a name="TOC--27"></a>パラメータ</h3>
-<ul>
-<li>x, y<br />
-点を打つ座標を指定します．
-	</li>
-<li>color<br />
-点の<a href="#Param_ColorCode">カラーコード</a>を指定します．
-</li></ul>
-<h3><a name="TOC--28"></a>返り値</h3>
-返り値はありません．
-
-<h3><a name="TOC--29"></a>解説</h3>
-1ピクセルを，指定された座標に描画します．
-
-<a name="Vsd_DrawLine"></a>
-<hr />
-<h2><a name="TOC--30"></a>直線の描画</h2>
-<b>Vsd.DrawLine</b>( x1, y1, x2, y2, color [, width [, pattern]] )
-<p>
-</p>
-<h3><a name="TOC--31"></a>パラメータ</h3>
-<ul>
-<li>x1, y1<br />
-直線の開始座標を指定します．</li>
-<li>x2, y2<br />
-直線の終了座標を指定します．</li>
-<li>color<br />
-直線の色を<a href="#Param_ColorCode">カラーコード</a>で指定します．</li>
-<li>width<br />
-直線の太さを指定します．省略時は 1 が指定されたものとみなされます．</li>
-<li>pattern<br />
-直線のパターンを指定します．省略時は 0xFFFFFFFF が指定されたものとみなされます．</li>
-</ul>
-<h3><a name="TOC--32"></a>返り値</h3>
-返り値はありません．
-
-<h3><a name="TOC--33"></a>解説</h3>
-直線を描画します．
-<p>
-pattern で指定する数値により点線を描画することができます．pattern の各 bit が 1 のピクセルにのみ実際に描画される直線が，32ピクセルごとに繰り返されて，直線全体が描画されます．<br />
-例えば 0xAAAAAAAA を指定すると 1ピクセルごとの点線，0xFFFF0000 なら 16ピクセル毎の点線が描画されます．
-</p>
-<p>
-バグ: width に 1 以外を指定し，かつ <a href="#Param_ColorCode">カラーコード</a>のアルファ値が 0x00 でも 0xFF でもない場合，アルファ値が正常に反映されません．
-
-</p>
-<a name="Vsd_DrawRect"></a>
-<hr />
-<h2><a name="TOC--34"></a>四角形の描画</h2>
-<b>Vsd.DrawRect</b>( x1, y1, x2, y2, color [, flag] )
-<p>
-</p>
-<h3><a name="TOC--35"></a>パラメータ</h3>
-<ul>
-<li>x1, y1<br />
-長方形の頂点の座標を指定します．
-	</li>
-<li>x2, y2<br />
-x1, y1 と対角をなす頂点の座標を指定します．
-	</li>
-<li>color<br />
-長方形を描画する<a href="#Param_ColorCode">カラーコード</a>を指定します．
-	</li>
-<li>flag<br />
-長方形の内部を塗りつぶす場合，DRAW_FILL を指定します．
-</li></ul>
-<h3><a name="TOC--36"></a>返り値</h3>
-返り値はありません．
-
-<h3><a name="TOC--37"></a>解説</h3>
-長方形，またはその内部を塗りつぶした図形を描画します．
-
-<a name="Vsd_DrawCircle"></a>
-<hr />
-<h2><a name="TOC--38"></a>円の描画</h2>
-<b>Vsd.DrawCircle</b>( x, y, r, color [, flag] )
-<p>
-</p>
-<h3><a name="TOC--39"></a>パラメータ</h3>
-<ul>
-<li>x, y<br />
-円の中心座標を指定します．
-	</li>
-<li>r<br />
-円の半径を指定します．
-	</li>
-<li>color<br />
-円を描画する<a href="#Param_ColorCode">カラーコード</a>を指定します．
-	</li>
-<li>flag<br />
-円の内部を塗りつぶす場合，DRAW_FILL を指定します．
-</li></ul>
-<h3><a name="TOC--40"></a>返り値</h3>
-返り値はありません．
-
-<h3><a name="TOC--41"></a>解説</h3>
-円，またはその内部を塗りつぶした図形を描画します．
-
-<a name="Vsd_DrawArc"></a>
-<hr />
-<h2><a name="TOC--42"></a>円弧・楕円の描画</h2>
-<b>Vsd.DrawArc</b>( x, y, a, b, start_angle, end_angle, color [, flag] )<br />
-<b>Vsd.DrawArc</b>( x, y, a, b, c, d, start_angle, end_angle, color )
-<p>
-</p>
-<h3><a name="TOC--43"></a>パラメータ</h3>
-<ul>
-<li>x, y<br />
-円弧の中心座標を指定します．
-	</li>
-<li>a, b<br />
-外側の楕円の x 方向 / y 方向の半径を指定します．
-	</li>
-<li>c, d<br />
-内側の楕円の x 方向 / y 方向の半径を指定します．
-	</li>
-<li>start_angle, end_angle<br />
-円弧の開始<a href="#Param_Angle">角度</a>・終了<a href="#Param_Angle">角度</a>を指定します．
-	</li>
-<li>color<br />
-円弧の<a href="#Param_ColorCode">カラーコード</a>を指定します．
-	</li>
-<li>flag<br />
-楕円の内部を塗りつぶす場合，DRAW_FILL を指定します．start_angle と end_angle が等しくない場合，DRAW_FILL を指定することはできません．
-</li></ul>
-<h3><a name="TOC--44"></a>返り値</h3>
-返り値はありません．
-
-<h3><a name="TOC--45"></a>解説</h3>
-円弧または楕円を描画します．
-<p>
-</p>
-<div style="display:block;text-align:left"><a href="DrawArc.png" imageanchor="1"><img border="0" height="98" src="DrawArc.png?height=98&amp;width=320" width="320" /></a></div>
-一つ目の書式では，太さ 1 の線で円弧・楕円を描画，または内部が塗りつぶされた楕円を描画します．<br />
-二つ目の書式では，外側の円弧と内側の円弧で囲まれた，幅を持った円弧・楕円を描画します．<br />
-start_angle と end_angle の値が等しい場合は，楕円が描画されます．
-start_angle と end_angle の値が等しくない場合は，start_angle を開始<a href="#Param_Angle">角度</a>として，時計回りに円弧が描画されます．したがって，start_angle と end_angle の指定順序には意味があります．
-<p>
-a と b が等しくない場合，start_angle, end_angle は実際に描画される角度とは異なります．イメージとしては，正円で指定の角度で円弧を描いた後，a, b にしたがって縦横比を変形させる感じです．
-</p>
-<a name="Vsd_DrawText"></a>
-<hr />
-<h2><a name="TOC--46"></a>文字列の描画</h2>
-<b>Vsd.DrawTextAlign</b>( x, y, align, text, font [, color [, outline_color]] )<br />
-<b>Vsd.DrawText</b>( x, y, text, font [, color [, outline_color]] )
-<p>
-</p>
-<h3><a name="TOC--47"></a>パラメータ</h3>
-<ul>
-<li>x, y<br />
-文字列を描画する座標を指定します．
-	</li>
-<li>align<br />
-指定した座標に対し，文字列をどのように配置するか (<a href="#Param_Align">アライメント</a>) を指定します．
-	</li>
-<li>text<br />
-表示する文字列を指定します．
-	</li>
-<li>font<br />
-表示に使用する <a href="#Object_Font">Font</a> オブジェクトを指定します．
-	</li>
-<li>color<br />
-文字列の<a href="#Param_ColorCode">カラーコード</a>を指定します．省略時は 0xFFFFFF (白) を指定したものとみなされます．
-	</li>
-<li>outline_color<br />
-font が縁取り (FONT_OUTLINE) 属性付きで作成された<a href="#Object_Font">フォント</a>の場合，縁取り部分の<a href="#Param_ColorCode">カラーコード</a>を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
-</li></ul>
-<h3><a name="TOC--48"></a>返り値</h3>
-返り値はありません．
-
-<h3><a name="TOC--49"></a>解説</h3>
-文字列を描画します．<br />
-Vsd.DrawText は，Vsd.DrawTextAlign の align パラメータに ALIGN_LEFT | ALIGN_TOP を指定したのと同じです．
-<a name="Vsd_PutImage"></a>
-<hr />
-<h2><a name="TOC--50"></a>画像の描画</h2>
-<b>Vsd.PutImage</b>( x, y, image [, align [, img_x , img_y , img_w , img_h ]] )
-<p>
-</p>
-<h3><a name="TOC--51"></a>パラメータ</h3>
-<ul>
-<li>x, y<br />
-画像を描画する座標を指定します．
-	</li>
-<li>image<br />
-表示する <a href="#Object_Image">Image</a> オブジェクトを指定します．
-	</li>
-<li>align<br />
-指定した座標に対し，画像をどのように配置するか (<a href="#Param_Align">アライメント</a>) を指定します．省略時は 0 を指定したものとみなされます．
-</li>
-<li>img_x, img_y, img_w, img_h<br />
-画像の一部だけを描画したい場合，画像内 x, y 座標，描画幅，描画高さを指定します．省略時は，画像全体が描画されます．
-</li>
-</ul>
-<h3><a name="TOC--52"></a>返り値</h3>
-返り値はありません．
-
-<h3><a name="TOC--53"></a>解説</h3>
-指定された座標に対し指定された画像を描画します．
-
 <a name="Vsd_DrawGSnake"></a>
 <hr />
 <h2><a name="TOC-G-"></a>G スネークの描画</h2>
@@ -967,6 +757,7 @@ font が縁取り (FONT_OUTLINE) 属性付きで作成された<a href="#Object_
 
 <a name="Vsd_DrawGoogleMaps"></a>
 <hr />
+<strike>
 <h2><a name="TOC-Google-"></a>Google マップの描画</h2>
 <b>Vsd.DrawGoogleMaps</b>( param )
 <p>
@@ -1024,6 +815,7 @@ Google マップを描画します．
 
 <a name="Vsd_DrawGoogleMaps_APIKey"></a>
 このメソッドは Google にアクセスし地図データを得ています．Google マップにアクセスするためには「API キー」が必要です．キーは無料で取得できます．キー取得方法は<a href="../install.html#GoogleAPIKey">こちら</a>を参照してください．また，マップデータの取得は Google によって1日あたり 25,000 枚に制限されています．
+</strike>
 
 <p>
 類似機能である <a href="#Vsd_DrawRoadMap">DrawRoadMap()</a> との機能比較は<a href="#Vsd_GMaps_VS_OSM">こちら</a>を参照してください．
@@ -1120,7 +912,7 @@ DrawRoadMap() と <a href="#Vsd_DrawGoogleMaps">DrawGoogleMaps()</a> との機�
 </table>
 <a name="Vsd_Geocoding"></a>
 <hr />
-<h2><a name="TOC-Google-1"></a>Google マップの逆ジオコーディングによる住所取得</h2>
+<h2><a name="TOC-Google-1"></a>逆ジオコーディングによる住所取得</h2>
 <b>Vsd.Geocoding</b>( param )
 <p>
 </p>
@@ -1137,7 +929,7 @@ DrawRoadMap() と <a href="#Vsd_DrawGoogleMaps">DrawGoogleMaps()</a> との機�
 住所を表す文字列が返されます．
 
 <h3><a name="TOC--89"></a>解説</h3>
-Google マップ逆ジオコーディングを実行し，住所を表す文字列を取得します．
+逆ジオコーディングを実行し，住所を表す文字列を取得します．
 <p>
 結果は Vsd.Geocoding() の返り値として返されるほか，param.Address にも返されます．また，param.Result にはすべてのレスポンスが格納されます．逆ジオコーディングのレスポンスの詳細は<a href="https://developers.google.com/maps/documentation/geocoding/?hl=ja#ReverseGeocoding">こちら</a>を参照してください．
 </p>
@@ -1286,89 +1078,6 @@ MinVal ～ MaxVal の範囲を，大目盛りによって<b>最大</b>何分割�
 ここで MaxVal=130 に変更すると，大目盛り間隔が 10 だと分割数が 13 個になってしまうため，大目盛り間隔は 20 に調整され 0, 20, 40, ... , 120 の数値が描画されます．
 <p>
 大目盛り・小目盛りは，それぞれ個別に長さ，太さ，色を指定できます．</p>
-<a name="Vsd_DrawNeedle"></a>
-<hr />
-<h2><a name="TOC--98"></a>円形メータ用針描画</h2>
-<b>Vsd.DrawNeedle</b>( x, y, r1, r2, min_angle, max_angle, value, color [, width] )
-<p>
-</p>
-<h3><a name="TOC--99"></a>パラメータ</h3>
-<ul>
-<li>x, y<br />
-針回転の中心座標を指定します．
-	</li>
-<li>r1, r2<br />
-針の長さを指定します．詳細は解説を参照してください．
-	</li>
-<li>min_angle<br />
-メーター数値が 0 の時の針の<a href="#Param_Angle">角度</a>を指定します．
-	</li>
-<li>max_angle<br />
-メーター数値が最大の時の針の<a href="#Param_Angle">角度</a>を指定します．
-	</li>
-<li>value<br />
-針が指す数値を 0～1 の範囲で指定します．
-	</li>
-<li>color<br />
-針の<a href="#Param_ColorCode">カラーコード</a>を指定します．
-	</li>
-<li>width<br />
-針の線の太さを指定します．
-</li></ul>
-<h3><a name="TOC--100"></a>返り値</h3>
-返り値はありません．
-
-<h3><a name="TOC--101"></a>解説</h3>
-円形メーター用の針を描画します．<br />
-メーターの針が指す数値 (value) は 0～1 の範囲で指定します．すなわち value が 1 の時に針は max_angle の<a href="#Param_Angle">角度</a>を指すことになります．例えば最大 180km/h のスピードメータを描画したい場合，value には <a href="#Vsd_Speed">Vsd.Speed</a> / 180 を指定します．<br />
-r2 にはマイナスの値を指定できます．この場合，中心座標の反対側まで伸びる針を描画します．
-
-<a name="Vsd_DrawPolygon"></a>
-<hr />
-<h2><a name="TOC--102"></a>多角形の描画</h2>
-<b>Vsd.DrawPolygon</b>( points, color [, flag] )<br />
-<p>
-</p>
-<h3><a name="TOC--103"></a>パラメータ</h3>
-<ul>
-<li>points<br />
-多角形の頂点の x, y 座標を格納した，配列を指定します．</li>
-<li>color<br />
-多角形を描画する色の<a href="#Param_ColorCode">カラーコード</a>を指定します．</li>
-<li>flag<br />
-下記のいずれかの値を指定します．
-<table>
-<tbody>
-<tr>
-<td>DRAW_FILL</td>
-<td>：多角形の内部を塗りつぶします</td>
-</tr>
-<tr>
-<td>DRAW_NOCLOSE</td>
-<td>：points で指定された開始座標と終了座標を結ぶ直線を描画しません</td>
-</tr>
-</tbody>
-</table>
-</li>
-</ul>
-<h3><a name="TOC--104"></a>返り値</h3>
-返り値はありません．
-
-<h3><a name="TOC--105"></a>解説</h3>
-DrawPolygon() は，直線で構成される多角形を描画します．<br />
-多角形の頂点の x, y 座標を格納した配列を作成し，points に指定します．配列の要素数は必ず偶数個にし，配列の 2n 番目の要素に x 座標，2n+1 番目の要素に y 座標を格納します．
-<p>
-例: 菱型を描画します
-</p>
-<pre style="border:1px solid #eeeeee"><code>var Points = [
-// x座標  y座標
-     10, 20,  // 頂点1
-     20, 10,  // 頂点2
-     10,  0,  // 頂点3
-      0, 10,  // 頂点4
-];
-Vsd.DrawPolygon( Points, 0xFFFFFF, DRAW_FILL );
-</code></pre>
 <a name="Vsd_FormatTime"></a>
 <hr />
 <h2><a name="TOC--106"></a>時間を表す文字列への変換</h2>
@@ -1411,7 +1120,7 @@ Vsd.DrawPolygon( Points, 0xFFFFFF, DRAW_FILL );
 <th colspan="2">メソッド</th>
 </tr>
 <tr>
-<td><a href="#Log_ValueOfIndex">ValueOfIndex()</a></td>
+<td><a href="#Log_ValueOfIndex">ValueOfIndex( property, frame )</a></td>
 <td>任意の時刻のログの値を取得します</td>
 </tr>
 </tbody>
@@ -1473,12 +1182,16 @@ Log.Speed などでは，現在値しか取得できませんが，ValueOfIndex(
 <th colspan="2">コンストラクタ</th>
 </tr>
 <tr>
-<td><a href="#Image_Image">Image()</a></td>
+<td><a href="#Image_Image">Image( file )</a></td>
 <td>画像ファイルをロードします．</td>
 </tr>
 <tr>
-<td><a href="#Image_Image2">Image()</a></td>
+<td><a href="#Image_Image2">Image( org_image )</a></td>
 <td>既存の Image オブジェクトのコピーを作成します</td>
+</tr>
+<tr>
+<td><a href="#Image_Image3">Image( w, h )</a></td>
+<td>指定サイズの空の画像を作成します</td>
 </tr>
 <tr>
 <th colspan="2">プロパティ</th>
@@ -1499,12 +1212,52 @@ Log.Speed などでは，現在値しか取得できませんが，ValueOfIndex(
 <td>Image オブジェクトを明示的に破棄します</td>
 </tr>
 <tr>
-<td><a href="#Image_Resize">Resize()</a></td>
+<td><a href="#Image_Resize">Resize( width, height )</a></td>
 <td>画像を拡大・縮小します</td>
 </tr>
 <tr>
-<td><a href="#Image_Rotate">Rotate()</a></td>
+<td><a href="#Image_Rotate">Rotate( x, y, angle )</a></td>
 <td>画像を回転します</td>
+</tr>
+<tr>
+<td><a href="#Image_PutPixel">PutPixel( x, y, color )</a></td>
+<td>点を描画します</td>
+</tr>
+<tr>
+<td><a href="#Image_DrawLine">DrawLine( x1, y1, x2, y2, color [, width [, pattern]] )</a></td>
+<td>直線を描画します</td>
+</tr>
+<tr>
+<td><a href="#Image_DrawRect">DrawRect( x1, y1, x2, y2, color [, flag] )</a></td>
+<td>四角形を描画します</td>
+</tr>
+<tr>
+<td><a href="#Image_DrawCircle">DrawCircle( x, y, r, color [, flag] )</a></td>
+<td>円・楕円を描画します</td>
+</tr>
+<tr>
+<td><a href="#Image_DrawArc">DrawArc( x, y, a, b, start_angle, end_angle, color [, flag] )</a></td>
+<td>円弧・楕円を描画します</td>
+</tr>
+<tr>
+<td><a href="#Image_DrawText">DrawText( x, y, text, font [, color [, outline_color]] )</a></td>
+<td>文字列を描画します</td>
+</tr>
+<tr>
+<td><a href="#Image_DrawText">DrawTextAlign( x, y, align, text, font [, color [, outline_color]] )</a></td>
+<td>文字列の配置方法を指定して文字列を描画します</td>
+</tr>
+<tr>
+<td><a href="#Image_PutImage">PutImage( x, y, image [, align [, img_x , img_y , img_w , img_h ]] )</a></td>
+<td>画像を描画します</td>
+</tr>
+<tr>
+<td><a href="#Image_DrawNeedle">DrawNeedle( x, y, r1, r2, min_angle, max_angle, value, color [, width] )</a></td>
+<td>円形メータ用の針を描画します</td>
+</tr>
+<tr>
+<td><a href="#Image_DrawPolygon">DrawPolygon( points, color [, flag] )</a></td>
+<td>多角形を描画します</td>
 </tr>
 </tbody>
 </table>
@@ -1536,6 +1289,24 @@ image = new <b>Image</b>( org_image )<br />
 </li></ul>
 <h3><a name="TOC--121"></a>解説</h3>
 Image オブジェクトをコピーします．同じ画像ファイルを複数読み込む場合，ファイルから読み込むより高速に処理できます．
+
+
+<a name="Image_Image3"></a>
+<h2>指定サイズの画像の作成</h2>
+image = new <b>Image</b>( w, h )<br />
+<p>
+</p>
+<h3>パラメータ</h3>
+<ul>
+<li>w<br />
+作成する画像の幅をピクセル単位で指定します．
+</li>
+<li>h<br />
+作成する画像の高さをピクセル単位で指定します．
+</li>
+</ul>
+<h3>解説</h3>
+指定した幅と高さの Image オブジェクトを作成します．画像は透明な状態で初期化されます．
 
 <hr />
 <h2><a name="TOC--122"></a>プロパティ</h2>
@@ -1601,6 +1372,303 @@ image.<b>Rotate</b>( x, y, angle )<br />
 画像を指定された座標を中心に回転します．<br />
 画像サイズは変更されませんので，回転後の画像が画像範囲をはみ出る場合，はみ出た部分は切り捨てられます．また，画像範囲外の領域が画像範囲内に現れた場合，その領域は透明になります．
 
+<a name="Image_PutPixel"></a>
+<hr />
+<h2><a name="TOC-1-"></a>1ピクセルを描画</h2>
+<b>image.PutPixel</b>( x, y, color )
+<p>
+</p>
+<h3><a name="TOC--27"></a>パラメータ</h3>
+<ul>
+<li>x, y<br />
+点を打つ座標を指定します．
+	</li>
+<li>color<br />
+点の<a href="#Param_ColorCode">カラーコード</a>を指定します．
+</li></ul>
+<h3><a name="TOC--28"></a>返り値</h3>
+返り値はありません．
+
+<h3><a name="TOC--29"></a>解説</h3>
+1ピクセルを，指定された座標に描画します．
+
+
+<a name="Image_DrawLine"></a>
+<hr />
+<h2><a name="TOC--30"></a>直線の描画</h2>
+<b>image.DrawLine</b>( x1, y1, x2, y2, color [, width [, pattern]] )
+<p>
+</p>
+<h3><a name="TOC--31"></a>パラメータ</h3>
+<ul>
+<li>x1, y1<br />
+直線の開始座標を指定します．</li>
+<li>x2, y2<br />
+直線の終了座標を指定します．</li>
+<li>color<br />
+直線の色を<a href="#Param_ColorCode">カラーコード</a>で指定します．</li>
+<li>width<br />
+直線の太さを指定します．省略時は 1 が指定されたものとみなされます．</li>
+<li>pattern<br />
+直線のパターンを指定します．省略時は 0xFFFFFFFF が指定されたものとみなされます．</li>
+</ul>
+<h3><a name="TOC--32"></a>返り値</h3>
+返り値はありません．
+
+<h3><a name="TOC--33"></a>解説</h3>
+直線を描画します．
+<p>
+pattern で指定する数値により点線を描画することができます．pattern の各 bit が 1 のピクセルにのみ実際に描画される直線が，32ピクセルごとに繰り返されて，直線全体が描画されます．<br />
+例えば 0xAAAAAAAA を指定すると 1ピクセルごとの点線，0xFFFF0000 なら 16ピクセル毎の点線が描画されます．
+</p>
+<p>
+バグ: width に 1 以外を指定し，かつ <a href="#Param_ColorCode">カラーコード</a>のアルファ値が 0x00 でも 0xFF でもない場合，アルファ値が正常に反映されません．
+
+</p>
+
+<a name="Image_DrawRect"></a>
+<hr />
+<h2><a name="TOC--34"></a>四角形の描画</h2>
+<b>image.DrawRect</b>( x1, y1, x2, y2, color [, flag] )
+<p>
+</p>
+<h3><a name="TOC--35"></a>パラメータ</h3>
+<ul>
+<li>x1, y1<br />
+長方形の頂点の座標を指定します．
+	</li>
+<li>x2, y2<br />
+x1, y1 と対角をなす頂点の座標を指定します．
+	</li>
+<li>color<br />
+長方形を描画する<a href="#Param_ColorCode">カラーコード</a>を指定します．
+	</li>
+<li>flag<br />
+長方形の内部を塗りつぶす場合，DRAW_FILL を指定します．
+</li></ul>
+<h3><a name="TOC--36"></a>返り値</h3>
+返り値はありません．
+
+<h3><a name="TOC--37"></a>解説</h3>
+長方形，またはその内部を塗りつぶした図形を描画します．
+
+
+<a name="Image_DrawCircle"></a>
+<hr />
+<h2><a name="TOC--38"></a>円の描画</h2>
+<b>image.DrawCircle</b>( x, y, r, color [, flag] )
+<p>
+</p>
+<h3><a name="TOC--39"></a>パラメータ</h3>
+<ul>
+<li>x, y<br />
+円の中心座標を指定します．
+	</li>
+<li>r<br />
+円の半径を指定します．
+	</li>
+<li>color<br />
+円を描画する<a href="#Param_ColorCode">カラーコード</a>を指定します．
+	</li>
+<li>flag<br />
+円の内部を塗りつぶす場合，DRAW_FILL を指定します．
+</li></ul>
+<h3><a name="TOC--40"></a>返り値</h3>
+返り値はありません．
+
+<h3><a name="TOC--41"></a>解説</h3>
+円，またはその内部を塗りつぶした図形を描画します．
+
+
+<a name="Image_DrawArc"></a>
+<hr />
+<h2><a name="TOC--42"></a>円弧・楕円の描画</h2>
+<b>image.DrawArc</b>( x, y, a, b, start_angle, end_angle, color [, flag] )<br />
+<b>image.DrawArc</b>( x, y, a, b, c, d, start_angle, end_angle, color )
+<p>
+</p>
+<h3><a name="TOC--43"></a>パラメータ</h3>
+<ul>
+<li>x, y<br />
+円弧の中心座標を指定します．
+	</li>
+<li>a, b<br />
+外側の楕円の x 方向 / y 方向の半径を指定します．
+	</li>
+<li>c, d<br />
+内側の楕円の x 方向 / y 方向の半径を指定します．
+	</li>
+<li>start_angle, end_angle<br />
+円弧の開始<a href="#Param_Angle">角度</a>・終了<a href="#Param_Angle">角度</a>を指定します．
+	</li>
+<li>color<br />
+円弧の<a href="#Param_ColorCode">カラーコード</a>を指定します．
+	</li>
+<li>flag<br />
+楕円の内部を塗りつぶす場合，DRAW_FILL を指定します．start_angle と end_angle が等しくない場合，DRAW_FILL を指定することはできません．
+</li></ul>
+<h3><a name="TOC--44"></a>返り値</h3>
+返り値はありません．
+
+<h3><a name="TOC--45"></a>解説</h3>
+円弧または楕円を描画します．
+<p>
+</p>
+<div style="display:block;text-align:left"><a href="DrawArc.png" imageanchor="1"><img border="0" height="98" src="DrawArc.png?height=98&amp;width=320" width="320" /></a></div>
+一つ目の書式では，太さ 1 の線で円弧・楕円を描画，または内部が塗りつぶされた楕円を描画します．<br />
+二つ目の書式では，外側の円弧と内側の円弧で囲まれた，幅を持った円弧・楕円を描画します．<br />
+start_angle と end_angle の値が等しい場合は，楕円が描画されます．
+start_angle と end_angle の値が等しくない場合は，start_angle を開始<a href="#Param_Angle">角度</a>として，時計回りに円弧が描画されます．したがって，start_angle と end_angle の指定順序には意味があります．
+<p>
+a と b が等しくない場合，start_angle, end_angle は実際に描画される角度とは異なります．イメージとしては，正円で指定の角度で円弧を描いた後，a, b にしたがって縦横比を変形させる感じです．
+</p>
+
+<a name="Image_DrawText"></a>
+<hr />
+<h2><a name="TOC--46"></a>文字列の描画</h2>
+<b>image.DrawTextAlign</b>( x, y, align, text, font [, color [, outline_color]] )<br />
+<b>image.DrawText</b>( x, y, text, font [, color [, outline_color]] )
+<p>
+</p>
+<h3><a name="TOC--47"></a>パラメータ</h3>
+<ul>
+<li>x, y<br />
+文字列を描画する座標を指定します．
+	</li>
+<li>align<br />
+指定した座標に対し，文字列をどのように配置するか (<a href="#Param_Align">アライメント</a>) を指定します．
+	</li>
+<li>text<br />
+表示する文字列を指定します．
+	</li>
+<li>font<br />
+表示に使用する <a href="#Object_Font">Font</a> オブジェクトを指定します．
+	</li>
+<li>color<br />
+文字列の<a href="#Param_ColorCode">カラーコード</a>を指定します．省略時は 0xFFFFFF (白) を指定したものとみなされます．
+	</li>
+<li>outline_color<br />
+font が縁取り (FONT_OUTLINE) 属性付きで作成された<a href="#Object_Font">フォント</a>の場合，縁取り部分の<a href="#Param_ColorCode">カラーコード</a>を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
+</li></ul>
+<h3><a name="TOC--48"></a>返り値</h3>
+返り値はありません．
+
+<h3><a name="TOC--49"></a>解説</h3>
+文字列を描画します．<br />
+image.DrawText は，image.DrawTextAlign の align パラメータに ALIGN_LEFT | ALIGN_TOP を指定したのと同じです．
+
+<a name="Image_PutImage"></a>
+<hr />
+<h2><a name="TOC--50"></a>画像の描画</h2>
+<b>image.PutImage</b>( x, y, image [, align [, img_x , img_y , img_w , img_h ]] )
+<p>
+</p>
+<h3><a name="TOC--51"></a>パラメータ</h3>
+<ul>
+<li>x, y<br />
+画像を描画する座標を指定します．
+	</li>
+<li>image<br />
+表示する <a href="#Object_Image">Image</a> オブジェクトを指定します．
+	</li>
+<li>align<br />
+指定した座標に対し，画像をどのように配置するか (<a href="#Param_Align">アライメント</a>) を指定します．省略時は 0 を指定したものとみなされます．
+</li>
+<li>img_x, img_y, img_w, img_h<br />
+画像の一部だけを描画したい場合，画像内 x, y 座標，描画幅，描画高さを指定します．省略時は，画像全体が描画されます．
+</li>
+</ul>
+<h3><a name="TOC--52"></a>返り値</h3>
+返り値はありません．
+
+<h3><a name="TOC--53"></a>解説</h3>
+指定された座標に対し指定された画像を描画します．
+
+
+<a name="Image_DrawNeedle"></a>
+<hr />
+<h2><a name="TOC--98"></a>円形メータ用針描画</h2>
+<b>image.DrawNeedle</b>( x, y, r1, r2, min_angle, max_angle, value, color [, width] )
+<p>
+</p>
+<h3><a name="TOC--99"></a>パラメータ</h3>
+<ul>
+<li>x, y<br />
+針回転の中心座標を指定します．
+	</li>
+<li>r1, r2<br />
+針の長さを指定します．詳細は解説を参照してください．
+	</li>
+<li>min_angle<br />
+メーター数値が 0 の時の針の<a href="#Param_Angle">角度</a>を指定します．
+	</li>
+<li>max_angle<br />
+メーター数値が最大の時の針の<a href="#Param_Angle">角度</a>を指定します．
+	</li>
+<li>value<br />
+針が指す数値を 0～1 の範囲で指定します．
+	</li>
+<li>color<br />
+針の<a href="#Param_ColorCode">カラーコード</a>を指定します．
+	</li>
+<li>width<br />
+針の線の太さを指定します．
+</li></ul>
+<h3><a name="TOC--100"></a>返り値</h3>
+返り値はありません．
+
+<h3><a name="TOC--101"></a>解説</h3>
+円形メーター用の針を描画します．<br />
+メーターの針が指す数値 (value) は 0～1 の範囲で指定します．すなわち value が 1 の時に針は max_angle の<a href="#Param_Angle">角度</a>を指すことになります．例えば最大 180km/h のスピードメータを描画したい場合，value には <a href="#Vsd_Speed">Vsd.Speed</a> / 180 を指定します．<br />
+r2 にはマイナスの値を指定できます．この場合，中心座標の反対側まで伸びる針を描画します．
+
+
+<a name="Image_DrawPolygon"></a>
+<hr />
+<h2><a name="TOC--102"></a>多角形の描画</h2>
+<b>image.DrawPolygon</b>( points, color [, flag] )<br />
+<p>
+</p>
+<h3><a name="TOC--103"></a>パラメータ</h3>
+<ul>
+<li>points<br />
+多角形の頂点の x, y 座標を格納した，配列を指定します．</li>
+<li>color<br />
+多角形を描画する色の<a href="#Param_ColorCode">カラーコード</a>を指定します．</li>
+<li>flag<br />
+下記のいずれかの値を指定します．
+<table>
+<tbody>
+<tr>
+<td>DRAW_FILL</td>
+<td>：多角形の内部を塗りつぶします</td>
+</tr>
+<tr>
+<td>DRAW_NOCLOSE</td>
+<td>：points で指定された開始座標と終了座標を結ぶ直線を描画しません</td>
+</tr>
+</tbody>
+</table>
+</li>
+</ul>
+<h3><a name="TOC--104"></a>返り値</h3>
+返り値はありません．
+
+<h3><a name="TOC--105"></a>解説</h3>
+DrawPolygon() は，直線で構成される多角形を描画します．<br />
+多角形の頂点の x, y 座標を格納した配列を作成し，points に指定します．配列の要素数は必ず偶数個にし，配列の 2n 番目の要素に x 座標，2n+1 番目の要素に y 座標を格納します．
+<p>
+例: 菱型を描画します
+</p>
+<pre style="border:1px solid #eeeeee"><code>var Points = [
+// x座標  y座標
+     10, 20,  // 頂点1
+     20, 10,  // 頂点2
+     10,  0,  // 頂点3
+      0, 10,  // 頂点4
+];
+image.DrawPolygon( Points, 0xFFFFFF, DRAW_FILL );
+</code></pre>
 <a name="Object_Font"></a>
 <hr />
 <h1><a name="TOC-Font-"></a>Font オブジェクト</h1>
@@ -1611,7 +1679,7 @@ image.<b>Rotate</b>( x, y, angle )<br />
 <th colspan="2">コンストラクタ</th>
 </tr>
 <tr>
-<td><a href="#Font_Font">Font()</a></td>
+<td><a href="#Font_Font">Font( font_name, size [, attr] )</a></td>
 <td>フォントを作成します</td>
 </tr>
 <tr>
@@ -1629,7 +1697,7 @@ image.<b>Rotate</b>( x, y, angle )<br />
 <td>Font オブジェクトを明示的に破棄します</td>
 </tr>
 <tr>
-<td><a href="#Font_GetTextWidth">GetTextWidth()</a></td>
+<td><a href="#Font_GetTextWidth">GetTextWidth( string )</a></td>
 <td>文字列を表示した時の横幅を取得します</td>
 </tr>
 </tbody>
@@ -1749,7 +1817,7 @@ Vsd.DrawTextAlign / Vsd.DrawText 等で，font で指定したフォントで文
 <td>File オブジェクトを明示的に破棄します</td>
 </tr>
 <tr>
-<td><a href="#File_Open">Open()</a></td>
+<td><a href="#File_Open">Open( file, mode )</a></td>
 <td>ファイルをオープンします</td>
 </tr>
 <tr>
@@ -1761,7 +1829,7 @@ Vsd.DrawTextAlign / Vsd.DrawText 等で，font で指定したフォントで文
 <td>テキストファイルを 1行読込みます</td>
 </tr>
 <tr>
-<td><a href="#File_Seek">Seek()</a></td>
+<td><a href="#File_Seek">Seek( offset, whence )</a></td>
 <td>ファイルの読み書きオフセットの位置を変更します</td>
 </tr>
 <tr>
@@ -1817,35 +1885,35 @@ Vsd.DrawTextAlign / Vsd.DrawText 等で，font で指定したフォントで文
 <td>32bit 符号無し整数をリードします</td>
 </tr>
 <tr>
-<td><a href="#File_WriteBin">WriteChar()</a></td>
+<td><a href="#File_WriteBin">WriteChar( num )</a></td>
 <td>8bit 符号付き整数をライトします</td>
 </tr>
 <tr>
-<td><a href="#File_WriteBin">WriteDouble()</a></td>
+<td><a href="#File_WriteBin">WriteDouble( num )</a></td>
 <td>倍精度浮動小数をライトします</td>
 </tr>
 <tr>
-<td><a href="#File_WriteBin">WriteFloat()</a></td>
+<td><a href="#File_WriteBin">WriteFloat( num )</a></td>
 <td>単精度浮動小数をライトします</td>
 </tr>
 <tr>
-<td><a href="#File_WriteBin">WriteIntB()</a></td>
+<td><a href="#File_WriteBin">WriteIntB( num )</a></td>
 <td>32bit 符号付き整数をライトします</td>
 </tr>
 <tr>
-<td><a href="#File_WriteBin">WriteIntL()</a></td>
+<td><a href="#File_WriteBin">WriteIntL( num )</a></td>
 <td>32bit 符号付き整数をライトします</td>
 </tr>
 <tr>
-<td><a href="#File_WriteLine">WriteLine()</a></td>
+<td><a href="#File_WriteLine">WriteLine( str )</a></td>
 <td>文字列をライトします</td>
 </tr>
 <tr>
-<td><a href="#File_WriteBin">WriteShortB()</a></td>
+<td><a href="#File_WriteBin">WriteShortB( num )</a></td>
 <td>16bit 符号付き整数をライトします</td>
 </tr>
 <tr>
-<td><a href="#File_WriteBin">WriteShortL()</a></td>
+<td><a href="#File_WriteBin">WriteShortL( num )</a></td>
 <td>16bit 符号付き整数をライトします</td>
 </tr>
 <tr>
@@ -2232,7 +2300,7 @@ file.<b>ZipNextFile</b>()<br />
 パラメータはありません．
 <h3><a name="TOC--184"></a>返り値</h3>
 オープンされた zip 書庫内のファイル名を返します．<br />
-それ以上書庫内にファイルがない場合は undefined を返します．
+それ以上書庫内にファイルがない場合は "" を返します．
 
 <h3><a name="TOC--185"></a>解説</h3>
 zip 書庫内の最初・次のファイルをオープンし，ReadLine() 等が実行できる状態にします．
@@ -2261,36 +2329,6 @@ while( filename = file.ZipNextFile()){
   }
 }
 file.Close();</code></pre>
-<a name="Object_ActiveXObject"></a>
-<hr />
-<h1><a name="TOC-ActiveXObject-"></a>ActiveXObject オブジェクト</h1>
-<h2><a name="TOC--186"></a>一覧</h2>
-<table border="">
-<tbody>
-<tr>
-<th colspan="2">コンストラクタ</th>
-</tr>
-<tr>
-<td><a href="#Font_ActiveXObject">ActiveXObject()</a></td>
-<td>オートメーション オブジェクトへのインターフェイスを作成します</td>
-</tr>
-</tbody>
-</table>
-<a name="Font_ActiveXObject"></a>
-<hr />
-<h2><a name="TOC--187"></a>コンストラクタ</h2>
-obj = new <b>ActiveXObject</b>( server_name )<br />
-<p>
-</p>
-<h3><a name="TOC--188"></a>パラメータ</h3>
-<ul>
-<li>server_name<br />
-		オブジェクトを提供するアプリケーション名，クラス名を指定します
-	</li>
-</ul>
-<h3><a name="TOC--189"></a>解説</h3>
-Windows Scripting Host 等で提供されている ActiveXObject とほぼ同等の機能です．より詳細な解説は他の ActiveXObject の解説を参照してください．<br />
-実装されていない機能も多々ありますが，"WScript.Shell" や "Msxml2.XMLHTTP.6.0" 程度なら動作すると思います．
 
 <hr />
 <h1><a name="TOC--190"></a>パラメータについての補足</h1>
