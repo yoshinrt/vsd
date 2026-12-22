@@ -703,6 +703,8 @@ void CVsdImage::DrawLine1AA(double x0, double y0, double x1, double y1, CPixel y
 		std::swap(dx, dy);
 	}
 
+	if(x0 == x1) return;
+	
 	// x 増加方向にする
 	if(x0 > x1){
 		std::swap(x0, x1);
@@ -750,7 +752,7 @@ void CVsdImage::DrawLine1AA(double x0, double y0, double x1, double y1, CPixel y
 		if(e >= 1){
 			++iy;
 			e -= 1;
-		}else if(e <= 0){
+		}else if(e < 0){
 			--iy;
 			e += 1;
 		}

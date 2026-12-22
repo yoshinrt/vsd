@@ -767,10 +767,15 @@ bool CVsdFilter::ConfigSave(const wchar_t *wszFileName){
 		}
 	}
 	
+	std::string strHeader = std::format(
+		"DirectShowSource( \"{}\", pixel_type=\"YUY2\", fps={}.0/{} )\nVSDFilter( \\\n",
+		fileinfo->name, fileinfo->video_rate, fileinfo->video_scale
+	);
+	
 	return m_Param.Save(
 		wszFileName,
-		AnsiToWide(fileinfo->name).c_str(),
-		fileinfo->video_rate, fileinfo->video_scale
+		strHeader.c_str(),
+		")\n"
 	);
 }
 

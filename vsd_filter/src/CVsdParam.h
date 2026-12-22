@@ -20,5 +20,5 @@ public:
 
 	void Initialize();
 	bool Load(const wchar_t *wszCfgFile);
-	bool Save(const wchar_t* wszCfgFile, const wchar_t* wszMovieFile, int fpsDivident, int fpsDivisor) const;
+	bool Save(const wchar_t* wszCfgFile, const char *szHeader, const char *szFooter) const;
 };

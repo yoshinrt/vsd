@@ -216,17 +216,6 @@ bool AssignByConfigName(
 	return false;
 }
 
-void AppendDiffLines(const CVsdParam& self, std::vector<std::string>& strLines) {
-	#define DEF_PARAM_STR(cfg_name, type, var_name, init, ...) \
-		if (self.var_name != static_cast<type>(init)) { \
-			strLines.push_back(std::string("\t") + (#cfg_name) + "=" + FormatValue(self.var_name)); \
-		}
-	#define DEF_PARAM_TRK DEF_PARAM_STR
-	#define DEF_PARAM_CHK DEF_PARAM_STR
-	#define DEF_PARAM_SDW DEF_PARAM_STR
-	#include "def_param.h"
-}
-
 } // namespace
 
 void CVsdParam::Initialize(){
@@ -315,19 +304,25 @@ bool CVsdParam::Load(const wchar_t* wszCfgFile) {
 	return true;
 }
 
-	bool CVsdParam::Save(const wchar_t* wszCfgFile, const wchar_t* wszMovieFile, int fpsDivident, int fpsDivisor) const {
-	if (!wszCfgFile || !wszMovieFile || fpsDivisor == 0) {
-		return false;
-	}
+bool CVsdParam::Save(const wchar_t* wszCfgFile, const char *szHeader, const char *szFooter) const {
+	if (!wszCfgFile) return false;
 
 	std::ofstream ofs(wszCfgFile, std::ios::out | std::ios::binary | std::ios::trunc);
-	if (!ofs.is_open()) {
-		return false;
-	}
-
+	if (!ofs.is_open()) return false;
+	
+	ofs << szHeader;
+	
 	std::vector<std::string> strLines;
-	AppendDiffLines(*this, strLines);
-
+	
+	#define DEF_PARAM_STR(cfg_name, type, var_name, init, ...) \
+		if (var_name != static_cast<type>(init)) { \
+			strLines.push_back(std::string("\t") + (#cfg_name) + "=" + FormatValue(var_name)); \
+		}
+	#define DEF_PARAM_TRK DEF_PARAM_STR
+	#define DEF_PARAM_CHK DEF_PARAM_STR
+	#define DEF_PARAM_SDW DEF_PARAM_STR
+	#include "def_param.h"
+	
 	if (!m_Mark.empty()) {
 		std::ostringstream markBuf;
 		markBuf << "\tmark=\"";
@@ -341,12 +336,6 @@ bool CVsdParam::Load(const wchar_t* wszCfgFile) {
 		strLines.push_back(markBuf.str());
 	}
 
-	ofs << std::format(
-		"DirectShowSource( \"{}\", pixel_type=\"YUY2\", fps={}.0/{} )\nVSDFilter( \\\n",
-		WideToAnsi(wszMovieFile),
-		fpsDivident,
-		fpsDivisor
-	);
 	for (size_t i = 0; i < strLines.size(); ++i) {
 		ofs << strLines[i];
 		if (i + 1 < strLines.size()) {
@@ -354,7 +343,7 @@ bool CVsdParam::Load(const wchar_t* wszCfgFile) {
 		}
 		ofs << " \\\n";
 	}
-	ofs << ")\n";
+	ofs << szFooter;
 
 	return ofs.good();
 }
