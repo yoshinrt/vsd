@@ -4,10 +4,8 @@
 
 $File = $ARGV[0];
 
-print "Appveyor " if($ENV{APPVEYOR});
-
 # git リビジョンを得る
-$Rev = split(/\n/, `git log --oneline`);
+chomp($Rev = `git rev-list --count --first-parent HEAD`);
 print "Commit:$Rev ";
 
 if(!$ENV{APPVEYOR}){
