@@ -3,69 +3,66 @@
 
 cd %~dp0
 
-call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvars32.bat"
+for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
+	call "%%i\VC\Auxiliary\Build\vcvars32.bat"
+)
 
-set path=c:\cygwin\bin;C:\strawberry\c\bin;C:\strawberry\perl\site\bin;C:\strawberry\perl\bin;C:\ProgramData\chocolatey\lib\zip\tools;%PATH%
+set path=c:\cygwin64\bin;c:\cygwin\bin;C:\strawberry\c\bin;C:\strawberry\perl\site\bin;C:\strawberry\perl\bin;C:\ProgramData\chocolatey\lib\zip\tools;%PATH%
 
-msbuild /p:Configuration=ReleaseMTA /t:Rebuild dds_lib\dds_lib\dds_lib.vcxproj
+msbuild vsd_filter.sln /p:Configuration=Release /p:Platform=Win32 /t:vsd_filter
 if errorlevel 1 exit /b %errorlevel%
-msbuild /p:Configuration=Release make\make.vcxproj
+msbuild vsd_filter.sln /p:Configuration=Release /p:Platform=Win32 /t:vsd_filter_avs
 if errorlevel 1 exit /b %errorlevel%
-msbuild /p:Configuration=ReleaseMT /t:Rebuild vsd_filter\vsd_filter.vcxproj
-if errorlevel 1 exit /b %errorlevel%
-msbuild /p:Configuration=ReleaseMT /t:Rebuild vsd_filter_avs\vsd_filter_avs.vcxproj
+msbuild vsd_filter.sln /p:Configuration=Release /p:Platform=x64 /t:vsd_filter_avs
 if errorlevel 1 exit /b %errorlevel%
 
 set LANG=ja_JP.UTF-8
 
 :release
 
-rmdir /s/q zrelease
-xcopy /e/i/y installer zrelease
+setlocal EnableDelayedExpansion
 
-pushd zrelease
-	move vsd_filter_gps.exe ..
-	mkdir plugins
+for /f "tokens=3" %%r in ( src\rev_num.h ) do (
+	set rev=%%r
+)
+
+rmdir /s/q release_work
+mkdir release_work
+
+pushd release_work
+	mkdir aviutl
+	mkdir avisynth_x86
+	mkdir avisynth_x64
 	
-	pushd plugins
-		copy ..\..\vsd_filter\ReleaseMT\vsd_filter.dll vsd_filter_gps.auf
-		copy ..\..\vsd_filter_avs\ReleaseMT\vsd_filter_avs.dll .
-		
+	: dll コピー
+	copy ..\vsd_filter\Win32\Release\vsd_filter.dll aviutl\vsd_filter_gps.auf
+	copy ..\vsd_filter_avs\Win32\Release\vsd_filter_avs.dll avisynth_x86
+	copy ..\vsd_filter_avs\x64\Release\vsd_filter_avs.dll avisynth_x64
+	
+	pushd aviutl
+		: plugin コピー，ファイル整理
 		xcopy /e/i/y ..\..\vsd_plugins vsd_plugins
 		
-		cd vsd_plugins
-		rmdir /s/q gallery
-		del /s/q _log_reader\vsd_log.js
-		move _user_config.js.sample _user_config.js
+		pushd vsd_plugins
+			rmdir /s/q gallery
+			move _user_config.js.sample _user_config.js
+		popd
 	popd
 	
-	zip -9r ../vsd_filter_gps.exe *
+	robocopy aviutl\vsd_plugins avisynth_x86\vsd_plugins /s
+	robocopy aviutl\vsd_plugins avisynth_x64\vsd_plugins /s
+	
+	: ライセンスファイルコピー
+	copy ..\..\LICENSE .
+	robocopy .. LICENSES *LICENSE* gpl.txt /S /XD release_work
+	
+	: zip 作成
+	zip -9r ../vsd_filter_%rev%.zip *
 	if errorlevel 1 exit /b %errorlevel%
 popd
-
-call :rename
 
 if not exist c:\cygwin exit /b 0
 
 if "%APPVEYOR%"=="" pause
 
-rmdir /s/q zrelease
-call :clean > nul 2>&1
-exit /b 0
-
-:=============================================================================
-:rename
-for /f "tokens=3" %%r in ( rev_num.h ) do (
-	move vsd_filter_gps.exe vsd_filter_gps_r%%r.exe
-	exit /b 0
-)
-
-:=============================================================================
-:clean
-rmdir /s/q vsd_filter\Release
-rmdir /s/q vsd_filter\ReleaseMT
-rmdir /s/q vsd_filter\Debug
-rmdir /s/q vsd_filter_avs\Release
-rmdir /s/q vsd_filter_avs\ReleaseMT
-rmdir /s/q vsd_filter_avs\Debug
-rmdir /s/q dds_lib\dds_lib\Win32
+rmdir /s/q release_work
