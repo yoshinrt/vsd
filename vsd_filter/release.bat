@@ -57,7 +57,7 @@ pushd release_work
 	robocopy .. LICENSES *LICENSE* gpl.txt /S /XD release_work
 	
 	: zip çÏê¨
-	zip -9r ../vsd_filter_%rev%.zip *
+	7z a -tzip -mx=9 ../vsd_filter_%rev%.zip *
 	if errorlevel 1 exit /b %errorlevel%
 popd
 

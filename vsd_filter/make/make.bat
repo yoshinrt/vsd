@@ -20,7 +20,7 @@ if exist c:\cygwin64\bin\ (
 ) else (
 	echo cygwin not detected
 	
-	perl %make_dir%\make_js_func.pl ScriptIF.h
+	perl %make_dir%\make_js_func.pl ScriptIF.cpp
 	perl %make_dir%\set_git_version.pl rev_num.h
 )
 

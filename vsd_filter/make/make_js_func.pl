@@ -1,7 +1,5 @@
 #!/usr/bin/perl -w
 
-$ENV{'PATH'} = "$ENV{'HOME'}/bin:" . $ENV{'PATH'};
-
 $OutputFile = $ARGV[0];
 
 open(fpOut, "> $OutputFile");
