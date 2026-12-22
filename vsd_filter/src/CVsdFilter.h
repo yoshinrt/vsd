@@ -19,7 +19,7 @@
 #ifdef AVS_PLUGIN
 	#include "avisynth.h"
 #else
-	#include "external/filter.h"
+	#include "filter.h"
 #endif
 
 /****************************************************************************/
