@@ -768,14 +768,26 @@ bool CVsdFilter::ConfigSave(const wchar_t *wszFileName){
 	}
 	
 	std::string strHeader = std::format(
-		"DirectShowSource( \"{}\", pixel_type=\"YUY2\", fps={}.0/{} )\nVSDFilter( \\\n",
+		"file=\"{}\" # fps={}.0/{}\n"
+		"AudioDub(LSMASHVideoSource(file, format=\"YUY2\"), LSMASHAudioSource(file))\n"
+		"VSDFilter( \\\n",
 		fileinfo->name, fileinfo->video_rate, fileinfo->video_scale
 	);
 	
+	std::string strFooter = ")\n";
+	int iSelStart, iSelEnd;
+
+	if (filter->exfunc->get_select_frame(editp, &iSelStart, &iSelEnd)) {
+		if (iSelEnd == GetFrameMax() - 1) iSelEnd = 0;
+		if (iSelStart != 0 || iSelEnd != 0){
+			strFooter += std::format("Trim({}, {})\n", iSelStart, iSelEnd);
+		}
+	}
+
 	return m_Param.Save(
 		wszFileName,
 		strHeader.c_str(),
-		")\n"
+		strFooter.c_str()
 	);
 }
 
