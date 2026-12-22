@@ -1,0 +1,30 @@
+name: Build vsd_filter
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    defaults:
+      run:
+        shell: cmd
+        working-directory: vsd_filter
+
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build
+        run: call release.bat
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsd-release
+          path: vsd_filter/*.zip
+          if-no-files-found: error
