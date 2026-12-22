@@ -1,3 +1,5 @@
+[![Build vsd_filter](https://github.com/yoshinrt/vsd/actions/workflows/build.yml/badge.svg)](https://github.com/yoshinrt/vsd/actions/workflows/build.yml)
+
 VSD プロジェクト
 ======================
 
