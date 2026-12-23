@@ -6,18 +6,18 @@ permalink: /skin_reference.html
 
 ---
 
-# <a id="TOC-VSD-"></a>VSD 組込みオブジェクト一覧
+# VSD 組込みオブジェクト一覧
 
 | オブジェクト名 | 説明 |
 | --- | --- |
-| [グローバルメソッド・オブジェクト](#Object_Global) | どのオブジェクトにも属さない，グローバルなメソッド・オブジェクトです |
-| [Vsd](#Object_Vsd) | 画面描画等，VSD システムの基本となるオブジェクトです |
-| [Log](#Object_Log) | 走行データの取得を行うためのオブジェクトです |
-| [Image](#Object_Image) | 画像ファイルを扱うためのオブジェクトです |
-| [Font](#Object_Font) | フォントを扱うためのオブジェクトです |
-| [File](#Object_File) | ファイルを扱うためのオブジェクトです |
+| [グローバルメソッド・オブジェクト](#グローバルメソッドオブジェクト) | どのオブジェクトにも属さない，グローバルなメソッド・オブジェクトです |
+| [Vsd](#vsd-オブジェクト) | 画面描画等，VSD システムの基本となるオブジェクトです |
+| [Log](#log-オブジェクト) | 走行データの取得を行うためのオブジェクトです |
+| [Image](#image-オブジェクト) | 画像ファイルを扱うためのオブジェクトです |
+| [Font](#font-オブジェクト) | フォントを扱うためのオブジェクトです |
+| [File](#file-オブジェクト) | ファイルを扱うためのオブジェクトです |
 
-<a id="Object_Global"></a>
+
 
 ---
 
@@ -27,14 +27,14 @@ permalink: /skin_reference.html
 
 | メソッド |  |
 | --- | --- |
-| [GetDistanceByLngLat( lng1, lat1, lng2, lat2 )](#Global_GetDistanceByLngLat) | 緯度・経度を指定した 2点間の距離を求めます |
-| [Include( file )](#Global_Include) | 他の JavaScript ファイルをインクルードします |
-| [MessageBox( string [, caption [, type]] )](#Global_MessageBox) | メッセージボックスを表示します |
-| [Print( string )](#Global_Print) | コンソールに文字列表示します |
-| [Printf( format [, arg ...] )](#Global_Printf) | 書式指定変換した文字列をコンソールに表示します |
-| [Sprintf( format [, arg ...] )](#Global_Sprintf) | 書式指定変換した文字列を返します |
+| [GetDistanceByLngLat( lng1, lat1, lng2, lat2 )](#緯度経度を指定した-2点間の距離を求める) | 緯度・経度を指定した 2点間の距離を求めます |
+| [Include( file )](#他の-javascript-ファイルのインクルード) | 他の JavaScript ファイルをインクルードします |
+| [MessageBox( string [, caption [, type]] )](#メッセージボックスの表示) | メッセージボックスを表示します |
+| [Print( string )](#コンソールへの文字列表示) | コンソールに文字列表示します |
+| [Printf( format [, arg ...] )](#書式指定変換した文字列のコンソールへの表示) | 書式指定変換した文字列をコンソールに表示します |
+| [Sprintf( format [, arg ...] )](#書式指定変換した文字列の取得) | 書式指定変換した文字列を返します |
 
-<a id="Global_MessageBox"></a>
+
 
 ---
 
@@ -61,7 +61,7 @@ permalink: /skin_reference.html
 
 Windows API の MessageBox() と同等の機能です．type, 返り値についての詳細は[Windows API の解説ページ](https://msdn.microsoft.com/ja-jp/library/cc410914.aspx)を参照してください．Windows API の解説ページに記載の MB_*, ID* 定数は VSD でも使用できます．
 
-<a id="Global_Print"></a>
+
 
 ---
 
@@ -86,7 +86,7 @@ MessageBox() は，そこで JavaScript の実行が一時停止してしまい�
 
 コンソールウィンドウを閉じるためには，コンソールウィンドウにフォーカスがある状態で Ctrl+C キーを押してください (ウィンドウ右上の閉じるボタンで閉じることはできません)．
 
-<a id="Global_Printf"></a>
+
 
 ---
 
@@ -109,9 +109,9 @@ MessageBox() は，そこで JavaScript の実行が一時停止してしまい�
 
 format に指定された書式に従って変換を行った文字列をコンソールウィンドウに表示します．C 言語の printf() と同等の機能です．<br>
 
-コンソールウィンドウについては [Print()](#Global_Print) を，書式変換については [Sprintf()](#Global_Sprintf) を参照してください．
+コンソールウィンドウについては [Print()](#コンソールへの文字列表示) を，書式変換については [Sprintf()](#書式指定変換した文字列の取得) を参照してください．
 
-<a id="Global_Sprintf"></a>
+
 
 ---
 
@@ -143,11 +143,11 @@ Sprintf() で使用できる書式構文は[こちら](https://msdn.microsoft.co
 
 - サイズ指定の h l ll w I I32 I64
 
-<a id="Global_Include"></a>
+
 
 ---
 
-## <a id="TOC-JavaScript-"></a>他の JavaScript ファイルのインクルード
+## 他の JavaScript ファイルのインクルード
 
 **Include**( file )<br>
 
@@ -166,11 +166,11 @@ Sprintf() で使用できる書式構文は[こちら](https://msdn.microsoft.co
 
 file を「Vsd.SkinDir + "file.js"」等とすることで，インクルード元 *.js と同じディレクトリにある file.js をインクルードすることができます．
 
-<a id="Global_GetDistanceByLngLat"></a>
+
 
 ---
 
-## <a id="TOC-2-"></a>緯度・経度を指定した 2点間の距離を求める
+## 緯度・経度を指定した 2点間の距離を求める
 
 **GetDistanceByLngLat**( lng1, lat1, lng2, lat2 )<br>
 
@@ -189,146 +189,146 @@ file を「Vsd.SkinDir + "file.js"」等とすることで，インクルード�
 
 ヒュベニの公式を使用して，2点間の距離をメートル単位で返します．
 
-<a id="Object_Vsd"></a>
+
 
 ---
 
-# <a id="TOC-Vsd-"></a>Vsd オブジェクト
+# Vsd オブジェクト
 
 ## 一覧
 
 | プロパティ |  |
 | --- | --- |
-| [BestLapTime](#Vsd_BestLapTime) | ベストラップタイム |
-| [Config_graph](#Vsd_Config_graph) | VSD 設定ダイアログの グラフ表示 取得 |
-| [Config_lap_time](#Vsd_Config_lap_time) | VSD 設定ダイアログの ラップタイム表示 取得 |
-| [Config_map_length](#Vsd_Config_map_length) | VSD 設定ダイアログの 走行軌跡長さ 取得 |
-| [DateTime](#Vsd_DateTime) | GPS 時刻の取得 |
-| [DiffTime](#Vsd_DiffTime) | 最速ラップとの時間差 |
-| [ElapsedTime](#Vsd_ElapsedTime) | ラップ経過時間 |
-| [FrameCnt](#Vsd_FrameCnt) | 現在のフレーム番号 |
-| [FramePerSecond](#Vsd_FramePerSecond) | 動画の FPS |
-| [Height](#Vsd_Height) | 動画の縦サイズ |
-| [IsSaving](#Vsd_IsSaving) | AVIUtl が動画保存中かどうか |
-| [LapCnt](#Vsd_LapCnt) | 走行中ラップ数 |
-| [LapTime](#Vsd_LapTime) | 走行中ラップタイム |
-| [MaxFrameCnt](#Vsd_MaxFrameCnt) | 動画の総フレーム数 |
-| [MaxLapCnt](#Vsd_MaxLapCnt) | 総ラップ数 |
-| [Revision](#Vsd_Revision) | VSD for GPS リビジョン番号 |
-| [SkinDir](#Vsd_SkinDir) | スキンファイルが置かれているディレクトリ名 |
-| [Width](#Vsd_Width) | 動画の横サイズ |
+| [BestLapTime](#vsdbestlaptime) | ベストラップタイム |
+| [Config_graph](#vsdconfiggraph) | VSD 設定ダイアログの グラフ表示 取得 |
+| [Config_lap_time](#vsdconfiglaptime) | VSD 設定ダイアログの ラップタイム表示 取得 |
+| [Config_map_length](#vsdconfigmaplength) | VSD 設定ダイアログの 走行軌跡長さ 取得 |
+| [DateTime](#vsddatetime) | GPS 時刻の取得 |
+| [DiffTime](#vsddifftime) | 最速ラップとの時間差 |
+| [ElapsedTime](#vsdelapsedtime) | ラップ経過時間 |
+| [FrameCnt](#vsdframecnt) | 現在のフレーム番号 |
+| [FramePerSecond](#vsdframepersecond) | 動画の FPS |
+| [Height](#vsdheight) | 動画の縦サイズ |
+| [IsSaving](#vsdissaving) | AVIUtl が動画保存中かどうか |
+| [LapCnt](#vsdlapcnt) | 走行中ラップ数 |
+| [LapTime](#vsdlaptime) | 走行中ラップタイム |
+| [MaxFrameCnt](#vsdmaxframecnt) | 動画の総フレーム数 |
+| [MaxLapCnt](#vsdmaxlapcnt) | 総ラップ数 |
+| [Revision](#vsdrevision) | VSD for GPS リビジョン番号 |
+| [SkinDir](#vsdskindir) | スキンファイルが置かれているディレクトリ名 |
+| [Width](#vsdwidth) | 動画の横サイズ |
 | メソッド |  |
-| [DrawArc( x, y, a, b, start_angle, end_angle, color [, flag] )](#Image_DrawArc) | 円弧・楕円を描画します |
-| [DrawCircle( x, y, r, color [, flag] )](#Image_DrawCircle) | 円・楕円を描画します |
-| [DrawGSnake( x, y, r, ball_r, width, color_ball, color_line [, length] )](#Vsd_DrawGSnake) | G スネークを描画します |
-| [DrawGoogleMaps( param )](#Vsd_DrawGoogleMaps) | Google マップを描画します サポート外 |
-| [DrawGraph( x1, y1, x2, y2, font, flag, param )](#Vsd_DrawGraph) | 各種グラフを描画します |
-| [DrawLapTime( x, y, align, font [, color [, color_best [, color_plus [, color_outline]]]] )](#Vsd_DrawLapTime) | ラップタイム表示を描画します |
-| [DrawLapTimeLog( x, y, align, lap_num, font [, color [, color_best [, color_outline]]] )](#Vsd_DrawLapTimeLog) | ラップタイム表示を描画します |
-| [DrawLine( x1, y1, x2, y2, color [, width [, pattern]] )](#Image_DrawLine) | 直線を描画します |
-| [DrawLinearMeterScale( param )](#Vsd_DrawLinearMeterScale) | 線形メーター用の目盛りを描画します |
-| [DrawMap( x1, y1, x2, y2, align, width, r, color_indicator, color_0g, color_plus, color_minus )](#Vsd_DrawMap) | 走行軌跡を描画します |
-| [DrawMapPosition( x1, y1, x2, y2, align, width, color_line, font [, color_font [, color_outline]] )](#Vsd_DrawMapPosition) | 走行軌跡と全車位置を描画します |
-| [DrawNeedle( x, y, r1, r2, min_angle, max_angle, value, color [, width] )](#Image_DrawNeedle) | 円形メータ用の針を描画します |
-| [DrawRect( x1, y1, x2, y2, color [, flag] )](#Image_DrawRect) | 四角形を描画します |
-| [DrawRoadMap( param )](#Vsd_DrawRoadMap) | 地図 (OpenStreetMap) を描画します |
-| [DrawPolygon( points, color [, flag] )](#Image_DrawPolygon) | 多角形を描画します |
-| [DrawRaceLapTime( x, y, align, num, font [, color [, color_outline]] )](#Vsd_DrawRaceLapTime) | 全車ラップタイムを表示します |
-| [DrawRoundMeterScale( param )](#Vsd_DrawRoundMeterScale) | 円形メーター用の目盛りを描画します |
-| [DrawText( x, y, text, font [, color [, outline_color]] )](#Image_DrawText) | 文字列を描画します |
-| [DrawTextAlign( x, y, align, text, font [, color [, outline_color]] )](#Image_DrawText) | 文字列の配置方法を指定して文字列を描画します |
-| [FormatTime( time )](#Vsd_FormatTime) | 数値を時間を表す文字列に変換します |
-| [Geocoding](#Vsd_Geocoding) | Google マップの逆ジオコーディングによる住所を取得します |
-| [PutImage( x, y, image [, align [, img_x , img_y , img_w , img_h ]] )](#Image_PutImage) | 画像を描画します |
-| [PutPixel( x, y, color )](#Image_PutPixel) | 点を描画します |
+| [DrawArc( x, y, a, b, start_angle, end_angle, color [, flag] )](#円弧楕円の描画) | 円弧・楕円を描画します |
+| [DrawCircle( x, y, r, color [, flag] )](#円の描画) | 円・楕円を描画します |
+| [DrawGSnake( x, y, r, ball_r, width, color_ball, color_line [, length] )](#g-スネークの描画) | G スネークを描画します |
+| [DrawGoogleMaps( param )](#google-マップの描画) | Google マップを描画します サポート外 |
+| [DrawGraph( x1, y1, x2, y2, font, flag, param )](#グラフの描画) | 各種グラフを描画します |
+| [DrawLapTime( x, y, align, font [, color [, color_best [, color_plus [, color_outline]]]] )](#ラップタイム情報の描画) | ラップタイム表示を描画します |
+| [DrawLapTimeLog( x, y, align, lap_num, font [, color [, color_best [, color_outline]]] )](#ラップタイム履歴の描画) | ラップタイム表示を描画します |
+| [DrawLine( x1, y1, x2, y2, color [, width [, pattern]] )](#直線の描画) | 直線を描画します |
+| [DrawLinearMeterScale( param )](#線形メータ用目盛り描画) | 線形メーター用の目盛りを描画します |
+| [DrawMap( x1, y1, x2, y2, align, width, r, color_indicator, color_0g, color_plus, color_minus )](#走行軌跡の描画) | 走行軌跡を描画します |
+| [DrawMapPosition( x1, y1, x2, y2, align, width, color_line, font [, color_font [, color_outline]] )](#走行軌跡と全車位置の描画) | 走行軌跡と全車位置を描画します |
+| [DrawNeedle( x, y, r1, r2, min_angle, max_angle, value, color [, width] )](#円形メータ用針描画) | 円形メータ用の針を描画します |
+| [DrawRect( x1, y1, x2, y2, color [, flag] )](#四角形の描画) | 四角形を描画します |
+| [DrawRoadMap( param )](#地図-openstreetmap-の描画) | 地図 (OpenStreetMap) を描画します |
+| [DrawPolygon( points, color [, flag] )](#多角形の描画) | 多角形を描画します |
+| [DrawRaceLapTime( x, y, align, num, font [, color [, color_outline]] )](#全車ラップタイム情報の描画) | 全車ラップタイムを表示します |
+| [DrawRoundMeterScale( param )](#円形メータ用目盛り描画) | 円形メーター用の目盛りを描画します |
+| [DrawText( x, y, text, font [, color [, outline_color]] )](#文字列の描画) | 文字列を描画します |
+| [DrawTextAlign( x, y, align, text, font [, color [, outline_color]] )](#文字列の描画) | 文字列の配置方法を指定して文字列を描画します |
+| [FormatTime( time )](#時間を表す文字列への変換) | 数値を時間を表す文字列に変換します |
+| [Geocoding](#逆ジオコーディングによる住所取得) | Google マップの逆ジオコーディングによる住所を取得します |
+| [PutImage( x, y, image [, align [, img_x , img_y , img_w , img_h ]] )](#画像の描画) | 画像を描画します |
+| [PutPixel( x, y, color )](#1ピクセルを描画) | 点を描画します |
 
 ---
 
 ## 動画の情報取得
 
-<a id="Vsd_Width"></a>**Vsd.Width**<br>
+### Vsd.Width
 
 動画の横サイズを取得します．<br>
 
-<a id="Vsd_Height"></a>**Vsd.Height**<br>
+### Vsd.Height
 
 動画の縦サイズを取得します．<br>
 
-<a id="Vsd_FrameCnt"></a>**Vsd.FrameCnt**<br>
+### Vsd.FrameCnt
 
 現在のフレーム番号を取得します．フレーム番号は 0 から始まります．<br>
 
-<a id="Vsd_MaxFrameCnt"></a>**Vsd.MaxFrameCnt**<br>
+### Vsd.MaxFrameCnt
 
 動画の総フレーム数を取得します．<br>
 
-<a id="Vsd_FramePerSecond"></a>**Vsd.FramePerSecond**<br>
+### Vsd.FramePerSecond
 
 動画の FPS を取得します．<br>
 
 ## ラップ情報の取得
 
-時間に関しては，すべてミリ秒単位の整数が取得されます．[FormatTime()](#Vsd_FormatTime) を使用することで，時間を表す文字列に変換できます．
+時間に関しては，すべてミリ秒単位の整数が取得されます．[FormatTime()](#時間を表す文字列への変換) を使用することで，時間を表す文字列に変換できます．
 
-<a id="Vsd_LapTime"></a>**Vsd.LapTime**<br>
+### Vsd.LapTime
 
 現在走行中のラップタイムをミリ秒単位で取得します．現在がラップタイム計測中の期間でない場合は，TIME_NONE が返されます．<br>
 
-<a id="Vsd_BestLapTime"></a>**Vsd.BestLapTime**<br>
+### Vsd.BestLapTime
 
 ベストラップタイムをミリ秒単位で取得します．ラップタイム計測をおこなっていない場合は，TIME_NONE が返されます．<br>
 
-<a id="Vsd_ElapsedTime"></a>**Vsd.ElapsedTime**<br>
+### Vsd.ElapsedTime
 
 現在走行中のラップの経過時間をミリ秒単位で取得します．現在がラップタイム計測中の期間でない場合は，TIME_NONE が返されます．<br>
 
-<a id="Vsd_DiffTime"></a>**Vsd.DiffTime**<br>
+### Vsd.DiffTime
 
 現在走行中のラップの，ベストラップとの時間差をミリ秒単位で取得します．現在がラップタイム計測中の期間でない場合は，TIME_NONE が返されます．<br>
 
-<a id="Vsd_DateTime"></a>**Vsd.DateTime**<br>
+### Vsd.DateTime
 
 GPS 時刻を取得します．1970年1月1日0時0分0秒（UTC）からの経過時間（ミリ秒単位）です．<br>
 
-<a id="Vsd_LapCnt"></a>**Vsd.LapCnt**<br>
+### Vsd.LapCnt
 
 現在走行中のラップ数を取得します．<br>
 
-<a id="Vsd_MaxLapCnt"></a>**Vsd.MaxLapCnt**<br>
+### Vsd.MaxLapCnt
 
 総ラップ数を取得します．<br>
 
-## <a id="TOC-VSD-1"></a>VSD システム情報の取得
+## VSD システム情報の取得
 
-<a id="Vsd_Config_graph"></a>**Vsd.Config_graph**<br>
+### Vsd.Configgraph
 
 VSD 設定ダイアログの グラフ表示 のチェックボックス状態を取得します．<br>
 
-<a id="Vsd_Config_lap_time"></a>**Vsd.Config_lap_time**<br>
+### Vsd.Configlaptime
 
 VSD 設定ダイアログの ラップタイム表示 のチェックボックス状態を取得します．<br>
 
-<a id="Vsd_Config_map_length"></a>**Vsd.Config_map_length**<br>
+### Vsd.Configmaplength
 
 VSD 設定ダイアログの 走行軌跡長さ のスライダ値を取得します．<br>
 
-<a id="Vsd_SkinDir"></a>**Vsd.SkinDir**<br>
+### Vsd.SkinDir
 
 スキンファイル (*.js) のディレクトリ名を取得します．<br>
 
-<a id="Vsd_Revision"></a>**Vsd.Revision**<br>
+### Vsd.Revision
 
 VSD for GPS のリビジョン番号を取得します．<br>
 
-<a id="Vsd_IsSaving"></a>**Vsd.IsSaving**<br>
+### Vsd.IsSaving
 
 AVIUtl が動画保存を実行中の場合，0 以外の値になります．<br>
 
-<a id="Vsd_DrawGSnake"></a>
+
 
 ---
 
-## <a id="TOC-G-"></a>G スネークの描画
+## G スネークの描画
 
 **Vsd.DrawGSnake**( x, y, r, ball_r, width, color_ball, color_line [, length] )
 
@@ -343,9 +343,9 @@ AVIUtl が動画保存を実行中の場合，0 以外の値になります．<b
 - width<br>
   G スネークの線の太さを指定します．
 - color_ball<br>
-  G ボールの[カラーコード](#Param_ColorCode)を指定します．
+  G ボールの[カラーコード](#カラーコード)を指定します．
 - color_line<br>
-  G スネークの[カラーコード](#Param_ColorCode)を指定します．
+  G スネークの[カラーコード](#カラーコード)を指定します．
 - length<br>
   G スネークの長さを秒数で指定します．省略時は 3秒が指定されたものとみなされます．
 
@@ -361,7 +361,7 @@ r は，1G 時の半径であり，G メーター自体の半径ではないこ�
 
 [![](DrawGSnake.png)](DrawGSnake.png)
 
-<a id="Vsd_DrawGraph"></a>
+
 
 ---
 
@@ -374,7 +374,7 @@ r は，1G 時の半径であり，G メーター自体の半径ではないこ�
 - x1, y1, x2, y2<br>
   グラフを表示する矩形範囲を指定します．
 - font<br>
-  グラフ数値を表示する [Font](skin_reference.html#Object_Font) オブジェクトを指定します．
+  グラフ数値を表示する [Font](#font-オブジェクト) オブジェクトを指定します．
 - flag<br>
   表示するグラフの表示方法保を指定します．<br>
   | GRAPH_HTILE | ：複数のグラフが選択され，またこのパラメータが指定されている場合，各グラフを横に並べて表示します． |
@@ -407,15 +407,15 @@ GraphParam = [
 
 ひとつのグラフに付き，3つのパラメータを指定します．<br>
 
-1つ目は，描画するグラフの項目です．Speed や Gx などといった，「[走行ログ情報の取得](#Log_Property)」で示されているパラメータ名を指定できる他，ログファイルリーダプラグインでオリジナルの項目を追加している場合，それも指定できます．また，実際にログに記録されていない項目名を指定することもでき，この場合単に無視されます．<br>
+1つ目は，描画するグラフの項目です．Speed や Gx などといった，「[走行ログ情報の取得](#走行ログ情報の取得)」で示されているパラメータ名を指定できる他，ログファイルリーダプラグインでオリジナルの項目を追加している場合，それも指定できます．また，実際にログに記録されていない項目名を指定することもでき，この場合単に無視されます．<br>
 
 2つ目は，グラフの現在値を表示する数値フォーマットを指定します．「%.2f」等が現在の数値に置き換わり，例えば「%.2f」ならば小数点以下 2桁まで表示され，「%.0f」なら小数点以下は表示されません．また，「%」文字自体を表示したい場合は，「%%」と記述する必要があります．<br>
 
-3つ目は，グラフを表示する[カラーコード](#Param_ColorCode)を指定します．
+3つ目は，グラフを表示する[カラーコード](#カラーコード)を指定します．
 
-このように作成した配列を [DrawGraph()](#Vsd_DrawGraph) に指定してください．
+このように作成した配列を [DrawGraph()](#グラフの描画) に指定してください．
 
-<a id="Vsd_DrawLapTime"></a>
+
 
 ---
 
@@ -428,17 +428,17 @@ GraphParam = [
 - x, y<br>
   ラップタイム情報を描画する座標を指定します．
 - align<br>
-  指定した座標に対し，ラップタイム情報をどのように配置するか ([アライメント](#Param_Align)) を指定します．
+  指定した座標に対し，ラップタイム情報をどのように配置するか ([アライメント](#アライメント指定)) を指定します．
 - font<br>
-  ラップタイム情報を描画する [Font](skin_reference.html#Object_Font) オブジェクトを指定します．
+  ラップタイム情報を描画する [Font](#font-オブジェクト) オブジェクトを指定します．
 - color<br>
-  文字列の[カラーコード](#Param_ColorCode)を指定します．省略時は，0xFFFFFF (白) が指定されたものとみなされます．
+  文字列の[カラーコード](#カラーコード)を指定します．省略時は，0xFFFFFF (白) が指定されたものとみなされます．
 - color_best<br>
-  ベストラップ，及び最速ラップとの時間差がマイナスの時に使用される[カラーコード](#Param_ColorCode)を指定します．省略時は，0x00FFFF (シアン) が指定されたものとみなされます．
+  ベストラップ，及び最速ラップとの時間差がマイナスの時に使用される[カラーコード](#カラーコード)を指定します．省略時は，0x00FFFF (シアン) が指定されたものとみなされます．
 - color_plus<br>
-  最速ラップとの時間差がプラスの時に使用される[カラーコード](#Param_ColorCode)を指定します．省略時は，0xFF0000 (赤) が指定されたものとみなされます．
+  最速ラップとの時間差がプラスの時に使用される[カラーコード](#カラーコード)を指定します．省略時は，0xFF0000 (赤) が指定されたものとみなされます．
 - color_outline<br>
-  font が縁取り (FONT_OUTLINE) 属性付きで作成された[フォント](#Object_Font)の場合，縁取り部分の[カラーコード](#Param_ColorCode)を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
+  font が縁取り (FONT_OUTLINE) 属性付きで作成された[フォント](#font-オブジェクト)の場合，縁取り部分の[カラーコード](#カラーコード)を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
 
 ### 返り値
 
@@ -454,11 +454,11 @@ GraphParam = [
 
 「過去 3ラップ分のタイム」は，一番下に現在走行中のタイムが表示されます．一般的なレース放送やゲームなどと違い，現在ラップがゴールする前にそのタイムが表示されています．またベストラップは color_best で指定した色で表示されます．
 
-[フォント](#Object_Font)によっては，表示が縦に綺麗に揃わない場合があります．この場合は，font 作成時に attr パラメータに FONT_FIXED を指定してください．
+[フォント](#font-オブジェクト)によっては，表示が縦に綺麗に揃わない場合があります．この場合は，font 作成時に attr パラメータに FONT_FIXED を指定してください．
 
 [![](DrawLapTime.png?height=200&width=192)](DrawLapTime.png)
 
-<a id="Vsd_DrawRaceLapTime"></a>
+
 
 ---
 
@@ -471,7 +471,7 @@ GraphParam = [
 - x, y<br>
   ラップタイム情報を描画する座標を指定します．
 - align<br>
-  指定した座標に対し，ラップタイム情報をどのように配置するか ([アライメント](#Param_Align)) を指定します．
+  指定した座標に対し，ラップタイム情報をどのように配置するか ([アライメント](#アライメント指定)) を指定します．
 - num<br>
   ラップタイムを表示する行数を指定します．<br>
   num > 0 時は，上位 num 人分のラップタイムが表示されます．全ドライバー人数が num に満たない場合でも，num 人分の表示スペースを使って表示します．<br>
@@ -479,11 +479,11 @@ GraphParam = [
   num < 0 時は，上位 (-num) 人分のラップタイムが表示されます．全ドライバー人数が (-num) に満たない場合は，その人数分の表示スペースを使って表示します．<br>
   表示スペースの違いは，align に ALIGN_VCENTER または ALIGN_BOTTOM を指定時に，表示に差異が現れます．
 - font<br>
-  ラップタイム情報を描画する [Font](skin_reference.html#Object_Font) オブジェクトを指定します．
+  ラップタイム情報を描画する [Font](#font-オブジェクト) オブジェクトを指定します．
 - color<br>
-  文字列の[カラーコード](#Param_ColorCode)を指定します．省略時は，0xFFFFFF (白) が指定されたものとみなされます．
+  文字列の[カラーコード](#カラーコード)を指定します．省略時は，0xFFFFFF (白) が指定されたものとみなされます．
 - color_outline<br>
-  font が縁取り (FONT_OUTLINE) 属性付きで作成された[フォント](#Object_Font)の場合，縁取り部分の[カラーコード](#Param_ColorCode)を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
+  font が縁取り (FONT_OUTLINE) 属性付きで作成された[フォント](#font-オブジェクト)の場合，縁取り部分の[カラーコード](#カラーコード)を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
 
 ### 返り値
 
@@ -495,9 +495,9 @@ GraphParam = [
 
 各車の順位・ドライバー名・周回数・ラップタイム・首位からの時間差を表示します．ラップタイムは，一般的なレース放送やゲームなどと違い，現在ラップがゴールする前にそのタイムが表示されています．
 
-[フォント](#Object_Font)によっては，表示が縦に綺麗に揃わない場合があります．この場合は，font 作成時に attr パラメータに FONT_FIXED を指定してください．
+[フォント](#font-オブジェクト)によっては，表示が縦に綺麗に揃わない場合があります．この場合は，font 作成時に attr パラメータに FONT_FIXED を指定してください．
 
-<a id="Vsd_DrawLapTimeLog"></a>
+
 
 ---
 
@@ -510,17 +510,17 @@ GraphParam = [
 - x, y<br>
   ラップタイム履歴を描画する座標を指定します．
 - align<br>
-  指定した座標に対し，ラップタイム履歴をどのように配置するか ([アライメント](#Param_Align)) を指定します．
+  指定した座標に対し，ラップタイム履歴をどのように配置するか ([アライメント](#アライメント指定)) を指定します．
 - lap_num<br>
   タイムを表示する最大ラップ数を指定します．
 - font<br>
-  ラップタイム履歴を描画する [Font](skin_reference.html#Object_Font) オブジェクトを指定します．
+  ラップタイム履歴を描画する [Font](#font-オブジェクト) オブジェクトを指定します．
 - color<br>
-  文字列の[カラーコード](#Param_ColorCode)を指定します．省略時は，0xFFFFFF (白) が指定されたものとみなされます．
+  文字列の[カラーコード](#カラーコード)を指定します．省略時は，0xFFFFFF (白) が指定されたものとみなされます．
 - color_best<br>
-  ベストラップ，及び最速ラップとの時間差がマイナスの時に使用される[カラーコード](#Param_ColorCode)を指定します．省略時は，0x00FFFF (シアン) が指定されたものとみなされます．
+  ベストラップ，及び最速ラップとの時間差がマイナスの時に使用される[カラーコード](#カラーコード)を指定します．省略時は，0x00FFFF (シアン) が指定されたものとみなされます．
 - color_outline<br>
-  font が縁取り (FONT_OUTLINE) 属性付きで作成された[フォント](#Object_Font)の場合，縁取り部分の[カラーコード](#Param_ColorCode)を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
+  font が縁取り (FONT_OUTLINE) 属性付きで作成された[フォント](#font-オブジェクト)の場合，縁取り部分の[カラーコード](#カラーコード)を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
 
 ### 返り値
 
@@ -532,13 +532,13 @@ GraphParam = [
 
 一番下に現在走行中のタイムが表示されます．一般的なレース放送やゲームなどと違い，現在ラップがゴールする前にそのタイムが表示されています．またベストラップは color_best で指定した色で表示されます．<br>
 
-[DrawLapTime()](#Vsd_DrawLapTime) とは違い，ラップタイムの一覧のみが表示されます．
+[DrawLapTime()](#ラップタイム情報の描画) とは違い，ラップタイムの一覧のみが表示されます．
 
-[フォント](#Object_Font)によっては，表示が縦に綺麗に揃わない場合があります．この場合は，font 作成時に attr パラメータに FONT_FIXED を指定してください．
+[フォント](#font-オブジェクト)によっては，表示が縦に綺麗に揃わない場合があります．この場合は，font 作成時に attr パラメータに FONT_FIXED を指定してください．
 
 [![](DrawLapTimeLog.png?height=178&width=200)](DrawLapTimeLog.png)
 
-<a id="Vsd_DrawMap"></a>
+
 
 ---
 
@@ -564,7 +564,7 @@ GraphParam = [
 - r<br>
   自車位置を示す円の半径を指定します．
 - color_indicator<br>
-  自車位置を示す円の[カラーコード](#Param_ColorCode)を指定します．
+  自車位置を示す円の[カラーコード](#カラーコード)を指定します．
 - color_0g, color_plus, color_minus<br>
   それぞれ前後方向の G が 0 / 加速 / 減速時の走行軌跡の色を指定します．
 
@@ -578,7 +578,7 @@ GraphParam = [
 
 また，走行軌跡の時間的な長さは，VSD 設定ダイアログの「走行軌跡長さ」で設定された秒数の長さだけ描画されます．ただし簡易ラップタイム計測を行なっている場合は，走行中のラップの走行軌跡のみが表示されます．
 
-<a id="Vsd_DrawMapPosition"></a>
+
 
 ---
 
@@ -604,11 +604,11 @@ GraphParam = [
 - color_line<br>
   走行軌跡の色を指定します．
 - font<br>
-  ドライバー名を描画する [Font](skin_reference.html#Object_Font) オブジェクトを指定します．
+  ドライバー名を描画する [Font](#font-オブジェクト) オブジェクトを指定します．
 - color_font<br>
-  ドライバー名の[カラーコード](#Param_ColorCode)を指定します．省略時は，0xFFFFFF (白) が指定されたものとみなされます．
+  ドライバー名の[カラーコード](#カラーコード)を指定します．省略時は，0xFFFFFF (白) が指定されたものとみなされます．
 - color_outline<br>
-  font が縁取り (FONT_OUTLINE) 属性付きで作成された[フォント](#Object_Font)の場合，縁取り部分の[カラーコード](#Param_ColorCode)を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
+  font が縁取り (FONT_OUTLINE) 属性付きで作成された[フォント](#font-オブジェクト)の場合，縁取り部分の[カラーコード](#カラーコード)を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
 
 ### 返り値
 
@@ -620,18 +620,18 @@ GraphParam = [
 
 また，走行軌跡の時間的な長さは，VSD 設定ダイアログの「走行軌跡長さ」で設定された秒数の長さだけ描画されます．ただし簡易ラップタイム計測を行なっている場合は，走行中のラップの走行軌跡のみが表示されます．
 
-<a id="Vsd_DrawGoogleMaps"></a>
+
 
 ---
 
-## <a id="TOC-Google-"></a>Google マップの描画
+## Google マップの描画
 
 **Vsd.DrawGoogleMaps**( param )
 
 ### パラメータ
 
 - param<br>
-  Google マップ描画用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#Param_ObjParam)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
+  Google マップ描画用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#オブジェクトによるパラメータ一括指定)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
   - Zoom<br>
     ズームレベルを 0～21 で指定します
   - Maptype<br>
@@ -650,7 +650,7 @@ GraphParam = [
   - IndicatorSize<br>
     自車インジケータ大きさ (半径) を指定します．
   - IndicatorColor<br>
-    自車インジケータの[カラーコード](#Param_ColorCode)を指定します．
+    自車インジケータの[カラーコード](#カラーコード)を指定します．
   - UpdateTime, UpdateDistance<br>
     地図の更新頻度を指定します．前回地図データを取得してから動画が UpdateTime ミリ秒以上経過し，かつ UpdateDistance ピクセル以上移動した場合にのみ，地図データを更新します．
 
@@ -662,23 +662,23 @@ Google マップを描画します．
 
 返り値はありません．
 
-<a id="Vsd_DrawGoogleMaps_APIKey"></a>
-このメソッドは Google にアクセスし地図データを得ています．Google マップにアクセスするためには「API キー」が必要です．キーは無料で取得できます．キー取得方法は[こちら](install.html#GoogleAPIKey)を参照してください．また，マップデータの取得は Google によって1日あたり 25,000 枚に制限されています．
 
-類似機能である [DrawRoadMap()](#Vsd_DrawRoadMap) との機能比較は[こちら](#Vsd_GMaps_VS_OSM)を参照してください．
+このメソッドは Google にアクセスし地図データを得ています．Google マップにアクセスするためには「API キー」が必要です．キーは無料で取得できます．キー取得方法は[こちら](install.html#google_mapsjsstreetviewjs-を使用する場合)を参照してください．また，マップデータの取得は Google によって1日あたり 25,000 枚に制限されています．
 
-<a id="Vsd_DrawRoadMap"></a>
+類似機能である [DrawRoadMap()](#地図-openstreetmap-の描画) との機能比較は[こちら](#google-マップと-openstreetmap-の比較)を参照してください．
+
+
 
 ---
 
-## <a id="TOC-OpenStreetMap-"></a>地図 (OpenStreetMap) の描画
+## 地図 (OpenStreetMap) の描画
 
 **Vsd.DrawRoadMap**( param )
 
 ### パラメータ
 
 - param<br>
-        地図描画用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#Param_ObjParam)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
+        地図描画用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#オブジェクトによるパラメータ一括指定)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
   - Zoom<br>
     ズームレベルを 0～19 で指定します
   - Maptype<br>
@@ -693,9 +693,9 @@ Google マップを描画します．
   - IndicatorSize<br>
     自車インジケータ大きさ (半径) を指定します．
   - IndicatorColor<br>
-    自車インジケータの[カラーコード](#Param_ColorCode)を指定します．
+    自車インジケータの[カラーコード](#カラーコード)を指定します．
   - PathColor<br>
-    走行軌跡の[カラーコード](#Param_ColorCode)を指定します．-1 を指定すると走行軌跡を表示しません．
+    走行軌跡の[カラーコード](#カラーコード)を指定します．-1 を指定すると走行軌跡を表示しません．
   - PathWidth<br>
     走行軌跡の線の幅を指定します．
 
@@ -707,10 +707,12 @@ Google マップを描画します．
 
 地図 (OpenStreetMap) を描画します．<br>
 
-類似機能である [DrawGoogleMaps()](#Vsd_DrawGoogleMaps) と比べ，主に地図の著作権から来る制約が緩いものになっています．
+類似機能である [DrawGoogleMaps()](#google-マップの描画) と比べ，主に地図の著作権から来る制約が緩いものになっています．
 
-<a id="Vsd_GMaps_VS_OSM"></a>
-DrawRoadMap() と [DrawGoogleMaps()](#Vsd_DrawGoogleMaps) との機能比較を以下に示します．
+
+DrawRoadMap() と [DrawGoogleMaps()](#google-マップの描画) との機能比較を以下に示します．
+
+### Google マップと OpenStreetMap の比較
 
 |  | DrawGoogleMaps() | DrawLoadMap() |
 | --- | --- | --- |
@@ -722,18 +724,18 @@ DrawRoadMap() と [DrawGoogleMaps()](#Vsd_DrawGoogleMaps) との機能比較を�
 | 地図スクロール | ×設定したタイミングでスクロールし， それ以外では自車インジケータが移動 | ○自車インジケータは常に地図中央に固定， 地図がスムースにスクロールする |
 | 走行軌跡表示 | ×なし | ○あり |
 
-<a id="Vsd_Geocoding"></a>
+
 
 ---
 
-## <a id="TOC-Google-1"></a>逆ジオコーディングによる住所取得
+## 逆ジオコーディングによる住所取得
 
 **Vsd.Geocoding**( param )
 
 ### パラメータ
 
 - param<br>
-  逆ジオコーディング用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#Param_ObjParam)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
+  逆ジオコーディング用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#オブジェクトによるパラメータ一括指定)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
   - UpdateTime<br>
     住所の取得頻度を指定します．前回住所データを取得してから動画が UpdateTime ミリ秒以上経過した場合にのみ，住所データを更新します．
 
@@ -749,7 +751,7 @@ DrawRoadMap() と [DrawGoogleMaps()](#Vsd_DrawGoogleMaps) との機能比較を�
 
 Vsd.Geocoding() は何度実行されても，Google に対しては param.UpdateTime で指定した時間間隔でしかリクエストが実行されません．param.UpdateTime より短い間隔で実行された場合は，前回と同じ結果が返されます．また逆ジオコーディングのリクエストの実行は Google によって1日あたり 2,500 回に制限されています．
 
-<a id="Vsd_DrawRoundMeterScale"></a>
+
 
 ---
 
@@ -760,7 +762,7 @@ Vsd.Geocoding() は何度実行されても，Google に対しては param.Updat
 ### パラメータ
 
 - param<br>
-  描画用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#Param_ObjParam)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
+  描画用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#オブジェクトによるパラメータ一括指定)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
   - X, Y<br>
     メーター円の中心座標を指定します．
   - R<br>
@@ -770,7 +772,7 @@ Vsd.Geocoding() は何度実行されても，Google に対しては param.Updat
   - Line1Width, Line2Width<br>
     大目盛り・小目盛りの線の太さを指定します．
   - Line1Color, Line2Color<br>
-    大目盛り・小目盛りの線の[カラーコード](#Param_ColorCode)を指定します．
+    大目盛り・小目盛りの線の[カラーコード](#カラーコード)を指定します．
   - Line1Cnt<br>
     MinAngle ～ MaxAngle の範囲を，大目盛りによって**最大**何分割するかを指定します．実際に何分割されるかは，解説を参照してください．
   - Line2Cnt<br>
@@ -780,15 +782,15 @@ Vsd.Geocoding() は何度実行されても，Google に対しては param.Updat
   - MaxVal<br>
     メーターの最大数値を指定します．
   - MinAngle<br>
-    メーター数値が最小の時の[角度](#Param_Angle)を指定します．
+    メーター数値が最小の時の[角度](#角度指定)を指定します．
   - MaxAngle<br>
-    メーター数値が最大の時の[角度](#Param_Angle)を指定します．MinAngle と値が等しい場合，360°の目盛りが描画されます．
+    メーター数値が最大の時の[角度](#角度指定)を指定します．MinAngle と値が等しい場合，360°の目盛りが描画されます．
   - NumR<br>
     数値を配置する円周の半径を指定します．
   - FontColor<br>
-    目盛り数値を表示する[カラーコード](#Param_ColorCode)を指定します．
+    目盛り数値を表示する[カラーコード](#カラーコード)を指定します．
   - Font<br>
-    目盛り数値を表示する [Font](skin_reference.html#Object_Font) オブジェクトを指定します．
+    目盛り数値を表示する [Font](#font-オブジェクト) オブジェクトを指定します．
 
 ### 返り値
 
@@ -818,7 +820,7 @@ MaxAngle, MinAngle 値が等しい場合，360°の目盛りが描画され，�
 
 目盛り数値は，幅・高さ中心点が半径 NumR の円周上になるように配置されます．
 
-<a id="Vsd_DrawLinearMeterScale"></a>
+
 
 ---
 
@@ -829,13 +831,13 @@ MaxAngle, MinAngle 値が等しい場合，360°の目盛りが描画され，�
 ### パラメータ
 
 - param<br>
-  描画用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#Param_ObjParam)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
+  描画用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#オブジェクトによるパラメータ一括指定)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
   - Flag<br>
     メーターの描画方向，及び目盛り数値のアライメントを指定します．以下のパラメータの幾つかを `|' (OR 演算子) でつなげて指定します．
     | LMS_HORIZONTAL | ：水平のメータ用目盛りを描画します． |
     | --- | --- |
     | LMS_VERTICAL | ：垂直のメータ用目盛りを描画します． |
-    | ALIGN_* | ：目盛り数値の文字列をどのように配置するか ([アライメント](#Param_Align)) を指定します． |
+    | ALIGN_* | ：目盛り数値の文字列をどのように配置するか ([アライメント](#アライメント指定)) を指定します． |
   - X, Y<br>
     メーターの座標を指定します．
   - Width<br>
@@ -845,7 +847,7 @@ MaxAngle, MinAngle 値が等しい場合，360°の目盛りが描画され，�
   - Line1Width, Line2Width<br>
     大目盛り・小目盛りの線の太さを指定します．
   - Line1Color, Line2Color<br>
-    大目盛り・小目盛りの線の[カラーコード](#Param_ColorCode)を指定します．
+    大目盛り・小目盛りの線の[カラーコード](#カラーコード)を指定します．
   - Line1Cnt<br>
     MinVal ～ MaxVal の範囲を，大目盛りによって**最大**何分割するかを指定します．実際に何分割されるかは，解説を参照してください．
   - Line2Cnt<br>
@@ -855,11 +857,11 @@ MaxAngle, MinAngle 値が等しい場合，360°の目盛りが描画され，�
   - MaxVal<br>
     メーターの最大数値を指定します．
   - NumPos<br>
-    数値を配置する座標を，Y (LMS_HORIZONTAL 指定時)，X (LMS_VERTICAL 指定時) に対する相対位置で指定します．ここで指定された座標に対し，更に Flag で指定された[アライメント](#Param_Align)が加味され，最終的な目盛り数値描画位置が決まります．
+    数値を配置する座標を，Y (LMS_HORIZONTAL 指定時)，X (LMS_VERTICAL 指定時) に対する相対位置で指定します．ここで指定された座標に対し，更に Flag で指定された[アライメント](#アライメント指定)が加味され，最終的な目盛り数値描画位置が決まります．
   - FontColor<br>
-    目盛り数値を表示する[カラーコード](#Param_ColorCode)を指定します．
+    目盛り数値を表示する[カラーコード](#カラーコード)を指定します．
   - Font<br>
-    目盛り数値を表示する [Font](skin_reference.html#Object_Font) オブジェクトを指定します．
+    目盛り数値を表示する [Font](#font-オブジェクト) オブジェクトを指定します．
 
 ### 返り値
 
@@ -885,7 +887,7 @@ MaxAngle, MinAngle 値が等しい場合，360°の目盛りが描画され，�
 
 大目盛り・小目盛りは，それぞれ個別に長さ，太さ，色を指定できます．
 
-<a id="Vsd_FormatTime"></a>
+
 
 ---
 
@@ -906,29 +908,29 @@ MaxAngle, MinAngle 値が等しい場合，360°の目盛りが描画され，�
 
 ミリ秒単位の数値を「1'23.456」などの時間を表す文字列に変換します．
 
-<a id="Object_Log"></a>
+
 
 ---
 
-# <a id="TOC-Log-"></a>Log オブジェクト
+# Log オブジェクト
 
 ## 一覧
 
 | プロパティ |  |
 | --- | --- |
-| [プロパティ名](#Log_Property) | (例: Speed) 現在の「プロパティ名」のログの値を取得します |
-| [Min.プロパティ名](#Log_Property) | (例: Min.Speed)「プロパティ名」の最小値を取得します |
-| [Max.プロパティ名](#Log_Property) | (例: Max.Speed)「プロパティ名」の最大値を取得します |
+| [プロパティ名](#走行ログ情報の取得) | (例: Speed) 現在の「プロパティ名」のログの値を取得します |
+| [Min.プロパティ名](#走行ログ情報の取得) | (例: Min.Speed)「プロパティ名」の最小値を取得します |
+| [Max.プロパティ名](#走行ログ情報の取得) | (例: Max.Speed)「プロパティ名」の最大値を取得します |
 | メソッド |  |
-| [ValueOfIndex( property, frame )](#Log_ValueOfIndex) | 任意の時刻のログの値を取得します |
+| [ValueOfIndex( property, frame )](#任意の時刻のログの値の取得) | 任意の時刻のログの値を取得します |
 
-<a id="Log_Property"></a>
+
 
 ---
 
 ## 走行ログ情報の取得
 
-ログ情報のプロパティは，ログファイルリーダでどのプロパティを定義したかで使用できるかどうかが決まります．詳しくは[ログデータの VSD への渡し方](log_reader.html#Property)を参照してください．
+ログ情報のプロパティは，ログファイルリーダでどのプロパティを定義したかで使用できるかどうかが決まります．詳しくは[ログデータの VSD への渡し方](log_reader.html#ログデータの-vsd-への渡し方)を参照してください．
 
 例えば，Log.Speed は現在のスピードを取得します．また，Log.Min.Speed でスピードの最小値，Log.Max.Speed でスピードの最大値を取得します．<br>
 
@@ -936,31 +938,31 @@ MaxAngle, MinAngle 値が等しい場合，360°の目盛りが描画され，�
 
 all_property.js スキンを使用すると，そのときのログで参照できるプロパティをすべて表示できます．
 
-<a id="Log_MaxSpeed"></a>**Log.Max.Speed**<br>
+### Log.Max.Speed
 
 ログ中の最大スピードを取得します．<br>
 
-<a id="Log_Speed"></a>**Log.Speed**<br>
+### Log.Speed
 
 現在のスピードを取得します．<br>
 
-<a id="Log_Gx"></a>**Log.Gx**<br>
+### Log.Gx
 
 現在の左右方向の加速度を取得します．<br>
 
-<a id="Log_Gy"></a>**Log.Gy**<br>
+### Log.Gy
 
 現在の前後方向の加速度を取得します．<br>
 
-<a id="Log_MaxGx"></a>**Log.Max.Gx**<br>
+### Log.Max.Gx
 
 左右方向の加速度の絶対値の最大値を取得します．<br>
 
-<a id="Log_MaxGy"></a>**Log.Max.Gy**<br>
+### Log.Max.Gy
 
 前後方向の加速度の絶対値の最大値を取得します．<br>
 
-<a id="Log_ValueOfIndex"></a>
+
 
 ---
 
@@ -989,38 +991,38 @@ Log.Speed などでは，現在値しか取得できませんが，ValueOfIndex(
 
 また frame には小数値を指定することができます．その場合は，例えば 10.3 を指定した場合，フレーム #10 と #11 の値から線形補間した値を取得します．
 
-<a id="Object_Image"></a>
+
 
 ---
 
-# <a id="TOC-Image-"></a>Image オブジェクト
+# Image オブジェクト
 
 ## 一覧
 
 | コンストラクタ |  |
 | --- | --- |
-| [Image( file )](#Image_Image) | 画像ファイルをロードします． |
-| [Image( org_image )](#Image_Image2) | 既存の Image オブジェクトのコピーを作成します |
-| [Image( w, h )](#Image_Image3) | 指定サイズの空の画像を作成します |
+| [Image( file )](#コンストラクタ) | 画像ファイルをロードします． |
+| [Image( org_image )](#image-オブジェクトのコピー) | 既存の Image オブジェクトのコピーを作成します |
+| [Image( w, h )](#指定サイズの画像の作成) | 指定サイズの空の画像を作成します |
 | プロパティ |  |
-| [Width](#Image_Width) | 画像の横サイズ |
-| [Height](#Image_Height) | 画像の縦サイズ |
+| [Width](#imagewidth) | 画像の横サイズ |
+| [Height](#imageheight) | 画像の縦サイズ |
 | メソッド |  |
-| [Dispose()](#Image_Dispose) | Image オブジェクトを明示的に破棄します |
-| [Resize( width, height )](#Image_Resize) | 画像を拡大・縮小します |
-| [Rotate( x, y, angle )](#Image_Rotate) | 画像を回転します |
-| [PutPixel( x, y, color )](#Image_PutPixel) | 点を描画します |
-| [DrawLine( x1, y1, x2, y2, color [, width [, pattern]] )](#Image_DrawLine) | 直線を描画します |
-| [DrawRect( x1, y1, x2, y2, color [, flag] )](#Image_DrawRect) | 四角形を描画します |
-| [DrawCircle( x, y, r, color [, flag] )](#Image_DrawCircle) | 円・楕円を描画します |
-| [DrawArc( x, y, a, b, start_angle, end_angle, color [, flag] )](#Image_DrawArc) | 円弧・楕円を描画します |
-| [DrawText( x, y, text, font [, color [, outline_color]] )](#Image_DrawText) | 文字列を描画します |
-| [DrawTextAlign( x, y, align, text, font [, color [, outline_color]] )](#Image_DrawText) | 文字列の配置方法を指定して文字列を描画します |
-| [PutImage( x, y, image [, align [, img_x , img_y , img_w , img_h ]] )](#Image_PutImage) | 画像を描画します |
-| [DrawNeedle( x, y, r1, r2, min_angle, max_angle, value, color [, width] )](#Image_DrawNeedle) | 円形メータ用の針を描画します |
-| [DrawPolygon( points, color [, flag] )](#Image_DrawPolygon) | 多角形を描画します |
+| [Dispose()](#image-オブジェクトの明示的な破棄) | Image オブジェクトを明示的に破棄します |
+| [Resize( width, height )](#画像サイズの変更) | 画像を拡大・縮小します |
+| [Rotate( x, y, angle )](#画像の回転) | 画像を回転します |
+| [PutPixel( x, y, color )](#1ピクセルを描画) | 点を描画します |
+| [DrawLine( x1, y1, x2, y2, color [, width [, pattern]] )](#直線の描画) | 直線を描画します |
+| [DrawRect( x1, y1, x2, y2, color [, flag] )](#四角形の描画) | 四角形を描画します |
+| [DrawCircle( x, y, r, color [, flag] )](#円の描画) | 円・楕円を描画します |
+| [DrawArc( x, y, a, b, start_angle, end_angle, color [, flag] )](#円弧楕円の描画) | 円弧・楕円を描画します |
+| [DrawText( x, y, text, font [, color [, outline_color]] )](#文字列の描画) | 文字列を描画します |
+| [DrawTextAlign( x, y, align, text, font [, color [, outline_color]] )](#文字列の描画) | 文字列の配置方法を指定して文字列を描画します |
+| [PutImage( x, y, image [, align [, img_x , img_y , img_w , img_h ]] )](#画像の描画) | 画像を描画します |
+| [DrawNeedle( x, y, r1, r2, min_angle, max_angle, value, color [, width] )](#円形メータ用針描画) | 円形メータ用の針を描画します |
+| [DrawPolygon( points, color [, flag] )](#多角形の描画) | 多角形を描画します |
 
-<a id="Image_Image"></a>
+
 
 ---
 
@@ -1039,9 +1041,9 @@ image = new **Image**( file )<br>
 
 file を「Vsd.SkinDir + "file.png"」等とすることで，スキンファイルと同じディレクトリにある file.png をロードすることができます．
 
-<a id="Image_Image2"></a>
 
-## <a id="TOC-Image-1"></a>Image オブジェクトのコピー
+
+## Image オブジェクトのコピー
 
 image = new **Image**( org_image )<br>
 
@@ -1054,7 +1056,7 @@ image = new **Image**( org_image )<br>
 
 Image オブジェクトをコピーします．同じ画像ファイルを複数読み込む場合，ファイルから読み込むより高速に処理できます．
 
-<a id="Image_Image3"></a>
+
 
 ## 指定サイズの画像の作成
 
@@ -1075,21 +1077,24 @@ image = new **Image**( w, h )<br>
 
 ## プロパティ
 
-<a id="Image_Width"></a>
+### image.Width
+
 image.**Width**<br>
 
 画像の幅を取得します．<br>
 
-<a id="Image_Height"></a>
+
+### image.Height
+
 image.**Height**<br>
 
 画像の高さを取得します．<br>
 
-<a id="Image_Dispose"></a>
+
 
 ---
 
-## <a id="TOC-Image-2"></a>Image オブジェクトの明示的な破棄
+## Image オブジェクトの明示的な破棄
 
 image.**Dispose**()<br>
 
@@ -1107,7 +1112,7 @@ Image オブジェクトを明示的に破棄します．<br>
 
 JavaScript は，使用されなくなったオブジェクトは自動的に破棄されますが，メモリ節約のためにスクリプトで使用されなくなった時に，明示的に破棄することをおすすめします．
 
-<a id="Image_Resize"></a>
+
 
 ---
 
@@ -1129,7 +1134,7 @@ image.**Resize**( width, height )<br>
 ### 解説
 
 画像を拡大・縮小して画像サイズを変更します．
-<a id="Image_Rotate"></a>
+
 
 ---
 
@@ -1142,7 +1147,7 @@ image.**Rotate**( x, y, angle )<br>
 - x, y<br>
         回転の中心となる x, y 座標を指定します．
 - angle<br>
-        回転する[角度](#Param_Angle)を度単位で指定します．
+        回転する[角度](#角度指定)を度単位で指定します．
 
 ### 返り値
 
@@ -1154,11 +1159,11 @@ image.**Rotate**( x, y, angle )<br>
 
 画像サイズは変更されませんので，回転後の画像が画像範囲をはみ出る場合，はみ出た部分は切り捨てられます．また，画像範囲外の領域が画像範囲内に現れた場合，その領域は透明になります．
 
-<a id="Image_PutPixel"></a>
+
 
 ---
 
-## <a id="TOC-1-"></a>1ピクセルを描画
+## 1ピクセルを描画
 
 **image.PutPixel**( x, y, color )
 
@@ -1167,7 +1172,7 @@ image.**Rotate**( x, y, angle )<br>
 - x, y<br>
   点を打つ座標を指定します．
 - color<br>
-  点の[カラーコード](#Param_ColorCode)を指定します．
+  点の[カラーコード](#カラーコード)を指定します．
 
 ### 返り値
 
@@ -1177,7 +1182,7 @@ image.**Rotate**( x, y, angle )<br>
 
 1ピクセルを，指定された座標に描画します．
 
-<a id="Image_DrawLine"></a>
+
 
 ---
 
@@ -1192,7 +1197,7 @@ image.**Rotate**( x, y, angle )<br>
 - x2, y2<br>
   直線の終了座標を指定します．
 - color<br>
-  直線の色を[カラーコード](#Param_ColorCode)で指定します．
+  直線の色を[カラーコード](#カラーコード)で指定します．
 - width<br>
   直線の太さを指定します．省略時は 1 が指定されたものとみなされます．
 - pattern<br>
@@ -1210,9 +1215,9 @@ pattern で指定する数値により点線を描画することができます
 
 例えば 0xAAAAAAAA を指定すると 1ピクセルごとの点線，0xFFFF0000 なら 16ピクセル毎の点線が描画されます．
 
-バグ: width に 1 以外を指定し，かつ [カラーコード](#Param_ColorCode)のアルファ値が 0x00 でも 0xFF でもない場合，アルファ値が正常に反映されません．
+バグ: width に 1 以外を指定し，かつ [カラーコード](#カラーコード)のアルファ値が 0x00 でも 0xFF でもない場合，アルファ値が正常に反映されません．
 
-<a id="Image_DrawRect"></a>
+
 
 ---
 
@@ -1227,7 +1232,7 @@ pattern で指定する数値により点線を描画することができます
 - x2, y2<br>
   x1, y1 と対角をなす頂点の座標を指定します．
 - color<br>
-  長方形を描画する[カラーコード](#Param_ColorCode)を指定します．
+  長方形を描画する[カラーコード](#カラーコード)を指定します．
 - flag<br>
   長方形の内部を塗りつぶす場合，DRAW_FILL を指定します．
 
@@ -1239,7 +1244,7 @@ pattern で指定する数値により点線を描画することができます
 
 長方形，またはその内部を塗りつぶした図形を描画します．
 
-<a id="Image_DrawCircle"></a>
+
 
 ---
 
@@ -1254,7 +1259,7 @@ pattern で指定する数値により点線を描画することができます
 - r<br>
   円の半径を指定します．
 - color<br>
-  円を描画する[カラーコード](#Param_ColorCode)を指定します．
+  円を描画する[カラーコード](#カラーコード)を指定します．
 - flag<br>
   円の内部を塗りつぶす場合，DRAW_FILL を指定します．
 
@@ -1266,7 +1271,7 @@ pattern で指定する数値により点線を描画することができます
 
 円，またはその内部を塗りつぶした図形を描画します．
 
-<a id="Image_DrawArc"></a>
+
 
 ---
 
@@ -1285,9 +1290,9 @@ pattern で指定する数値により点線を描画することができます
 - c, d<br>
   内側の楕円の x 方向 / y 方向の半径を指定します．
 - start_angle, end_angle<br>
-  円弧の開始[角度](#Param_Angle)・終了[角度](#Param_Angle)を指定します．
+  円弧の開始[角度](#角度指定)・終了[角度](#角度指定)を指定します．
 - color<br>
-  円弧の[カラーコード](#Param_ColorCode)を指定します．
+  円弧の[カラーコード](#カラーコード)を指定します．
 - flag<br>
   楕円の内部を塗りつぶす場合，DRAW_FILL を指定します．start_angle と end_angle が等しくない場合，DRAW_FILL を指定することはできません．
 
@@ -1306,11 +1311,11 @@ pattern で指定する数値により点線を描画することができます
 二つ目の書式では，外側の円弧と内側の円弧で囲まれた，幅を持った円弧・楕円を描画します．<br>
 
 start_angle と end_angle の値が等しい場合は，楕円が描画されます．
-start_angle と end_angle の値が等しくない場合は，start_angle を開始[角度](#Param_Angle)として，時計回りに円弧が描画されます．したがって，start_angle と end_angle の指定順序には意味があります．
+start_angle と end_angle の値が等しくない場合は，start_angle を開始[角度](#角度指定)として，時計回りに円弧が描画されます．したがって，start_angle と end_angle の指定順序には意味があります．
 
 a と b が等しくない場合，start_angle, end_angle は実際に描画される角度とは異なります．イメージとしては，正円で指定の角度で円弧を描いた後，a, b にしたがって縦横比を変形させる感じです．
 
-<a id="Image_DrawText"></a>
+
 
 ---
 
@@ -1325,15 +1330,15 @@ a と b が等しくない場合，start_angle, end_angle は実際に描画さ�
 - x, y<br>
   文字列を描画する座標を指定します．
 - align<br>
-  指定した座標に対し，文字列をどのように配置するか ([アライメント](#Param_Align)) を指定します．
+  指定した座標に対し，文字列をどのように配置するか ([アライメント](#アライメント指定)) を指定します．
 - text<br>
   表示する文字列を指定します．
 - font<br>
-  表示に使用する [Font](#Object_Font) オブジェクトを指定します．
+  表示に使用する [Font](#font-オブジェクト) オブジェクトを指定します．
 - color<br>
-  文字列の[カラーコード](#Param_ColorCode)を指定します．省略時は 0xFFFFFF (白) を指定したものとみなされます．
+  文字列の[カラーコード](#カラーコード)を指定します．省略時は 0xFFFFFF (白) を指定したものとみなされます．
 - outline_color<br>
-  font が縁取り (FONT_OUTLINE) 属性付きで作成された[フォント](#Object_Font)の場合，縁取り部分の[カラーコード](#Param_ColorCode)を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
+  font が縁取り (FONT_OUTLINE) 属性付きで作成された[フォント](#font-オブジェクト)の場合，縁取り部分の[カラーコード](#カラーコード)を指定します．省略時は 0x000000 (黒) を指定したものとみなされます．font が縁取りでない場合，このパラメータは無視されます．
 
 ### 返り値
 
@@ -1345,7 +1350,7 @@ a と b が等しくない場合，start_angle, end_angle は実際に描画さ�
 
 image.DrawText は，image.DrawTextAlign の align パラメータに ALIGN_LEFT | ALIGN_TOP を指定したのと同じです．
 
-<a id="Image_PutImage"></a>
+
 
 ---
 
@@ -1358,9 +1363,9 @@ image.DrawText は，image.DrawTextAlign の align パラメータに ALIGN_LEFT
 - x, y<br>
   画像を描画する座標を指定します．
 - image<br>
-  表示する [Image](#Object_Image) オブジェクトを指定します．
+  表示する [Image](#image-オブジェクト) オブジェクトを指定します．
 - align<br>
-  指定した座標に対し，画像をどのように配置するか ([アライメント](#Param_Align)) を指定します．省略時は 0 を指定したものとみなされます．
+  指定した座標に対し，画像をどのように配置するか ([アライメント](#アライメント指定)) を指定します．省略時は 0 を指定したものとみなされます．
 - img_x, img_y, img_w, img_h<br>
   画像の一部だけを描画したい場合，画像内 x, y 座標，描画幅，描画高さを指定します．省略時は，画像全体が描画されます．
 
@@ -1372,7 +1377,7 @@ image.DrawText は，image.DrawTextAlign の align パラメータに ALIGN_LEFT
 
 指定された座標に対し指定された画像を描画します．
 
-<a id="Image_DrawNeedle"></a>
+
 
 ---
 
@@ -1387,13 +1392,13 @@ image.DrawText は，image.DrawTextAlign の align パラメータに ALIGN_LEFT
 - r1, r2<br>
   針の長さを指定します．詳細は解説を参照してください．
 - min_angle<br>
-  メーター数値が 0 の時の針の[角度](#Param_Angle)を指定します．
+  メーター数値が 0 の時の針の[角度](#角度指定)を指定します．
 - max_angle<br>
-  メーター数値が最大の時の針の[角度](#Param_Angle)を指定します．
+  メーター数値が最大の時の針の[角度](#角度指定)を指定します．
 - value<br>
   針が指す数値を 0～1 の範囲で指定します．
 - color<br>
-  針の[カラーコード](#Param_ColorCode)を指定します．
+  針の[カラーコード](#カラーコード)を指定します．
 - width<br>
   針の線の太さを指定します．
 
@@ -1405,11 +1410,11 @@ image.DrawText は，image.DrawTextAlign の align パラメータに ALIGN_LEFT
 
 円形メーター用の針を描画します．<br>
 
-メーターの針が指す数値 (value) は 0～1 の範囲で指定します．すなわち value が 1 の時に針は max_angle の[角度](#Param_Angle)を指すことになります．例えば最大 180km/h のスピードメータを描画したい場合，value には [Log.Speed](#Log_Speed) / 180 を指定します．<br>
+メーターの針が指す数値 (value) は 0～1 の範囲で指定します．すなわち value が 1 の時に針は max_angle の[角度](#角度指定)を指すことになります．例えば最大 180km/h のスピードメータを描画したい場合，value には [Log.Speed](#logspeed) / 180 を指定します．<br>
 
 r2 にはマイナスの値を指定できます．この場合，中心座標の反対側まで伸びる針を描画します．
 
-<a id="Image_DrawPolygon"></a>
+
 
 ---
 
@@ -1422,7 +1427,7 @@ r2 にはマイナスの値を指定できます．この場合，中心座標�
 - points<br>
   多角形の頂点の x, y 座標を格納した，配列を指定します．
 - color<br>
-  多角形を描画する色の[カラーコード](#Param_ColorCode)を指定します．
+  多角形を描画する色の[カラーコード](#カラーコード)を指定します．
 - flag<br>
   下記のいずれかの値を指定します．
   | DRAW_FILL | ：多角形の内部を塗りつぶします |
@@ -1452,24 +1457,24 @@ var Points = [
 image.DrawPolygon( Points, 0xFFFFFF, DRAW_FILL );
 ```
 
-<a id="Object_Font"></a>
+
 
 ---
 
-# <a id="TOC-Font-"></a>Font オブジェクト
+# Font オブジェクト
 
 ## 一覧
 
 | コンストラクタ |  |
 | --- | --- |
-| [Font( font_name, size [, attr] )](#Font_Font) | フォントを作成します |
+| [Font( font_name, size [, attr] )](#コンストラクタ) | フォントを作成します |
 | プロパティ |  |
-| [Height](#Font_Height) | フォントの高さ |
+| [Height](#フォントの高さ取得) | フォントの高さ |
 | メソッド |  |
-| [Dispose()](#Font_Dispose) | Font オブジェクトを明示的に破棄します |
-| [GetTextWidth( string )](#Font_GetTextWidth) | 文字列を表示した時の横幅を取得します |
+| [Dispose()](#font-オブジェクトの明示的な破棄) | Font オブジェクトを明示的に破棄します |
+| [GetTextWidth( string )](#文字列の描画時の幅取得) | 文字列を表示した時の横幅を取得します |
 
-<a id="Font_Font"></a>
+
 
 ---
 
@@ -1505,7 +1510,7 @@ attr に FONT_NOANTIALIAS を指定した場合，文字のギザギザが目立
 
 また "FixedSys" 等，一部のフォントは使用できないことがわかっています．DrawText 等で全く表示されない場合は，他のフォントを試してください．
 
-<a id="Font_Height"></a>
+
 
 ---
 
@@ -1515,11 +1520,11 @@ font.**Height**<br>
 
 そのフォントの高さ (空白部分を含む) を取得します．<br>
 
-<a id="Font_Dispose"></a>
+
 
 ---
 
-## <a id="TOC-Font-1"></a>Font オブジェクトの明示的な破棄
+## Font オブジェクトの明示的な破棄
 
 font.**Dispose**()<br>
 
@@ -1537,7 +1542,7 @@ Font オブジェクトを明示的に破棄します．<br>
 
 JavaScript は，使用されなくなったオブジェクトは自動的に破棄されますが，メモリ節約のためにスクリプトで使用されなくなった時に，明示的に破棄することをおすすめします．
 
-<a id="Font_GetTextWidth"></a>
+
 
 ---
 
@@ -1557,47 +1562,47 @@ font.**GetTextWidth**( string )<br>
 ### 解説
 
 Vsd.DrawTextAlign / Vsd.DrawText 等で，font で指定したフォントで文字列 string を描画した時の横幅 (空白部分を含む) を取得します．
-<a id="Object_File"></a>
+
 
 ---
 
-# <a id="TOC-File-"></a>File オブジェクト
+# File オブジェクト
 
 ## 一覧
 
 | コンストラクタ |  |
 | --- | --- |
-| [File()](#Font_File) | ファイル オブジェクトを作成します |
+| [File()](#コンストラクタ) | ファイル オブジェクトを作成します |
 | メソッド |  |
-| [Dispose()](#File_Dispose) | File オブジェクトを明示的に破棄します |
-| [Open( file, mode )](#File_Open) | ファイルをオープンします |
-| [Close()](#File_Close) | ファイルをクローズします |
-| [ReadLine()](#File_ReadLine) | テキストファイルを 1行読込みます |
-| [Seek( offset, whence )](#File_Seek) | ファイルの読み書きオフセットの位置を変更します |
-| [IsEOF()](#File_IsEOF) | ファイルが終端 (EOF) に達したかを調べます |
-| [ReadChar()](#File_ReadBin) | 8bit 符号付き整数をリードします |
-| [ReadUChar()](#File_ReadBin) | 8bit 符号無し整数をリードします |
-| [ReadShortL()](#File_ReadBin) | 16bit 符号付き整数をリードします |
-| [ReadUShortL()](#File_ReadBin) | 16bit 符号無し整数をリードします |
-| [ReadIntL()](#File_ReadBin) | 32bit 符号付き整数をリードします |
-| [ReadUIntL()](#File_ReadBin) | 32bit 符号無し整数をリードします |
-| [ReadFloat()](#File_ReadBin) | 単精度浮動小数をリードします |
-| [ReadDouble()](#File_ReadBin) | 倍精度浮動小数をリードします |
-| [ReadShortB()](#File_ReadBin) | 16bit 符号付き整数をリードします |
-| [ReadUShortB()](#File_ReadBin) | 16bit 符号無し整数をリードします |
-| [ReadIntB()](#File_ReadBin) | 32bit 符号付き整数をリードします |
-| [ReadUIntB()](#File_ReadBin) | 32bit 符号無し整数をリードします |
-| [WriteChar( num )](#File_WriteBin) | 8bit 符号付き整数をライトします |
-| [WriteDouble( num )](#File_WriteBin) | 倍精度浮動小数をライトします |
-| [WriteFloat( num )](#File_WriteBin) | 単精度浮動小数をライトします |
-| [WriteIntB( num )](#File_WriteBin) | 32bit 符号付き整数をライトします |
-| [WriteIntL( num )](#File_WriteBin) | 32bit 符号付き整数をライトします |
-| [WriteLine( str )](#File_WriteLine) | 文字列をライトします |
-| [WriteShortB( num )](#File_WriteBin) | 16bit 符号付き整数をライトします |
-| [WriteShortL( num )](#File_WriteBin) | 16bit 符号付き整数をライトします |
-| [ZipNextFile()](#File_ZipNextFile) | zip 書庫内の次のファイルをオープンします |
+| [Dispose()](#file-オブジェクトの明示的な破棄) | File オブジェクトを明示的に破棄します |
+| [Open( file, mode )](#ファイルを開く) | ファイルをオープンします |
+| [Close()](#ファイルを閉じる) | ファイルをクローズします |
+| [ReadLine()](#テキストファイルを-1行読む) | テキストファイルを 1行読込みます |
+| [Seek( offset, whence )](#ファイルアクセス位置の移動) | ファイルの読み書きオフセットの位置を変更します |
+| [IsEOF()](#ファイルの-eof-状態の取得) | ファイルが終端 (EOF) に達したかを調べます |
+| [ReadChar()](#バイナリデータを読む) | 8bit 符号付き整数をリードします |
+| [ReadUChar()](#バイナリデータを読む) | 8bit 符号無し整数をリードします |
+| [ReadShortL()](#バイナリデータを読む) | 16bit 符号付き整数をリードします |
+| [ReadUShortL()](#バイナリデータを読む) | 16bit 符号無し整数をリードします |
+| [ReadIntL()](#バイナリデータを読む) | 32bit 符号付き整数をリードします |
+| [ReadUIntL()](#バイナリデータを読む) | 32bit 符号無し整数をリードします |
+| [ReadFloat()](#バイナリデータを読む) | 単精度浮動小数をリードします |
+| [ReadDouble()](#バイナリデータを読む) | 倍精度浮動小数をリードします |
+| [ReadShortB()](#バイナリデータを読む) | 16bit 符号付き整数をリードします |
+| [ReadUShortB()](#バイナリデータを読む) | 16bit 符号無し整数をリードします |
+| [ReadIntB()](#バイナリデータを読む) | 32bit 符号付き整数をリードします |
+| [ReadUIntB()](#バイナリデータを読む) | 32bit 符号無し整数をリードします |
+| [WriteChar( num )](#バイナリデータを書き込む) | 8bit 符号付き整数をライトします |
+| [WriteDouble( num )](#バイナリデータを書き込む) | 倍精度浮動小数をライトします |
+| [WriteFloat( num )](#バイナリデータを書き込む) | 単精度浮動小数をライトします |
+| [WriteIntB( num )](#バイナリデータを書き込む) | 32bit 符号付き整数をライトします |
+| [WriteIntL( num )](#バイナリデータを書き込む) | 32bit 符号付き整数をライトします |
+| [WriteLine( str )](#文字列を書き込む) | 文字列をライトします |
+| [WriteShortB( num )](#バイナリデータを書き込む) | 16bit 符号付き整数をライトします |
+| [WriteShortL( num )](#バイナリデータを書き込む) | 16bit 符号付き整数をライトします |
+| [ZipNextFile()](#zip-書庫内の次のファイルをオープンする) | zip 書庫内の次のファイルをオープンします |
 
-<a id="Font_File"></a>
+
 
 ---
 
@@ -1615,11 +1620,11 @@ file = new **File**()<br>
 
 ファイルのオープン自体は Open メソッドで行います．
 
-<a id="File_Dispose"></a>
+
 
 ---
 
-## <a id="TOC-File-1"></a>File オブジェクトの明示的な破棄
+## File オブジェクトの明示的な破棄
 
 file.**Dispose**()<br>
 
@@ -1637,7 +1642,7 @@ File オブジェクトを明示的に破棄します．同時に開かれてい
 
 JavaScript は，使用されなくなったオブジェクトは自動的に破棄されますが，メモリ節約のためにスクリプトで使用されなくなった時に，明示的に破棄することをおすすめします．
 
-<a id="File_Open"></a>
+
 
 ---
 
@@ -1672,9 +1677,9 @@ file.**Open**( file, mode )<br>
 
 zip モードでオープンしたファイルは，リードしかサポートされないため，ライト系のメソッドは実行できません．また Seek() は実行できません．<br>
 
-zip 書庫内には複数のファイルが格納されているため，書庫内のファイルを順次オープンするために [ZipNextFile()](#File_ZipNextFile) の実行が必要です．詳細は [ZipNextFile()](#File_ZipNextFile) の解説を参照してください．
+zip 書庫内には複数のファイルが格納されているため，書庫内のファイルを順次オープンするために [ZipNextFile()](#zip-書庫内の次のファイルをオープンする) の実行が必要です．詳細は [ZipNextFile()](#zip-書庫内の次のファイルをオープンする) の解説を参照してください．
 
-<a id="File_Close"></a>
+
 
 ---
 
@@ -1693,11 +1698,11 @@ file.**Close**()<br>
 ### 解説
 
 ファイルをクローズします．
-<a id="File_ReadLine"></a>
+
 
 ---
 
-## <a id="TOC-1-1"></a>テキストファイルを 1行読む
+## テキストファイルを 1行読む
 
 file.**ReadLine**()<br>
 
@@ -1712,7 +1717,7 @@ file.**ReadLine**()<br>
 ### 解説
 
 テキストファイルを 1行読みます．
-<a id="File_WriteLine"></a>
+
 
 ---
 
@@ -1736,7 +1741,7 @@ file.**WriteLine**( str )
 文字列をファイルに書き込みます．<br>
 
 文字列の最後後に改行は自動的には**付加されません**．
-<a id="File_Seek"></a>
+
 
 ---
 
@@ -1766,11 +1771,11 @@ file.**Seek**( offset, whence )<br>
 Seek() メソッド実行直後は，IsEOF() の返り値は常に 0 になります．<br>
 
 zip モードでオープンしたファイルは Seek() は実行できません．
-<a id="File_IsEOF"></a>
+
 
 ---
 
-## <a id="TOC-EOF-"></a>ファイルの EOF 状態の取得
+## ファイルの EOF 状態の取得
 
 file.**IsEOF**()<br>
 
@@ -1788,7 +1793,7 @@ file.**IsEOF**()<br>
 
 Seek() メソッドを実行直後に IsEOF() メソッドを実行した場合は，必ず 0 が返されます．
 
-<a id="File_ReadBin"></a>
+
 
 ---
 
@@ -1847,7 +1852,7 @@ file.**ReadDouble**()<br>
 | ReadFloat | 単精度浮動小数 | 4 | little |
 | ReadDouble | 倍精度浮動小数 | 8 | little |
 
-<a id="File_WriteBin"></a>
+
 
 ---
 
@@ -1894,11 +1899,11 @@ file.**WriteDouble**( num )<br>
 | WriteFloat | 単精度浮動小数 | 4 | little |
 | WriteDouble | 倍精度浮動小数 | 8 | little |
 
-<a id="File_ZipNextFile"></a>
+
 
 ---
 
-## <a id="TOC-zip-"></a>zip 書庫内の次のファイルをオープンする
+## zip 書庫内の次のファイルをオープンする
 
 file.**ZipNextFile**()<br>
 
@@ -1949,7 +1954,7 @@ file.Close();
 
 # パラメータについての補足
 
-<a id="Param_ColorCode"></a>
+
 
 ## カラーコード
 
@@ -1971,7 +1976,7 @@ RR, GG, BB は，それぞれ赤・緑・青を 0x00～0xFF で指定します�
 
 0 : 16進数で 0x000000，つまり黒
 
-<a id="Param_Angle"></a>
+
 
 ## 角度指定
 
@@ -1979,7 +1984,7 @@ RR, GG, BB は，それぞれ赤・緑・青を 0x00～0xFF で指定します�
 
 [![](angle.png?height=180&width=200)](angle.png)
 
-<a id="Param_Align"></a>
+
 
 ## アライメント指定
 
@@ -1998,7 +2003,7 @@ RR, GG, BB は，それぞれ赤・緑・青を 0x00～0xFF で指定します�
 
 [![](align.png?height=133&width=320)](align.png)
 
-<a id="Param_ObjParam"></a>
+
 
 ## オブジェクトによるパラメータ一括指定
 
