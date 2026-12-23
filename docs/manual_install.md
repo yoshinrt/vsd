@@ -9,8 +9,7 @@ permalink: /manual_install.html
 # 基本的なインストール
 
 1. [AviUtl のお部屋](http://spring-fragrance.mints.ne.jp/aviutl/)から，aviutl???.zip をダウンロードし，適当な解凍ソフトで解凍します．
-
-2. [ダウンロード](index.html#ダウンロード)から vsd_filter_gps???.exe をダウンロードし，W クリックで解凍してください．そしてインストーラが起動しますが，インストーラは終了します．そして vsd_filter_gps.auf と vsd_plugins フォルダを AviUtl.exe と同じ場所にコピーしてください．\
+1. [ダウンロード](index.html#ダウンロード)から vsd_filter_gps???.exe をダウンロードし，W クリックで解凍してください．そしてインストーラが起動しますが，インストーラは終了します．そして vsd_filter_gps.auf と vsd_plugins フォルダを AviUtl.exe と同じ場所にコピーしてください．\
    [![](install.png?height=190&width=320)](install.png)
 
 ---
@@ -31,7 +30,5 @@ permalink: /manual_install.html
 # MPEG-2 を読み込む場合：m2v.vfp のインストール
 
 1. [こちら](http://www.marumo.ne.jp/mpeg2/)から m2v_vfp-???.lzh をダウンロードし，解凍してください．そして m2vconf.exe と m2v.vfp を AviUtl.exe と同じ場所にコピーしてください．
-
-2. コピーした m2vconf.exe を実行します．そのまま何もせず「決定」を押します．
-
-3. AviUtl.exe と同じ場所にコピーした m2v.vfp を m2v.aui にリネームします．
+1. コピーした m2vconf.exe を実行します．そのまま何もせず「決定」を押します．
+1. AviUtl.exe と同じ場所にコピーした m2v.vfp を m2v.aui にリネームします．

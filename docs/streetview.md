@@ -19,11 +19,11 @@ AviUtl での再生時は，Google サーバから画像を取得する関係で
 ## 使用方法
 
 1. このスキンは Google サーバにアクセスし画像データを得ています．Google サーバにアクセスするためには「API キー」が必要です．キーは無料で取得出来ます．キー取得方法は[こちら](install.html#google-api-キー設定)を参照してください．キーを取得したら，`_user_config.js` を直接書き換えて，API キーを設定します．
-2. このスキンには車載動画は必要ありませんが，AviUtl には何らかの動画を読み込む必要があります．[こちら](https://github.com/yoshinrt/vsd/releases/download/release_r986/blank.zip)に 640x480pix，黒画面の avi ファイルを用意しましたので，ダウンロード・解凍後に，AviUtl に読み込んでください．
-3. 「VSD メーター合成」ダイアログボックスで GPS ログを読み込みます．
-4. [streetview.cfg](https://github.com/yoshinrt/vsd/releases/download/release_r986/streetview.cfg) をダウンロードして下さい．「VSD メーター合成」ダイアログボックスで cfg ファイルの「開く」ボタンを押し，ダウンロードした `streetview.cfg` を読み込みます．この cfg を読み込むことで 20倍速の動画を作成することができます．倍率を変更したい場合は，cfg ファイルを編集し `gps_end=???` に，倍率 * 1000 の値を指定してください．
-5. AviUtl のメインスライダなどを使用して，GPS ログ最後のフレームを表示させます．その状態で `]` キーを押し，それ以降の動画をエンコード・保存しないようにします．
-6. あとは AviUtl の機能を使用して，動画のエンコード・保存を行ってください．
+1. このスキンには車載動画は必要ありませんが，AviUtl には何らかの動画を読み込む必要があります．[こちら](https://github.com/yoshinrt/vsd/releases/download/release_r986/blank.zip)に 640x480pix，黒画面の avi ファイルを用意しましたので，ダウンロード・解凍後に，AviUtl に読み込んでください．
+1. 「VSD メーター合成」ダイアログボックスで GPS ログを読み込みます．
+1. [streetview.cfg](https://github.com/yoshinrt/vsd/releases/download/release_r986/streetview.cfg) をダウンロードして下さい．「VSD メーター合成」ダイアログボックスで cfg ファイルの「開く」ボタンを押し，ダウンロードした `streetview.cfg` を読み込みます．この cfg を読み込むことで 20倍速の動画を作成することができます．倍率を変更したい場合は，cfg ファイルを編集し `gps_end=???` に，倍率 * 1000 の値を指定してください．
+1. AviUtl のメインスライダなどを使用して，GPS ログ最後のフレームを表示させます．その状態で `]` キーを押し，それ以降の動画をエンコード・保存しないようにします．
+1. あとは AviUtl の機能を使用して，動画のエンコード・保存を行ってください．
 
 ### 倍速設定についてのヒント
 

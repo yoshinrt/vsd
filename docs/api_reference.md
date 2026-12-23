@@ -138,9 +138,7 @@ Sprintf() で使用できる書式構文は[こちら](https://msdn.microsoft.co
 ただし，以下の機能は使用できません．
 
 - 文字幅指定，精度指定の *
-
 - 型フィールド文字の n p S Z
-
 - サイズ指定の h l ll w I I32 I64
 
 
@@ -810,9 +808,7 @@ Vsd.Geocoding() は何度実行されても，Google に対しては param.Updat
 [![](DrawMeter.png?height=175&width=200)](DrawMeter.png)
 
 - 目盛り数値
-
 - 大目盛り．目盛り数値 1個につき一つの大目盛りが描画されます．
-
 - 小目盛り．大目盛りを Line2Cnt 等分して描画されます．
 
 何個の大目盛り (と目盛り数値) を描画するかは，MinVal, MaxVal と Line1Cnt から自動的に決定されます．つまり，MinVal ～ MaxVal の範囲が大目盛りによって最大で Line1Cnt 個に分割されるように，大目盛り 1つ分の値が調整されます．
@@ -882,9 +878,7 @@ MaxAngle, MinAngle 値が等しい場合，360°の目盛りが描画され，�
 [![](DrawLinearMeterScale.png)](DrawLinearMeterScale.png)
 
 - 目盛り数値
-
 - 大目盛り．目盛り数値 1個につき一つの大目盛りが描画されます．
-
 - 小目盛り．大目盛りを Line2Cnt 等分して描画されます．
 
 何個の大目盛り (と目盛り数値) を描画するかは，MinVal, MaxVal と Line1Cnt から自動的に決定されます．つまり，MinVal ～ MaxVal の範囲が大目盛りによって最大で Line1Cnt 個に分割されるように，大目盛り 1つ分の値が調整されます．

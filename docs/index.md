@@ -31,33 +31,21 @@ permalink: /index.html
 VSD for GPS (以下，VSD) は，GPS データロガーで記録したログファイルと，車載ビデオカメラの映像を合成してメーターを合成表示 (スーパーインポーズ) するソフトです．主に以下のような機能があります．
 
 - スピードメーター・加速度の合成表示
-
 - タコメータ・ギアポジション・アクセル開度の合成表示 (※ログにデータが有る場合のみ)
-
 - 地図 (OpenStreetMap, Google マップ) の合成表示
-
 - 走行ラインの表示
-
 - 簡易ラップタイム計測・表示
-
 - [Google ストリートビュー上で GPS ログを再生](streetview.html)
-
 - レース動画に全車ラップタイム，全車走行位置表示を行う[レースモニター機能](race_monitor.html)
-
 - これらの表示・画面デザインをユーザが自由に作成可能なスキン機能
 
 読み込み可能なログファイル形式は，以下のとおりです．
 
 - NMEA-0183 フォーマット
-
 - *.gpx フォーマット
-
 - KML (Google マイマップ，Android の My tracks)
-
 - [LAP+ / Lap+Android](http://dp3.jp/) 用ログファイル *.dp3 *.dp3x 形式
-
 - Android アプリの [Torque Lite](https://play.google.com/store/apps/details?id=org.prowl.torquefree&feature=search_result#?t=W251bGwsMSwyLDEsIm9yZy5wcm93bC50b3JxdWVmcmVlIl0.) ログ
-
 - DriftBox / PerformanceBox の *.dbn
 
 標準で読み込めるログは以上ですが，ログファイルリーダ プラグイン (JavaScript) を自作することで，事実上どんなログ形式でも読み込めます．
@@ -67,11 +55,8 @@ VSD は，フリーの動画編集ソフトとして有名な AviUtl のプラ�
 ## 動作確認環境
 
 - Windows7 SP1 (x86, x64) / Windows10 (x86, x64)
-
 - AviUtl v1.00
-
 - Torque Lite 1.1.49
-
 - GPS機器: PhotoMate887 (ログ記録周期: 5Hz・10Hz)
 
 
