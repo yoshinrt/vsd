@@ -9,26 +9,16 @@ permalink: /index.html
 # 目次
 
 1. [ダウンロード](#ダウンロード)
-
-2. [概要](#概要)
-
-3. [インストール・初期設定手順](install.html)
-
-4. [使用方法](usage.html)
-
-5. [画面表示説明](screen_explanation.html)
-
-6. [簡易ラップタイム計測](laptime.html)
-
-7. スキンファイル別の解説
-
-8. [スキンファイルの作成](skin.html)
-
-9. [ログファイルリーダ プラグインの作成](log_reader.html)
-
-10. [Q&A](q_and_a.html#qa)
-
-
+1. [概要](#概要)
+1. [インストール・初期設定手順](install.html)
+1. [使用方法 (AviUtl)](usage.html)
+1. [使用方法 (AviSynth+)](usage_avs.html)
+1. [画面表示説明](screen_explanation.html)
+1. [簡易ラップタイム計測](laptime.html)
+1. スキンファイル別の解説
+1. [スキンファイルの作成](skin.html)
+1. [ログファイルリーダ プラグインの作成](log_reader.html)
+1. [Q&A](q_and_a.html#qa)
 
 ---
 
