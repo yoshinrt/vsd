@@ -6,7 +6,7 @@ permalink: /index.html
 
 ---
 
-# <a id="TOC--"></a>目次
+# 目次
 
 1. [ダウンロード](#Download)
 
@@ -32,9 +32,9 @@ permalink: /index.html
 
 ---
 
-# <a id="TOC--1"></a>概要
+# 概要
 
-## <a id="TOC--2"></a>機能概要
+## 機能概要
 
 <iframe title="YouTube video player" class="youtube-player" type="text/html" src="https://www.youtube.com/embed/VmpCkBfSSo8?rel=0&wmode=opaque" frameborder="0" allowfullscreen="true" width="560" height="315"></iframe>
 
@@ -74,7 +74,7 @@ VSD for GPS (以下，VSD) は，GPS データロガーで記録したログフ�
 
 VSD は，フリーの動画編集ソフトとして有名な AviUtl のプラグインモジュールとして動作しますので，別途 AviUtl が必要です．
 
-## <a id="TOC--3"></a>動作確認環境
+## 動作確認環境
 
 - Windows7 SP1 (x86, x64) / Windows10 (x86, x64)
 

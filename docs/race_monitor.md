@@ -6,7 +6,7 @@ permalink: /race_monitor.html
 
 ---
 
-# <a id="TOC--"></a>概要
+# 概要
 
 <iframe title="YouTube video player" class="youtube-player" type="text/html" src="https://www.youtube.com/embed/lNpDYl8VI5w?rel=0&wmode=opaque" frameborder="0" allowfullscreen="true" width="560" height="315"></iframe>
 
@@ -18,7 +18,7 @@ permalink: /race_monitor.html
 
 ---
 
-# <a id="TOC--1"></a>使用方法
+# 使用方法
 
 1. レースモニター機能を使用するためには，以下の 2つの情報が必要です．
    - 全車のラップタイム記録

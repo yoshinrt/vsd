@@ -6,7 +6,7 @@ permalink: /manual_install.html
 
 ---
 
-# <a id="TOC--"></a>基本的なインストール
+# 基本的なインストール
 
 1. [AviUtl のお部屋](http://spring-fragrance.mints.ne.jp/aviutl/)から，aviutl???.zip をダウンロードし，適当な解凍ソフトで解凍します．
 
