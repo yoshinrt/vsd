@@ -241,7 +241,7 @@ file を「Vsd.SkinDir + "file.js"」等とすることで，インクルード�
 | [PutImage( x, y, image [, align [, img_x , img_y , img_w , img_h ]] )](#画像の描画) | 画像を描画します |
 | [PutPixel( x, y, color )](#1ピクセルを描画) | 点を描画します |
 
-Vsd オブジェクトは一部の [Image オブジェクト](#image-オブジェクト の描画 API を使用できます．例えば直線描画時は `Vsd.DrawLine(...)` のように記述してください．
+Vsd オブジェクトは一部の [Image オブジェクト](#image-オブジェクト) の描画 API を使用できます．例えば直線描画時は `Vsd.DrawLine(...)` のように記述してください．
 
 ---
 
