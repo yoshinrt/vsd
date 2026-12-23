@@ -14,7 +14,7 @@ permalink: /skin.html
 
 3. [基本オブジェクトと組込みオブジェクト](#基本オブジェクトと組込みオブジェクト)
 
-4. [VSD 組込みオブジェクトリファレンス](skin_reference.html)
+4. [VSD 組込みオブジェクトリファレンス](api_reference.html)
 
 
 
@@ -86,7 +86,7 @@ JavaScript には，JavaScript 言語仕様によって標準で備えている�
 
 基本オブジェクトは VSD でも使用できます．「[とほほのJavaScriptリファレンス](http://www.tohoho-web.com/js/index.htm)」の「基本オブジェクト編」を参考にしてください．
 
-組込みオブジェクトは，VSD が独自に用意しているオブジェクト (Image, Font 等) が使用できます．VSD で使用可能なオブジェクトについては [VSD オブジェクトリファレンス](skin_reference.html)を参照してください．
+組込みオブジェクトは，VSD が独自に用意しているオブジェクト (Image, Font 等) が使用できます．VSD で使用可能なオブジェクトについては [VSD オブジェクトリファレンス](api_reference.html)を参照してください．
 
 逆に，Web ブラウザ等の組込みオブジェクト (window 等) は VSD では使用できません．JavaScript について検索するとよく引っかかるのが Web ブラウザや WSH の JavaScript 記述例なので，注意が必要です．
 
@@ -96,4 +96,4 @@ JavaScript には，JavaScript 言語仕様によって標準で備えている�
 
 # VSD 組込みオブジェクトリファレンス
 
-こちら→[VSD 組込みオブジェクトリファレンス](skin_reference.html)
+こちら→[VSD 組込みオブジェクトリファレンス](api_reference.html)

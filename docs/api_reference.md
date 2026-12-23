@@ -1,7 +1,7 @@
 ---
 layout: default
 title: 'VSD スキンスクリプト用オブジェクト リファレンス'
-permalink: /skin_reference.html
+permalink: /api_reference.html
 ---
 
 ---
@@ -218,29 +218,32 @@ file を「Vsd.SkinDir + "file.js"」等とすることで，インクルード�
 | [SkinDir](#vsdskindir) | スキンファイルが置かれているディレクトリ名 |
 | [Width](#vsdwidth) | 動画の横サイズ |
 | メソッド |  |
-| [DrawArc( x, y, a, b, start_angle, end_angle, color [, flag] )](#円弧楕円の描画) | 円弧・楕円を描画します |
-| [DrawCircle( x, y, r, color [, flag] )](#円の描画) | 円・楕円を描画します |
 | [DrawGSnake( x, y, r, ball_r, width, color_ball, color_line [, length] )](#g-スネークの描画) | G スネークを描画します |
 | [DrawGoogleMaps( param )](#google-マップの描画) | Google マップを描画します サポート外 |
 | [DrawGraph( x1, y1, x2, y2, font, flag, param )](#グラフの描画) | 各種グラフを描画します |
 | [DrawLapTime( x, y, align, font [, color [, color_best [, color_plus [, color_outline]]]] )](#ラップタイム情報の描画) | ラップタイム表示を描画します |
 | [DrawLapTimeLog( x, y, align, lap_num, font [, color [, color_best [, color_outline]]] )](#ラップタイム履歴の描画) | ラップタイム表示を描画します |
-| [DrawLine( x1, y1, x2, y2, color [, width [, pattern]] )](#直線の描画) | 直線を描画します |
-| [DrawLinearMeterScale( param )](#線形メータ用目盛り描画) | 線形メーター用の目盛りを描画します |
 | [DrawMap( x1, y1, x2, y2, align, width, r, color_indicator, color_0g, color_plus, color_minus )](#走行軌跡の描画) | 走行軌跡を描画します |
 | [DrawMapPosition( x1, y1, x2, y2, align, width, color_line, font [, color_font [, color_outline]] )](#走行軌跡と全車位置の描画) | 走行軌跡と全車位置を描画します |
-| [DrawNeedle( x, y, r1, r2, min_angle, max_angle, value, color [, width] )](#円形メータ用針描画) | 円形メータ用の針を描画します |
-| [DrawRect( x1, y1, x2, y2, color [, flag] )](#四角形の描画) | 四角形を描画します |
 | [DrawRoadMap( param )](#地図-openstreetmap-の描画) | 地図 (OpenStreetMap) を描画します |
-| [DrawPolygon( points, color [, flag] )](#多角形の描画) | 多角形を描画します |
 | [DrawRaceLapTime( x, y, align, num, font [, color [, color_outline]] )](#全車ラップタイム情報の描画) | 全車ラップタイムを表示します |
+| [FormatTime( time )](#時間を表す文字列への変換) | 数値を時間を表す文字列に変換します |
+| [Geocoding](#逆ジオコーディングによる住所取得) | Google マップの逆ジオコーディングによる住所を取得します |
+| メソッド (Image オブジェクト系) |  |
+| [DrawArc( x, y, a, b, start_angle, end_angle, color [, flag] )](#円弧楕円の描画) | 円弧・楕円を描画します |
+| [DrawCircle( x, y, r, color [, flag] )](#円の描画) | 円・楕円を描画します |
+| [DrawLine( x1, y1, x2, y2, color [, width [, pattern]] )](#直線の描画) | 直線を描画します |
+| [DrawLinearMeterScale( param )](#線形メータ用目盛り描画) | 線形メーター用の目盛りを描画します |
+| [DrawNeedle( x, y, r1, r2, min_angle, max_angle, value, color [, width] )](#円形メータ用針描画) | 円形メータ用の針を描画します |
+| [DrawPolygon( points, color [, flag] )](#多角形の描画) | 多角形を描画します |
+| [DrawRect( x1, y1, x2, y2, color [, flag] )](#四角形の描画) | 四角形を描画します |
 | [DrawRoundMeterScale( param )](#円形メータ用目盛り描画) | 円形メーター用の目盛りを描画します |
 | [DrawText( x, y, text, font [, color [, outline_color]] )](#文字列の描画) | 文字列を描画します |
 | [DrawTextAlign( x, y, align, text, font [, color [, outline_color]] )](#文字列の描画) | 文字列の配置方法を指定して文字列を描画します |
-| [FormatTime( time )](#時間を表す文字列への変換) | 数値を時間を表す文字列に変換します |
-| [Geocoding](#逆ジオコーディングによる住所取得) | Google マップの逆ジオコーディングによる住所を取得します |
 | [PutImage( x, y, image [, align [, img_x , img_y , img_w , img_h ]] )](#画像の描画) | 画像を描画します |
 | [PutPixel( x, y, color )](#1ピクセルを描画) | 点を描画します |
+
+Vsd オブジェクトは一部の [Image オブジェクト](#image-オブジェクト の描画 API を使用できます．例えば直線描画時は `Vsd.DrawLine(...)` のように記述してください．
 
 ---
 
@@ -376,12 +379,12 @@ r は，1G 時の半径であり，G メーター自体の半径ではないこ�
 - font\
   グラフ数値を表示する [Font](#font-オブジェクト) オブジェクトを指定します．
 - flag\
-  表示するグラフの表示方法保を指定します．\
+  表示するグラフの表示方法保を指定します．
   | フラグ | 説明 |
   | --- | --- |
   | GRAPH_HTILE | 複数のグラフが選択され，またこのパラメータが指定されている場合，各グラフを横に並べて表示します． |
   | GRAPH_VTILE | 複数のグラフが選択され，またこのパラメータが指定されている場合，各グラフを縦に並べて表示します． |
-  GRAPH_HTILE と GRAPH_VTILE はどちらも指定しないときは 0 を指定します．その場合はすべてのグラフが重ねて表示されます．
+  | 0 | すべてのグラフが重ねて表示されます．|
 - param\
   表示するグラフ項目の指定，色等を指定する配列を指定します．詳細は解説を参照してください．
 
