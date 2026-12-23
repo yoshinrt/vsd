@@ -4,22 +4,49 @@ title: 'AviSynth+ での VSDFilter の使用方法'
 permalink: /usage_avs.html
 ---
 
-# AviSynth+ での VSDFilter の使用方法
+# AviSynth+ 版 VSDFilter のインストール
 
-`VSDFilter` は AviSynth+ の動画クリップに VSD のメーターや走行情報を重ねるフィルタです．入力クリップは **YUY2 形式**である必要があります．それ以外の形式を渡すとエラーになります．
+プラグイン dll は x86 版と x64 版があります．また '+' 版ではない AviSynth は非対応です．
 
-以下は呼び出し例です．プラグイン DLL の読み込みと入力動画の用意は，使用する環境に合わせて別途行ってください．ログやスキンのパスも環境に合わせて指定します．
+x86 版は，zip 内の avisynth_x86 の中身を C:\Program Files (x86)\AviSynth+\plugins+\ にコピーしてください．  
+x64 版は，zip 内の avisynth_x64 の中身を C:\Program Files (x86)\AviSynth+\plugins64+\ にコピーしてください．
 
-```avs
-video = AviSource("input.avi")
-video = ConvertToYUY2(video)
-
-VSDFilter(video,
-    gps_file = "gps.gpx",
-    skin_file = "standard_r.js")
+コピー後のファイル配置イメージ:
+```
+C:\Program Files (x86)\AviSynth+\
+   +- plugins+\
+   |  +-- vsd_filter_avs.dll
+   |  +-- vsd_plugins\
+   +- plugins64+\
+      +-- vsd_filter_avs.dll
+      +-- vsd_plugins\
 ```
 
-`VSDFilter` の第1引数は必須の動画クリップです．それ以降の引数は名前付き引数として指定します．文字列引数は AviSynth+ の文字列，整数引数は整数です．真偽値として扱われる引数には `0` (無効) または `1` (有効) を指定してください．
+# AviSynth+ スクリプト (.avs) の作成
+
+AviUtl にて[同期作業](usage.html)を行った後，cfgファイルの「保存」を行うことで，.avs を作成できます．
+
+VSDFilter フィルタ関数の引数については，AviUtl での設定がそのまま反映されるため，そのまま使用できます．  
+動画オープンの記述は環境依存のため，修正が必要です．標準では LSMASH Source プラグインで開く記述になっています．入力クリップは **YUY2 形式**である必要があります．それ以外の形式を渡すとエラーになります．
+
+```
+file="C:\Data\Video\FILE0001.mp4" # fps=30000.0/1001
+AudioDub(LSMASHVideoSource(file, format="YUY2"), LSMASHAudioSource(file))
+VSDFilter( \
+    gps_file="C:\Data\Video\gps_log.nmea", \
+    skin_file="standard_r.js", \
+    video_start=41, \
+    video_end=18023, \
+    gps_start=4774, \
+    gps_end=14374, \
+    start_width=180, \
+    mark="6867" \
+)
+```
+
+# フィルタ関数 VSDFilter 詳細
+
+`VSDFilter` は AviSynth+ の動画クリップに VSD のメーターや走行情報を重ねるフィルタです．
 
 ## ログ・スキンの引数
 
@@ -63,11 +90,3 @@ VSDFilter(video,
 | `lap_chart_start`, `lap_chart_end` | 整数 `0` | ラップチャートのカメラ車両のラップタイムを動画上に割り当てる開始・終了フレームです． |
 | `lap_start` | 整数 `0` | 自動ラップデータを作成する際の開始範囲値です． |
 | `lap_end` | 整数 `INT_MAX` | 自動ラップデータを作成する際の終了範囲値です． |
-
-`lap_chart_start`、`lap_chart_end`、`lap_start`、`lap_end` は、AviUtl 側の処理用として保存される内部引数です．直接設定するときの範囲や番号の起点は、ソースから利用者向け仕様として確認できないため、通常は変更しないでください．
-
-## ソースから確認できない事項
-
-- AviSynth+ の対応バージョン、プラグイン DLL の配布名・配置場所、読み込み方法は、このフィルタ実装からは特定できません．
-- ログリーダー関数名の一覧と、`log_file_reader` / `gps_file_reader` が空の場合の自動選択動作は、このフィルタ実装だけでは分かりません．
-- ログ時刻引数は内部値で、単位はソース上の換算から示していますが、利用者が手動で値を作成するための推奨手順は確認できません．
