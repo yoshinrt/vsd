@@ -22,7 +22,7 @@ permalink: /skin.html
 
 # 概要
 
-VSD for GPS (以下 VSD) は，動画のメーター等のデザイン・レイアウトをユーザが自由に作成・変更することができます．これを「スキン機能」と呼びます．<br>
+VSD for GPS (以下 VSD) は，動画のメーター等のデザイン・レイアウトをユーザが自由に作成・変更することができます．これを「スキン機能」と呼びます．
 
 スキンの実態は JavaScript で記述されたテキストファイルです．簡単にデザインを変更出来るだけでなく，JavaScript で制御することにより自由度の高いデザインを行うことができます．
 
@@ -42,9 +42,9 @@ VSD for GPS (以下 VSD) は，動画のメーター等のデザイン・レイ�
 
 ## スキンスクリプトの基本構成
 
-スキンスクリプトは，大きく分けて Initialize() と Draw() で構成されます．<br>
+スキンスクリプトは，大きく分けて Initialize() と Draw() で構成されます．
 
-Initialize() は，スキンが VSD システムにロードされた時に 1回だけ実行されます．<br>
+Initialize() は，スキンが VSD システムにロードされた時に 1回だけ実行されます．
 
 通常，スキンで使用する画像ファイルのロードやフォントの作成を行います．
 
@@ -82,9 +82,9 @@ function Draw(){                // Draw() ファンクション
 
 # 基本オブジェクトと組込みオブジェクト
 
-JavaScript には，JavaScript 言語仕様によって標準で備えている基本オブジェクト (Date, Math 等) と，JavaScript が組み込まれたアプリケーション (代表的なのは Web ブラウザや Windows Scripting Host (WSH)) が独自に用意している組込みオブジェクト (例えばブラウザの window) があります．<br>
+JavaScript には，JavaScript 言語仕様によって標準で備えている基本オブジェクト (Date, Math 等) と，JavaScript が組み込まれたアプリケーション (代表的なのは Web ブラウザや Windows Scripting Host (WSH)) が独自に用意している組込みオブジェクト (例えばブラウザの window) があります．
 
-基本オブジェクトは VSD でも使用できます．「[とほほのJavaScriptリファレンス](http://www.tohoho-web.com/js/index.htm)」の「基本オブジェクト編」を参考にしてください．<br>
+基本オブジェクトは VSD でも使用できます．「[とほほのJavaScriptリファレンス](http://www.tohoho-web.com/js/index.htm)」の「基本オブジェクト編」を参考にしてください．
 
 組込みオブジェクトは，VSD が独自に用意しているオブジェクト (Image, Font 等) が使用できます．VSD で使用可能なオブジェクトについては [VSD オブジェクトリファレンス](skin_reference.html)を参照してください．
 

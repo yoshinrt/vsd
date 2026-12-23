@@ -10,14 +10,14 @@ permalink: /manual_install.html
 
 1. [AviUtl のお部屋](http://spring-fragrance.mints.ne.jp/aviutl/)から，aviutl???.zip をダウンロードし，適当な解凍ソフトで解凍します．
 
-2. [ダウンロード](index.html#ダウンロード)から vsd_filter_gps???.exe をダウンロードし，W クリックで解凍してください．そしてインストーラが起動しますが，インストーラは終了します．そして vsd_filter_gps.auf と vsd_plugins フォルダを AviUtl.exe と同じ場所にコピーしてください．<br>
+2. [ダウンロード](index.html#ダウンロード)から vsd_filter_gps???.exe をダウンロードし，W クリックで解凍してください．そしてインストーラが起動しますが，インストーラは終了します．そして vsd_filter_gps.auf と vsd_plugins フォルダを AviUtl.exe と同じ場所にコピーしてください．\
    [![](install.png?height=190&width=320)](install.png)
 
 ---
 
 # ほぼ必須：ffdshow のインストール
 
-1. [こちら](http://sourceforge.jp/projects/sfnet_ffdshow-tryout/downloads/SVN builds by clsid/generic builds (old)/ffdshow_rev3631_20101115_clsid.exe)から ffdshow_rev3631_20101115_clsid.exe をダウンロードし，インストーラを実行します．最後まで「次へ」を押していけば OK です．<br>
+1. [こちら](http://sourceforge.jp/projects/sfnet_ffdshow-tryout/downloads/SVN builds by clsid/generic builds (old)/ffdshow_rev3631_20101115_clsid.exe)から ffdshow_rev3631_20101115_clsid.exe をダウンロードし，インストーラを実行します．最後まで「次へ」を押していけば OK です．\
     ★重要★ ffdshow の rev3631 **以前**のバージョンでないと，あとで説明する圧縮 Codec が選択できません．上記のリンク以外から ffdshow を入手する場合は注意してください．
 
 ---
