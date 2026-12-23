@@ -56,8 +56,9 @@ VSD は，フリーの動画編集ソフトとして有名な AviUtl のプラ�
 
 ## 動作確認環境
 
-- Windows7 SP1 (x86, x64) / Windows10 (x86, x64)
+- Windows11 (x64)
 - AviUtl v1.00
+- AviSynth+ 3.7.6 (x86/x64)
 - Torque Lite 1.1.49
 - GPS機器: PhotoMate887 (ログ記録周期: 5Hz・10Hz)
 

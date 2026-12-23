@@ -25,10 +25,10 @@ VSD プロジェクトは，自動車のサーキット走行などにおける�
 ### 必要な環境 ###
 * Microsoft Visual Studio Community 2022
 * cygwin (make, bash, perl, git, zip, tar, bzip2, etc...)
-  * ビルド時に ScriptIF.h, rev_num.h がないと怒られるときは，cygwin の実行に失敗しています．[こちら](https://ci.appveyor.com/project/YoshiNRT/vsd/branch/master/artifacts)からダウンロードできます．
+  * ビルド時に ScriptIF.h, rev_num.h がないと怒られるときは，cygwin の実行に失敗しています．
 
 ### ビルド手順 ###
 1. vsd ソースコード一式を git clone --recursive で取得してください．
 1. vsd_filter\vsd_filter.sln を W クリックし，Visual Studio を立ち上げます．
-1. プロジェクト vsd_filter，ソリューション構成 Release を選んでビルドすると，通常リリースする VSD for GPS のプラグインがビルドされます．
+1. プロジェクト vsd_filter，ソリューション構成 Release-Win32 を選んでビルドすると，通常リリースする VSD for GPS のプラグインがビルドされます．
 1. release.bat を実行すると，インストーラパッケージを生成します．
