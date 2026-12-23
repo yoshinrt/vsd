@@ -16,6 +16,8 @@ permalink: /index.html
 1. [画面表示説明](screen_explanation.html)
 1. [簡易ラップタイム計測](laptime.html)
 1. スキンファイル別の解説
+  - [レースモニター機能 (race_monitor.js)](race_monitor.html)
+  - [ストリートビュー合成 (streetview.js)](streetview.html)
 1. [スキンファイルの作成](skin.html)
 1. [ログファイルリーダ プラグインの作成](log_reader.html)
 1. [Q&A](q_and_a.html#qa)
@@ -58,8 +60,6 @@ VSD は，フリーの動画編集ソフトとして有名な AviUtl のプラ�
 - AviUtl v1.00
 - Torque Lite 1.1.49
 - GPS機器: PhotoMate887 (ログ記録周期: 5Hz・10Hz)
-
-
 
 ---
 

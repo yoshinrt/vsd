@@ -29,6 +29,7 @@ AviUtl にて[同期作業](usage.html)を行った後，cfgファイルの「�
 VSDFilter フィルタ関数の引数については，AviUtl での設定がそのまま反映されるため，そのまま使用できます．  
 動画オープンの記述は環境依存のため，修正が必要です．標準では LSMASH Source プラグインで開く記述になっています．入力クリップは **YUY2 形式**である必要があります．それ以外の形式を渡すとエラーになります．
 
+出力される .avs 例:
 ```
 file="C:\Data\Video\FILE0001.mp4" # fps=30000.0/1001
 AudioDub(LSMASHVideoSource(file, format="YUY2"), LSMASHAudioSource(file))

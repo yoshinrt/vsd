@@ -113,7 +113,21 @@ SmoothLowFreqLog();
 SmoothLowFreqLog( Log.Longitude, Log.Time.length );
 ```
 
+## データサイズ
 
+標準ではプロパティ数値を VSD に保持するときは 64bit 浮動小数が使用されますが，データ型を指定することで使用メモリを削減することができます．
+
+Log.Hoge.type に以下の文字列を設定します．
+
+| 表記 | 数値タイプ |
+| "int8"   |符号付き 8bit 整数|
+| "int16"  |符号付き 16bit 整数|
+| "int32"  |符号付き 32bit 整数|
+| "uint8"  |符号無し 8bit 整数|
+| "uint16" |符号無し 16bit 整数|
+| "uint32" |符号無し 32bit 整数|
+| "float"  |32bit 浮動小数|
+| "double" |64bit 浮動小数|
 
 ## プロパティ一覧
 
