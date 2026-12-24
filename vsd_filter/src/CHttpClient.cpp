@@ -111,6 +111,8 @@ UINT CHttpClient::RequestAsync(LPCWSTR wszUrl, CompleteCallback onComplete){
 }
 
 UINT CHttpClient::RequestInternal(LPCWSTR wszUrl, UINT mode, CompleteCallback onComplete){
+	DebugMsgD(">>HttpRequest:%016X\n", this);
+	
 	if(!wszUrl || wszUrl[0] == L'\0'){
 		m_uError.store(ERROR_INVALID_PARAMETER, std::memory_order_release);
 		m_iHttpStatus.store(0, std::memory_order_release);
@@ -183,6 +185,7 @@ UINT CHttpClient::RequestInternal(LPCWSTR wszUrl, UINT mode, CompleteCallback on
 			const UINT finalStatus = finish(result);
 			if(cb) cb(finalStatus);
 		});
+		DebugMsgD("<<HttpRequest:%016X:OK\n", this);
 		return ERR_OK;
 	}
 
@@ -190,6 +193,7 @@ UINT CHttpClient::RequestInternal(LPCWSTR wszUrl, UINT mode, CompleteCallback on
 	const UINT result = ExecuteSync(wszUrl, gen, cancelToken);
 	const UINT finalStatus = finish(result);
 	if(onComplete) onComplete(finalStatus);
+	DebugMsgD("<<HttpRequest:%016X:%d\n", this, result);
 	return result;
 }
 
