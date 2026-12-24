@@ -216,7 +216,7 @@ void CVsdFilter::DrawMap(
 	if(dScaleX < dScaleY){
 		// 幅律速なので y1 を再計算
 		dScale = dScaleX;
-		if(uFlag & ALIGN_HCENTER){
+		if(uFlag & ALIGN_VCENTER){
 			y1 = y1 + (iHeight - (int)(dMapSizeY * dScale)) / 2;
 		}else if(uFlag & ALIGN_BOTTOM){
 			y1 = y1 + (iHeight - (int)(dMapSizeY * dScale));
@@ -226,7 +226,7 @@ void CVsdFilter::DrawMap(
 		dScale = dScaleY;
 		if(uFlag & ALIGN_HCENTER){
 			x1 = x1 + (iWidth - (int)(dMapSizeX * dScale)) / 2;
-		}else if(uFlag & ALIGN_BOTTOM){
+		}else if(uFlag & ALIGN_RIGHT){
 			x1 = x1 + (iWidth - (int)(dMapSizeX * dScale));
 		}
 	}
