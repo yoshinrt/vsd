@@ -217,16 +217,15 @@ file を「Vsd.SkinDir + "file.js"」等とすることで，インクルード�
 | [Width](#vsdwidth) | 動画の横サイズ |
 | メソッド |  |
 | [DrawGSnake( x, y, r, ball_r, width, color_ball, color_line [, length] )](#g-スネークの描画) | G スネークを描画します |
-| [DrawGoogleMaps( param )](#google-マップの描画) | Google マップを描画します サポート外 |
 | [DrawGraph( x1, y1, x2, y2, font, flag, param )](#グラフの描画) | 各種グラフを描画します |
 | [DrawLapTime( x, y, align, font [, color [, color_best [, color_plus [, color_outline]]]] )](#ラップタイム情報の描画) | ラップタイム表示を描画します |
 | [DrawLapTimeLog( x, y, align, lap_num, font [, color [, color_best [, color_outline]]] )](#ラップタイム履歴の描画) | ラップタイム表示を描画します |
-| [DrawMap( x1, y1, x2, y2, align, width, r, color_indicator, color_0g, color_plus, color_minus )](#走行軌跡の描画) | 走行軌跡を描画します |
+| [DrawTrackMap( param )](#走行軌跡の描画) | 走行軌跡を描画します |
 | [DrawMapPosition( x1, y1, x2, y2, align, width, color_line, font [, color_font [, color_outline]] )](#走行軌跡と全車位置の描画) | 走行軌跡と全車位置を描画します |
 | [DrawRoadMap( param )](#地図-openstreetmap-の描画) | 地図 (OpenStreetMap) を描画します |
 | [DrawRaceLapTime( x, y, align, num, font [, color [, color_outline]] )](#全車ラップタイム情報の描画) | 全車ラップタイムを表示します |
 | [FormatTime( time )](#時間を表す文字列への変換) | 数値を時間を表す文字列に変換します |
-| [Geocoding](#逆ジオコーディングによる住所取得) | Google マップの逆ジオコーディングによる住所を取得します |
+| [Geocoding](#逆ジオコーディングによる住所取得) | 逆ジオコーディングによる住所を取得します |
 | メソッド (Image オブジェクト系) |  |
 | [DrawArc( x, y, a, b, start_angle, end_angle, color [, flag] )](#円弧楕円の描画) | 円弧・楕円を描画します |
 | [DrawCircle( x, y, r, color [, flag] )](#円の描画) | 円・楕円を描画します |
@@ -548,32 +547,35 @@ GraphParam = [
 
 ## 走行軌跡の描画
 
-**Vsd.DrawMap**( x1, y1, x2, y2, align, width, r, color_indicator, color_0g, color_plus, color_minus )
+**Vsd.DrawTrackMap**( param )
 
 ### パラメータ
 
-- x1, y1, x2, y2\
-  走行軌跡を表示する矩形範囲を指定します．
-- align\
-  上記で指定した矩形範囲内に走行軌跡をどのように配置するかを指定します．以下のパラメータの幾つかを `|' (OR 演算子) でつなげて指定します．
+- param\
+   パラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#オブジェクトによるパラメータ一括指定)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
+  - X1, Y1, X2, Y2\
+    走行軌跡を表示する矩形範囲を指定します．
+  - Flag\
+    衛星画像を表示するかどうか，また上記で指定した矩形範囲内に走行軌跡をどのように配置するかを指定します．以下のパラメータの幾つかを `|' (OR 演算子) でつなげて指定します．
 
-  | アライメント | 説明 |
-  | --- | --- |
-  | ALIGN_LEFT | 矩形範囲の左端に配置します |
-  | ALIGN_HCENTER | 矩形範囲の幅中央に配置します |
-  | ALIGN_RIGHT | 矩形範囲の右端に配置します |
-  | ALIGN_TOP | 矩形範囲の上端に配置します |
-  | ALIGN_VCENTER | 矩形範囲の高さ中央に配置します |
-  | ALIGN_BOTTOM | 矩形範囲の下端に配置します |
+    | アライメント | 説明 |
+    | --- | --- |
+    | DRAW_SATELLITE | 衛星画像を表示します |
+    | ALIGN_LEFT | 矩形範囲の左端に配置します |
+    | ALIGN_HCENTER | 矩形範囲の幅中央に配置します |
+    | ALIGN_RIGHT | 矩形範囲の右端に配置します |
+    | ALIGN_TOP | 矩形範囲の上端に配置します |
+    | ALIGN_VCENTER | 矩形範囲の高さ中央に配置します |
+    | ALIGN_BOTTOM | 矩形範囲の下端に配置します |
 
-- width\
-  走行軌跡の線の太さを指定します．
-- r\
-  自車位置を示す円の半径を指定します．
-- color_indicator\
-  自車位置を示す円の[カラーコード](#カラーコード)を指定します．
-- color_0g, color_plus, color_minus\
-  それぞれ前後方向の G が 0 / 加速 / 減速時の走行軌跡の色を指定します．
+  - Width\
+    走行軌跡の線の太さを指定します．
+  - R\
+    自車位置を示す円の半径を指定します．
+  - ColorIndicator\
+    自車位置を示す円の[カラーコード](#カラーコード)を指定します．
+  - Color0G, ColorPlus, ColorMinus\
+    それぞれ前後方向の G が 0 / 加速 / 減速時の走行軌跡の色を指定します．
 
 ### 返り値
 
@@ -634,57 +636,7 @@ GraphParam = [
 
 ---
 
-## Google マップの描画
-
-**Vsd.DrawGoogleMaps**( param )
-
-### パラメータ
-
-- param\
-  Google マップ描画用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#オブジェクトによるパラメータ一括指定)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
-  - Zoom\
-    ズームレベルを 0～21 で指定します
-  - Maptype\
-    地図タイプを**文字列で**指定します．
-
-    | 地図タイプ | 説明 |
-    | --- | --- |
-    | "roadmap" | 地図 |
-    | "satellite" | 航空写真 |
-    | "terrain" | 地形図 |
-    | "hybrid" | 地図+航空写真 |
-
-  - X, Y\
-    地図画像左上の x, y 座標を指定します．
-  - Width\
-    地図画像の幅を指定します．最大 640ピクセルまでです．
-  - Height\
-    地図画像の高さを指定します．最大 640ピクセルまでです．
-  - IndicatorSize\
-    自車インジケータ大きさ (半径) を指定します．
-  - IndicatorColor\
-    自車インジケータの[カラーコード](#カラーコード)を指定します．
-  - UpdateTime, UpdateDistance\
-    地図の更新頻度を指定します．前回地図データを取得してから動画が UpdateTime ミリ秒以上経過し，かつ UpdateDistance ピクセル以上移動した場合にのみ，地図データを更新します．
-
-### 解説
-
-Google マップを描画します．
-
-### 返り値
-
-返り値はありません．
-
-
-このメソッドは Google にアクセスし地図データを得ています．Google マップにアクセスするためには「API キー」が必要です．キーは無料で取得できます．キー取得方法は[こちら](install.html#google-api-キー設定)を参照してください．また，マップデータの取得は Google によって1日あたり 25,000 枚に制限されています．
-
-類似機能である [DrawRoadMap()](#地図-openstreetmap-の描画) との機能比較は[こちら](#google-マップと-openstreetmap-の比較)を参照してください．
-
-
-
----
-
-## 地図 (OpenStreetMap) の描画
+## 地図，衛星画像の描画
 
 **Vsd.DrawRoadMap**( param )
 
@@ -693,10 +645,15 @@ Google マップを描画します．
 - param\
         地図描画用のパラメータを格納したオブジェクトを指定します．オブジェクトの作成方法は[オブジェクトによるパラメータ一括指定](#オブジェクトによるパラメータ一括指定)を参照してください．以下では，オブジェクトに必要なプロパティ名を説明します．
   - Zoom\
-    ズームレベルを 0～19 で指定します
+    ズームレベルを指定します．Maptype により，指定できる数値範囲が異なります．
   - Maptype\
-    将来の拡張のために予約されています．\
-    **必ず "openstreetmap" を指定してください．**
+    表示する地図の種類を指定します．
+
+    | 指定文字列 | 意味 |
+    |------------|------|
+    | "openstreetmap" | OpenStreetMap の地図を表示します．ズームレベルは 0～20 です． |
+    | "satellite" | 国土地理院の衛星画像を表示します．ズームレベルは 2～18 です． |
+    
   - X, Y\
     地図画像左上の x, y 座標を指定します．
   - Width\
@@ -718,26 +675,7 @@ Google マップを描画します．
 
 ### 解説
 
-地図 (OpenStreetMap) を描画します．
-
-類似機能である [DrawGoogleMaps()](#google-マップの描画) と比べ，主に地図の著作権から来る制約が緩いものになっています．
-
-
-DrawRoadMap() と [DrawGoogleMaps()](#google-マップの描画) との機能比較を以下に示します．
-
-### Google マップと OpenStreetMap の比較
-
-|  | DrawGoogleMaps() | DrawLoadMap() |
-| --- | --- | --- |
-| 地図データ | Google マップ | OpenStreetMap |
-| 地図種別 | ○道路地図，航空写真，地形図， 道路地図+航空写真 | ×道路地図 |
-| 最大サイズ | ×640x640 | ○無制限 |
-| 地図データ取得制限 | ×25,000枚 / 1日 | ○無制限 |
-| API キーの取得 | ×必要 | ○不要 |
-| 地図スクロール | ×設定したタイミングでスクロールし， それ以外では自車インジケータが移動 | ○自車インジケータは常に地図中央に固定， 地図がスムースにスクロールする |
-| 走行軌跡表示 | ×なし | ○あり |
-
-
+地図，衛星画像を描画し，その上に走行軌跡と現在位置を表示します．
 
 ---
 
@@ -760,9 +698,9 @@ DrawRoadMap() と [DrawGoogleMaps()](#google-マップの描画) との機能比
 
 逆ジオコーディングを実行し，住所を表す文字列を取得します．
 
-結果は Vsd.Geocoding() の返り値として返されるほか，param.Address にも返されます．また，param.Result にはすべてのレスポンスが格納されます．逆ジオコーディングのレスポンスの詳細は[こちら](https://developers.google.com/maps/documentation/geocoding/?hl=ja#ReverseGeocoding)を参照してください．
+結果は Vsd.Geocoding() の返り値として返されるほか，param.Address にも返されます．
 
-Vsd.Geocoding() は何度実行されても，Google に対しては param.UpdateTime で指定した時間間隔でしかリクエストが実行されません．param.UpdateTime より短い間隔で実行された場合は，前回と同じ結果が返されます．また逆ジオコーディングのリクエストの実行は Google によって1日あたり 2,500 回に制限されています．
+Vsd.Geocoding() は何度実行されても，Google に対しては param.UpdateTime で指定した時間間隔でしかリクエストが実行されません．param.UpdateTime より短い間隔で実行された場合は，前回と同じ結果が返されます．
 
 
 
@@ -2032,16 +1970,15 @@ RR, GG, BB は，それぞれ赤・緑・青を 0x00～0xFF で指定します�
 
 具体的なパラメータは，一つのオブジェクトに全て格納し，メソッドにはそのオブジェクトを指定します．オブジェクトは Initialize() 内で 1回だけ作成するのが良いです．
 
-以下に，DrawGoogleMaps() の例を示します．
+以下に，DrawRoadMap() の例を示します．
 
 ```
 function Initialize(){
 
     // パラメータ作成
     GoogleMapsParam = {
-        APIKey: "abcdefg",
         Zoom: 14,
-        Maptype: "roadmap",
+        Maptype: "openstreetmap",
         X:      0,
         Y:      0,
         Width:  400,
@@ -2056,7 +1993,7 @@ function Initialize(){
 
 function Draw(){
     // Google マップ描画
-    Vsd.DrawGoogleMaps( GoogleMapsParam );
+    Vsd.DrawRoadMap( GoogleMapsParam );
     ...
 }
 ```

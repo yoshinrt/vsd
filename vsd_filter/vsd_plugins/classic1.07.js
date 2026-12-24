@@ -39,6 +39,21 @@ function Initialize(){
 		MaxSpeed = Math.ceil(Log.Max.Speed / 10) * 10;
 	}
 	
+	// 走行軌跡
+	TrackMapParam = {
+		X1: 0,
+		Y1: 0,
+		X2: 500 * Scale,
+		Y2: 300 * Scale,
+		Flag: ALIGN_HCENTER | ALIGN_VCENTER | DRAW_SATELLITE,
+		Width: 3 * Scale,
+		R: 6 * Scale,
+		ColorIndicator: 0xFF0000,
+		Color0G: 0xFFFF00,
+		ColorPlus: 0x00FF00,
+		ColorMinus: 0xFF0000
+	};
+	
 	// グラフ用パラメータ生成
 	GraphParam = [
 		"Speed",	"%.0f km/h",	0x00FFFF,
@@ -141,11 +156,7 @@ function Draw(){
 	);
 	
 	// 走行軌跡
-	Vsd.DrawMap(
-		8 * Scale, 8 * Scale, 500 * Scale, 300 * Scale,
-		ALIGN_TOP | ALIGN_LEFT,
-		3 * Scale, 6 * Scale, 0xFF0000, 0xFFFF00, 0x00FF00, 0xFF0000
-	);
+	Vsd.DrawTrackMap(TrackMapParam);
 	
 	// ラップタイム
 	Vsd.DrawLapTime(Vsd.Width - 1, 0, ALIGN_TOP | ALIGN_RIGHT, FontM_Outline);

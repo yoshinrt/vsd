@@ -20,6 +20,7 @@ const ALIGN_VCENTER		= 1 << 2;
 const ALIGN_BOTTOM		= 1 << 3;
 const DRAW_MAP_START	= 1 << 4;
 const DRAW_LOADMAP		= 1 << 5;
+const DRAW_SATELLITE	= 1 << 6;
 const LMS_HORIZONTAL	= 0;
 const LMS_VERTICAL		= 1 << 4
 const GRAPH_HTILE		= 1 << 30;
@@ -248,7 +249,17 @@ Vsd.DrawRoadMap = function(param){
 		if(param.Maptype == "openstreetmap"){
 			param.TileSize = 256;
 			param.TileZoom = param.Zoom;
-		}else{
+			param.GetUrl = function(x, y, z){
+				return `http://${String.fromCharCode(0x61 + ~~(Math.random() * 3))}.tile.openstreetmap.org/${z}/${x}/${y}.png`;
+			}
+		}else if(param.Maptype == "satellite"){
+			param.TileSize = 256;
+			param.TileZoom = param.Zoom;
+			
+			param.GetUrl = function(x, y, z){
+				return `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`;
+			}
+		}else if(param.Maptype == "roadmap"){
 			// GoogleMaps でも表示できるけど地図の著作権的に隠しモード
 			param.TileSize = 512;
 			param.TileZoom = param.Zoom - 1;
@@ -257,6 +268,8 @@ Vsd.DrawRoadMap = function(param){
 				"&maptype=" + param.Maptype +
 				"&zoom=" + (param.TileZoom + 1) +
 				"&size=512x512&center=";
+		}else{
+			MessageBox(`不明な Maptype: ${param.Maptype}`);
 		}
 	}
 	
@@ -343,8 +356,8 @@ Vsd.DrawRoadMap = function(param){
 			for(var y = TileY + TileStY; y <= TileY + TileEdY; ++y){
 				var key = x + "," + y;
 				if(param.MapImg[key] === undefined){
-					if(param.Maptype == "openstreetmap"){
-						url = "http://" + String.fromCharCode(0x61 + ~~(Math.random() * 3)) + ".tile.openstreetmap.org/" + param.TileZoom + "/" + x + "/" + y + ".png";
+					if(param.Maptype == "openstreetmap" || param.Maptype == "satellite"){
+						url = param.GetUrl(x, y, param.TileZoom);
 					}else{
 						url = param.GMapURL + Tile2Lat(y + 0.5, param.TileZoom) + "," + Tile2Lng(x + 0.5, param.TileZoom);
 					}
@@ -412,3 +425,521 @@ Vsd.DrawLinearMeterScale = function(param){
 		param.NumPos, param.FontColor, param.Font
 	);
 }
+
+//////////////////////////////////////////////////////////////////////////////
+// 衛星画像 + 走行軌跡
+
+Vsd.DrawTrackMap = function(param){
+	if(param === undefined || param === null) return;
+	if(Log.Longitude === undefined || Log.Latitude === undefined) return;
+	
+	if(!(param.Flag & DRAW_SATELLITE)){
+		Vsd.DrawMap(
+			param.X1, param.Y1, param.X2, param.Y2,
+			param.Flag,
+			param.Width, param.R, param.ColorIndicator, param.Color0G, param.ColorPlus, param.ColorMinus
+		);
+		return;
+	}
+	
+	var angleTenths = (Vsd.Config_map_angle !== undefined) ? Vsd.Config_map_angle : 0;
+	var angleDeg = angleTenths / 10;
+
+	var state = param._SatelliteMapState;
+	if(state === undefined){
+		state = param._SatelliteMapState = {
+			initialized: false,
+			x1: 0, y1: 0, x2: 0, y2: 0,
+			viewW: 0, viewH: 0,
+			mapX1: 0, mapY1: 0, mapX2: 0, mapY2: 0,
+			mapSizeX: 0, mapSizeY: 0,
+			zoom: 0,
+			tileX: 0, tileY: 0, tileW: 0, tileH: 0,
+			boxCenterTileX: 0, boxCenterTileY: 0,
+			boxSpanTiles: 1,
+			compCenterX: 0, compCenterY: 0,
+			tiles: {},
+			compositeImg: null,
+			compositeW: 0, compositeH: 0,
+			originLat: 0, originLon: 0,
+			mpp: 1,
+			cachedAngle: null,
+			rotatedImg: null,
+			cropReady: false,
+			srcX: 0, srcY: 0, srcW: 0, srcH: 0,
+			dstX: 0, dstY: 0
+		};
+	}
+
+	// 1. 最終の衛星画像があり、角度変化がないなら真っ先に描画
+	if(state.rotatedImg !== null && state.cachedAngle === angleTenths){
+		Vsd.PutImage(state.dstX, state.dstY, state.rotatedImg, 0);
+		drawTrackMap(
+			state.mapX1, state.mapY1, state.mapX2, state.mapY2,
+			param.Width, param.R, param.ColorIndicator, param.Color0G, param.ColorPlus, param.ColorMinus
+		);
+		return;
+	}
+
+	const TILE_SIZE = 256;
+
+	// 初回のみジオメトリ・ログ範囲・ズーム・タイル計画を確定
+	if(!state.initialized){
+		var x1 = param.X1;
+		var y1 = param.Y1;
+		var x2 = param.X2;
+		var y2 = param.Y2;
+
+		var viewW = Math.max(1, x2 - x1 + 1);
+		var viewH = Math.max(1, y2 - y1 + 1);
+		var trackMargin = Math.round(Math.max(1, Math.round(Math.max(viewW, viewH) * 0.05)));
+		var mapX1 = x1 + trackMargin;
+		var mapY1 = y1 + trackMargin;
+		var mapX2 = x2 - trackMargin;
+		var mapY2 = y2 - trackMargin;
+		var mapSizeX = Math.max(1, mapX2 - mapX1 + 1);
+		var mapSizeY = Math.max(1, mapY2 - mapY1 + 1);
+
+		var originLon = Log.ValueOfIndex("Longitude", 0);
+		var originLat = Log.ValueOfIndex("Latitude", 0);
+		var logMinLon = Log.Min.Longitude;
+		var logMaxLon = Log.Max.Longitude;
+		var logMinLat = Log.Min.Latitude;
+		var logMaxLat = Log.Max.Latitude;
+
+		var plan = calcSatelliteTilePlan(
+			originLat, originLon,
+			logMinLat, logMaxLat, logMinLon, logMaxLon,
+			angleDeg * Math.PI / 180,
+			mapSizeX, mapSizeY, TILE_SIZE
+		);
+
+		state.x1 = x1; state.y1 = y1; state.x2 = x2; state.y2 = y2;
+		state.viewW = viewW; state.viewH = viewH;
+		state.mapX1 = mapX1; state.mapY1 = mapY1; state.mapX2 = mapX2; state.mapY2 = mapY2;
+		state.mapSizeX = mapSizeX; state.mapSizeY = mapSizeY;
+
+		state.zoom = plan.zoom;
+		state.tileX = plan.tileX;
+		state.tileY = plan.tileY;
+		state.tileW = plan.tileW;
+		state.tileH = plan.tileH;
+		state.boxCenterTileX = plan.boxCenterTileX;
+		state.boxCenterTileY = plan.boxCenterTileY;
+		state.boxSpanTiles = plan.boxSpanTiles;
+		state.originLat = originLat;
+		state.originLon = originLon;
+		state.mpp = calcMetersPerPixel(originLat, plan.zoom, TILE_SIZE);
+		state.initialized = true;
+
+		requestTiles(state, TILE_SIZE, Vsd.IsSaving == 1);
+	}
+
+	// タイル取得完了チェック
+	var allLoaded = state.compositeImg !== null || checkTilesReady(state, Vsd.IsSaving == 1);
+
+	if(allLoaded){
+		// 合成タイル画像（リサイズ・回転前）を保持・生成
+		if(state.compositeImg === null){
+			state.compositeImg = buildCompositeTileImage(state, TILE_SIZE);
+			state.compositeW = state.compositeImg.Width;
+			state.compositeH = state.compositeImg.Height;
+			disposeTiles(state);
+		}
+
+		// Vsd.Config_map_angle が変化したときだけリサイズ・回転・クロップを再生成
+		if(state.rotatedImg === null || state.cachedAngle !== angleTenths){
+			var rotW = Math.max(1e-6, Log.Max.X - Log.Min.X);
+			var rotH = Math.max(1e-6, Log.Max.Y - Log.Min.Y);
+			var scaleLog = calcDrawMapScaleAndAlign(
+				state.mapX1, state.mapY1, state.mapX2, state.mapY2,
+				rotW, rotH, ALIGN_HCENTER | ALIGN_VCENTER
+			);
+
+			disposeImage(state.rotatedImg);
+			state.rotatedImg = buildScaledAndRotatedImage(
+				state, scaleLog, angleDeg
+			);
+			state.cachedAngle = angleTenths;
+
+			if(state.rotatedImg !== null){
+				state.srcX = 0;
+				state.srcY = 0;
+				state.srcW = state.rotatedImg.Width;
+				state.srcH = state.rotatedImg.Height;
+				// outImg を viewW x viewH 枠に揃えて生成しているため (x1, y1) にそのまま配置
+				state.dstX = state.x1;
+				state.dstY = state.y1;
+				state.cropReady = true;
+			}
+		}
+
+		if(state.rotatedImg !== null){
+			Vsd.PutImage(state.dstX, state.dstY, state.rotatedImg, 0);
+		}
+	}
+
+	// 走行軌跡を描画
+	drawTrackMap(
+		state.mapX1, state.mapY1, state.mapX2, state.mapY2,
+		param.Width, param.R, param.ColorIndicator, param.Color0G, param.ColorPlus, param.ColorMinus
+	);
+
+	// --- ヘルパ関数群 ---
+
+	function drawTrackMap(mx1, my1, mx2, my2, lineW, rad, cInd, c0, cPlus, cMinus){
+		Vsd.DrawMap(
+			mx1, my1, mx2, my2,
+			ALIGN_HCENTER | ALIGN_VCENTER,
+			lineW, rad, cInd, c0, cPlus, cMinus
+		);
+	}
+
+	// CVsdFilterDraw.cpp の DrawMap と同じスケール・余白詰め計算
+	function calcDrawMapScaleAndAlign(x1, y1, x2, y2, mapSizeX, mapSizeY, uFlag){
+		var iWidth = x2 - x1 + 1;
+		var iHeight = y2 - y1 + 1;
+		var dScaleX = iWidth / mapSizeX;
+		var dScaleY = iHeight / mapSizeY;
+		var dScale;
+		var alignedX1 = x1;
+		var alignedY1 = y1;
+
+		if(dScaleX < dScaleY){
+			dScale = dScaleX;
+			if(uFlag & ALIGN_VCENTER){
+				alignedY1 = y1 + Math.floor((iHeight - Math.floor(mapSizeY * dScale)) / 2);
+			}else if(uFlag & ALIGN_BOTTOM){
+				alignedY1 = y1 + (iHeight - Math.floor(mapSizeY * dScale));
+			}
+		}else{
+			dScale = dScaleY;
+			if(uFlag & ALIGN_HCENTER){
+				alignedX1 = x1 + Math.floor((iWidth - Math.floor(mapSizeX * dScale)) / 2);
+			}else if(uFlag & ALIGN_RIGHT){
+				alignedX1 = x1 + (iWidth - Math.floor(mapSizeX * dScale));
+			}
+		}
+
+		return {
+			scale: dScale,
+			x1: alignedX1,
+			y1: alignedY1,
+			drawnW: mapSizeX * dScale,
+			drawnH: mapSizeY * dScale
+		};
+	}
+
+	function lng2Tile(lng, z){
+		return (lng + 180) / 360 * Math.pow(2, z);
+	}
+
+	function lat2Tile(lat, z){
+		var rad = lat * Math.PI / 180;
+		return (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * Math.pow(2, z);
+	}
+
+	function calcMetersPerPixel(lat, z, tileSize){
+		var worldTiles = Math.pow(2, z);
+		var lngSpanDeg = 360 / worldTiles;
+		var metersPerTile = GetDistanceByLngLat(0, lat, lngSpanDeg, lat);
+		return metersPerTile / tileSize;
+	}
+
+	function rotatePointAround(px, py, cx, cy, angleDeg){
+		var rad = angleDeg * Math.PI / 180;
+		var cosT = Math.cos(rad);
+		var sinT = Math.sin(rad);
+		var dx = px - cx;
+		var dy = py - cy;
+		return {
+			x: cx + dx * cosT - dy * sinT,
+			y: cy + dx * sinT + dy * cosT
+		};
+	}
+
+	function calcSatelliteTilePlan(
+		originLat, originLon,
+		minLat, maxLat, minLon, maxLon,
+		thetaRad, rw, rh, tileSize
+	){
+		var cosT = Math.abs(Math.cos(thetaRad));
+		var sinT = Math.abs(Math.sin(thetaRad));
+		var chosenZ = 15;
+		var found = false;
+
+		for(var z = 18; z >= 5; --z){
+			var x0 = lng2Tile(minLon, z) * tileSize;
+			var x1t = lng2Tile(maxLon, z) * tileSize;
+			var y0 = lat2Tile(maxLat, z) * tileSize;
+			var y1t = lat2Tile(minLat, z) * tileSize;
+
+			var w = Math.max(1, Math.abs(x1t - x0));
+			var h = Math.max(1, Math.abs(y1t - y0));
+			var rotW = w * cosT + h * sinT;
+			var rotH = w * sinT + h * cosT;
+			var scale = Math.min(rw / rotW, rh / rotH);
+
+			if(scale > 0.5 && scale <= 1){
+				chosenZ = z;
+				found = true;
+				break;
+			}
+		}
+		if(!found){
+			chosenZ = 14;
+		}
+
+		var totalTiles = Math.pow(2, chosenZ);
+		var maxTile = totalTiles - 1;
+
+		var tMinX = lng2Tile(minLon, chosenZ);
+		var tMaxX = lng2Tile(maxLon, chosenZ);
+		var tMinY = lat2Tile(maxLat, chosenZ);
+		var tMaxY = lat2Tile(minLat, chosenZ);
+
+		var spanW = Math.max(1, Math.abs(tMaxX - tMinX));
+		var spanH = Math.max(1, Math.abs(tMaxY - tMinY));
+
+		var marginTiles = 2;
+		var maxSpanTiles = 16;
+		var diagTiles = Math.sqrt(spanW * spanW + spanH * spanH);
+		var needTiles = Math.ceil(diagTiles) + marginTiles;
+
+		var tileW = Math.min(totalTiles, Math.max(3, Math.min(maxSpanTiles, needTiles)));
+		var tileH = tileW;
+
+		var boxCenterX = (tMinX + tMaxX) / 2;
+		var boxCenterY = (tMinY + tMaxY) / 2;
+
+		var tileX = Math.floor(boxCenterX - tileW / 2);
+		var tileY = Math.floor(boxCenterY - tileH / 2);
+
+		if(tileX < 0) tileX = 0;
+		if(tileY < 0) tileY = 0;
+		if(tileX + tileW > totalTiles) tileX = Math.max(0, totalTiles - tileW);
+		if(tileY + tileH > totalTiles) tileY = Math.max(0, totalTiles - tileH);
+
+		if(tileX > maxTile) tileX = Math.max(0, maxTile - tileW + 1);
+		if(tileY > maxTile) tileY = Math.max(0, maxTile - tileH + 1);
+
+		return {
+			zoom: chosenZ,
+			tileX: tileX,
+			tileY: tileY,
+			tileW: tileW,
+			tileH: tileH,
+			boxCenterTileX: boxCenterX,
+			boxCenterTileY: boxCenterY,
+			boxSpanTiles: diagTiles + 1
+		};
+	}
+
+	function getSatelliteTileUrl(x, y, z){
+		return `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`;
+	}
+
+	function requestTiles(st, tileSize, syncMode){
+		var flags = syncMode ? 0 : HTTP_ASYNC;
+		for(var dy = 0; dy < st.tileH; ++dy){
+			for(var dx = 0; dx < st.tileW; ++dx){
+				var tx = st.tileX + dx;
+				var ty = st.tileY + dy;
+				var key = tx + "," + ty;
+				if(st.tiles[key] === undefined){
+					st.tiles[key] = new Image(getSatelliteTileUrl(tx, ty, st.zoom), flags);
+				}
+			}
+		}
+	}
+
+	function checkTilesReady(st, syncMode){
+		for(var dy = 0; dy < st.tileH; ++dy){
+			for(var dx = 0; dx < st.tileW; ++dx){
+				var key = (st.tileX + dx) + "," + (st.tileY + dy);
+				var img = st.tiles[key];
+				if(img === undefined) return false;
+				if(syncMode){
+					img.WaitAsyncLoadComplete(10000);
+				}
+				if(img.Status != HTTP_STATUS_COMPLETED){
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	function buildCompositeTileImage(st, tileSize){
+		var rawW = st.tileW * tileSize;
+		var rawH = st.tileH * tileSize;
+
+		var centerPxX = (st.boxCenterTileX - st.tileX) * tileSize;
+		var centerPxY = (st.boxCenterTileY - st.tileY) * tileSize;
+		var halfNeed = Math.ceil((st.boxSpanTiles * tileSize) / 2);
+		var minSide = Math.max(1, Math.min(Math.min(rawW, rawH), halfNeed * 2));
+
+		var cropLeft = Math.floor(centerPxX - minSide / 2);
+		var cropTop = Math.floor(centerPxY - minSide / 2);
+
+		// 二重丸め回避のため、compositeImg 内の真の基準点端数を保持
+		st.compCenterX = centerPxX - cropLeft;
+		st.compCenterY = centerPxY - cropTop;
+
+		var squareCanvas = new Image(minSide, minSide);
+
+		for(var dy = 0; dy < st.tileH; ++dy){
+			for(var dx = 0; dx < st.tileW; ++dx){
+				var key = (st.tileX + dx) + "," + (st.tileY + dy);
+				var tileImg = st.tiles[key];
+				if(tileImg === undefined || tileImg.Status != HTTP_STATUS_COMPLETED){
+					continue;
+				}
+
+				var tileLeft = dx * tileSize;
+				var tileTop = dy * tileSize;
+				var tileRight = tileLeft + tileSize;
+				var tileBottom = tileTop + tileSize;
+
+				var interLeft = Math.max(cropLeft, tileLeft);
+				var interTop = Math.max(cropTop, tileTop);
+				var interRight = Math.min(cropLeft + minSide, tileRight);
+				var interBottom = Math.min(cropTop + minSide, tileBottom);
+
+				if(interRight <= interLeft || interBottom <= interTop){
+					continue;
+				}
+
+				var srcX = interLeft - tileLeft;
+				var srcY = interTop - tileTop;
+				var srcW = interRight - interLeft;
+				var srcH = interBottom - interTop;
+				var dstX = interLeft - cropLeft;
+				var dstY = interTop - cropTop;
+
+				squareCanvas.PutImage(dstX, dstY, tileImg, 0, srcX, srcY, srcW, srcH);
+			}
+		}
+
+		return squareCanvas;
+	}
+
+	function buildScaledAndRotatedImage(st, scaleInfo, angleDeg){
+		if(st.compositeImg === null) return null;
+		if(st.compositeImg.Width <= 0 || st.compositeImg.Height <= 0) return null;
+
+		var scaleLog = scaleInfo.scale;
+		var tileScale = scaleLog * st.mpp;
+		var scaledW = Math.max(1, Math.round(st.compositeW * tileScale));
+		var scaledH = Math.max(1, Math.round(st.compositeH * tileScale));
+
+		// 元キャッシュを壊さないよう複製してリサイズ・回転
+		var rotImg = new Image(st.compositeImg);
+		rotImg.Resize(scaledW, scaledH);
+
+		var pivotX = scaledW / 2;
+		var pivotY = scaledH / 2;
+		rotImg.Rotate(pivotX, pivotY, angleDeg);
+
+		// compositeImg 内の衛星画像基準点を回転後座標へ変換
+		var compCx = st.compCenterX;
+		var compCy = st.compCenterY;
+
+		// 実際のリサイズ倍率を使用
+		var actualScaleX = scaledW / st.compositeW;
+		var actualScaleY = scaledH / st.compositeH;
+
+		var refPt = rotatePointAround(
+			compCx * actualScaleX,
+			compCy * actualScaleY,
+			pivotX,
+			pivotY,
+			angleDeg
+		);
+
+		//////////////////////////////////////////////////////////////////////
+		// 衛星画像基準点を C++ の GPS ローカル座標へ変換
+		//////////////////////////////////////////////////////////////////////
+
+		// GPS 原点のタイル座標
+		var originTileX = lng2Tile(st.originLon, st.zoom);
+		var originTileY = lat2Tile(st.originLat, st.zoom);
+
+		// X0：東方向が正
+		// Y0：南方向が正
+		var baseX =
+			(st.boxCenterTileX - originTileX) * 256 * st.mpp;
+
+		var baseY =
+			(st.boxCenterTileY - originTileY) * 256 * st.mpp;
+
+		// RotateMap と対応する回転
+		var rad = angleDeg * Math.PI / 180;
+		var cosT = Math.cos(rad);
+		var sinT = Math.sin(rad);
+
+		var gpsX = baseX * cosT - baseY * sinT;
+		var gpsY = baseX * sinT + baseY * cosT;
+
+		// DrawMap と同じスケール・オフセット
+		var targetX =
+			scaleInfo.x1 +
+			(gpsX - Log.Min.X) * scaleLog;
+
+		var targetY =
+			scaleInfo.y1 +
+			(gpsY - Log.Min.Y) * scaleLog;
+
+		// outImg 内の目標座標
+		var targetInOutX = targetX - st.x1;
+		var targetInOutY = targetY - st.y1;
+
+		//////////////////////////////////////////////////////////////////////
+		// Crop
+		//////////////////////////////////////////////////////////////////////
+
+		var cropW = Math.max(1, st.viewW);
+		var cropH = Math.max(1, st.viewH);
+
+		var srcX = Math.round(refPt.x - targetInOutX);
+		var srcY = Math.round(refPt.y - targetInOutY);
+
+		var outImg = new Image(cropW, cropH);
+
+		var interLeft = Math.max(0, srcX);
+		var interTop = Math.max(0, srcY);
+		var interRight = Math.min(rotImg.Width, srcX + cropW);
+		var interBottom = Math.min(rotImg.Height, srcY + cropH);
+
+		if(interRight > interLeft && interBottom > interTop){
+			var copyW = interRight - interLeft;
+			var copyH = interBottom - interTop;
+			var copyDstX = interLeft - srcX;
+			var copyDstY = interTop - srcY;
+
+			outImg.PutImage(
+				copyDstX, copyDstY,
+				rotImg, 0,
+				interLeft, interTop,
+				copyW, copyH
+			);
+		}
+
+		rotImg.Dispose();
+		return outImg;
+	}
+
+	function disposeTiles(st){
+		var keys = Object.keys(st.tiles);
+		for(var i = 0; i < keys.length; ++i){
+			disposeImage(st.tiles[keys[i]]);
+		}
+		st.tiles = {};
+	}
+
+	function disposeImage(img){
+		if(img !== null && img !== undefined){
+			img.Dispose();
+		}
+	}
+};

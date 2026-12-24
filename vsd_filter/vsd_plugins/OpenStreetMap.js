@@ -10,6 +10,8 @@ function Initialize(){
 	// 設定を行うためには，以下の設定値を直接書き換えてください．
 	
 	MapParam = {
+		Maptype: "satellite",
+		
 		// ズームレベルを 0～19 で指定します
 		Zoom: 14,
 		
