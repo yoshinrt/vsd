@@ -1,7 +1,7 @@
 "use strict";
 
 function SetupOldApi(){
-	if( TargetVSDRevision === undefined ){
+	if(TargetVSDRevision === undefined){
 		Print(
 			"このスキンが動作する VSD のリビジョン番号を\n" +
 			"TargetVSDRevision に設定する必要があります．\n"
@@ -10,40 +10,40 @@ function SetupOldApi(){
 	}
 	
 	// APIKey の設定を _user_config.js に分離
-	if( TargetVSDRevision >= 779 ) return;
-	if( !GoogleAPIKey[ 0 ]){
+	if(TargetVSDRevision >= 779) return;
+	if(!GoogleAPIKey[0]){
 		Vsd.__DrawGoogleMaps_r779 = Vsd.DrawGoogleMaps;
 		
-		Vsd.DrawGoogleMaps = function( param ){
-			GoogleAPIKey[ 0 ] = param.APIKey;
+		Vsd.DrawGoogleMaps = function(param){
+			GoogleAPIKey[0] = param.APIKey;
 			Vsd.DrawGoogleMaps = Vsd.__DrawGoogleMaps_r779;
 			delete Vsd.__DrawGoogleMaps_r779;
 		}
 	}
 	
 	// Vsd.Speed -> Log.Speed, Vsd.MaxSpeed -> Log.Max.Speed に変更
-	if( TargetVSDRevision >= 769 ) return;
+	if(TargetVSDRevision >= 769) return;
 	{
 		var Getter = '';
-		for( var prop in Log ){
+		for(var prop in Log){
 			if(
-				typeof( Log[ prop ]) != 'object' &&
-				typeof( Log[ prop ]) != 'function'
+				typeof(Log[prop]) != 'object' &&
+				typeof(Log[prop]) != 'function'
 			){
-				Vsd[ "Max" + prop ] = Log.Max[ prop ];
-				Vsd[ "Min" + prop ] = Log.Min[ prop ];
-				Getter += Sprintf( "Vsd.__defineGetter__( '%s', function(){ return Log.%s; });\n", prop, prop );
+				Vsd["Max" + prop] = Log.Max[prop];
+				Vsd["Min" + prop] = Log.Min[prop];
+				Getter += Sprintf("Vsd.__defineGetter__('%s', function(){return Log.%s;});\n", prop, prop);
 			}
 		}
-		eval( Getter );
+		eval(Getter);
 	}
 	
 	// DrawOpenStreetMap → Vsd.DrawRoadMap に変更
-	if( TargetVSDRevision >= 743 ) return;
+	if(TargetVSDRevision >= 743) return;
 	Vsd.DrawOpenStreetMap = Vsd.DrawRoadMap;
 	
 	// DrawMeterScale 廃止
-	if( TargetVSDRevision >= 721 ) return;
+	if(TargetVSDRevision >= 721) return;
 	Vsd.DrawMeterScale = function(
 		x, y, r,
 		line1_len, line1_width, line1_color,

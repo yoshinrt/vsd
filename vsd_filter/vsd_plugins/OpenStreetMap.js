@@ -41,13 +41,13 @@ function Initialize(){
 	MeterRight = 1;
 	
 	// 使用する画像・フォントの宣言
-	FontS = new Font( "Impact", 24 * Scale );
-	FontJ = new Font( "ＭＳ Ｐゴシック", 31 * Scale );
-	FontM = new Font( "Impact", 31 * Scale, FONT_FIXED );
-	FontL = new Font( "Impact", 60 * Scale );
+	FontS = new Font("Impact", 24 * Scale);
+	FontJ = new Font("ＭＳ Ｐゴシック", 31 * Scale);
+	FontM = new Font("Impact", 31 * Scale, FONT_FIXED);
+	FontL = new Font("Impact", 60 * Scale);
 	
 	// スピードメータ用最高速計算
-	MaxSpeed = Math.ceil( Log.Max.Speed / 10 ) * 10;
+	MaxSpeed = Math.ceil(Log.Max.Speed / 10) * 10;
 	
 	// 座標等を予め計算しておく
 	MeterR  = 120 * Scale;
@@ -83,10 +83,10 @@ function Initialize(){
 
 function Draw(){
 	// メーター画像描画
-	Vsd.DrawCircle( MeterParam.X, MeterParam.Y, MeterR, BGColor, DRAW_FILL );
+	Vsd.DrawCircle(MeterParam.X, MeterParam.Y, MeterR, BGColor, DRAW_FILL);
 	
 	// スピードメーター目盛り描画
-	Vsd.DrawRoundMeterScale( MeterParam );
+	Vsd.DrawRoundMeterScale(MeterParam);
 	
 	// スピード数値表示
 	Vsd.DrawTextAlign(
@@ -107,46 +107,46 @@ function Draw(){
 		135, 45, Log.Speed / MaxSpeed, 0xFF0000, 3
 	);
 	
-	Vsd.DrawRect( 0, 0, 316 * Scale - 1, 316 * Scale - 1, BGColor, DRAW_FILL );
-	Vsd.DrawRect( 316 * Scale, 0, Vsd.Width - 1, FontJ.Height - 1, BGColor, DRAW_FILL );
-	Vsd.DrawRect( 0, 324 * Scale, 316 * Scale - 1, 324 * Scale + FontJ.Height * 6 - 1, BGColor, DRAW_FILL );
+	Vsd.DrawRect(0, 0, 316 * Scale - 1, 316 * Scale - 1, BGColor, DRAW_FILL);
+	Vsd.DrawRect(316 * Scale, 0, Vsd.Width - 1, FontJ.Height - 1, BGColor, DRAW_FILL);
+	Vsd.DrawRect(0, 324 * Scale, 316 * Scale - 1, 324 * Scale + FontJ.Height * 6 - 1, BGColor, DRAW_FILL);
 	
 	// Google マップ表示
-	Vsd.DrawRoadMap( MapParam );
+	Vsd.DrawRoadMap(MapParam);
 	
 	// 文字データ
 	var Y = 324 * Scale;
 	
 	var date = new Date();
-	date.setTime( Vsd.DateTime );
+	date.setTime(Vsd.DateTime);
 	
-	Vsd.DrawText( 0, Y,
+	Vsd.DrawText(0, Y,
 		"Date: " + date.getFullYear() + "/" +
-			( date.getMonth() < 9 ? "0" : "" ) + ( date.getMonth() + 1 ) + "/" +
-			( date.getDate() < 10 ? "0" : "" ) + date.getDate(),
+			(date.getMonth() < 9 ? "0" : "") + (date.getMonth() + 1) + "/" +
+			(date.getDate() < 10 ? "0" : "") + date.getDate(),
 		FontM, FontColor
 	);
 	Y += FontM.Height;
 	
-	Vsd.DrawText( 0, Y,
-		"Time: " + ( date.getHours() < 10 ? "0" : "" ) + date.getHours() + ":" +
-			( date.getMinutes() < 10 ? "0" : "" ) + date.getMinutes() + ":" +
-			( date.getSeconds() < 10 ? "0" : "" ) + date.getSeconds(),
+	Vsd.DrawText(0, Y,
+		"Time: " + (date.getHours() < 10 ? "0" : "") + date.getHours() + ":" +
+			(date.getMinutes() < 10 ? "0" : "") + date.getMinutes() + ":" +
+			(date.getSeconds() < 10 ? "0" : "") + date.getSeconds(),
 		FontM, FontColor
 	);
 	Y += FontM.Height;
 	
-	if( Log.Longitude === undefined ) return;
+	if(Log.Longitude === undefined) return;
 	
-	Vsd.DrawText( 0, Y, "Lat.: " + Math.abs( Log.Latitude ).toFixed( 5 ) + ( Log.Latitude >= 0 ? 'N' : 'S' ), FontM, FontColor );
+	Vsd.DrawText(0, Y, "Lat.: " + Math.abs(Log.Latitude).toFixed(5) + (Log.Latitude >= 0 ? 'N' : 'S'), FontM, FontColor);
 	Y += FontM.Height;
-	Vsd.DrawText( 0, Y, "Lng.: " + Math.abs( Log.Longitude ).toFixed( 5 ) + ( Log.Longitude >= 0 ? 'E' : 'W' ), FontM, FontColor );
+	Vsd.DrawText(0, Y, "Lng.: " + Math.abs(Log.Longitude).toFixed(5) + (Log.Longitude >= 0 ? 'E' : 'W'), FontM, FontColor);
 	Y += FontM.Height;
-	Vsd.DrawText( 0, Y, "Alt.: " + ( Log.Altitude !== undefined ? Log.Altitude.toFixed( 1 ) + "m" : "---" ), FontM, FontColor );
+	Vsd.DrawText(0, Y, "Alt.: " + (Log.Altitude !== undefined ? Log.Altitude.toFixed(1) + "m" : "---"), FontM, FontColor);
 	Y += FontM.Height;
-	Vsd.DrawText( 0, Y, "Dist.:" + ( Log.Distance / 1000 ).toFixed( 2 ) + "km", FontM, FontColor );
+	Vsd.DrawText(0, Y, "Dist.:" + (Log.Distance / 1000).toFixed(2) + "km", FontM, FontColor);
 	
-	Vsd.Geocoding( GeocodingParam );
+	Vsd.Geocoding(GeocodingParam);
 	Vsd.DrawTextAlign(
 		316 * Scale, 0, 0,
 		GeocodingParam.Address,

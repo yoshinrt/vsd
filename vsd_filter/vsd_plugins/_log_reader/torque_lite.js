@@ -14,7 +14,7 @@ LogReaderInfo.push({
 	Priority:	0x11000000,
 });
 
-function ReadTorqueLiteLog( Files ){
+function ReadTorqueLiteLog(Files){
 	
 	// 汎用 CSV リーダ用パラメータ指定例:
 	// ・CSV ファイルの 1行目は項目名が入っていると仮定．
@@ -27,34 +27,34 @@ function ReadTorqueLiteLog( Files ){
 	
 	var ParamDef = {
 		// CSV 項目名						VSD プロパティ名	function or 乗数
-		"Device Time"						: [ "Time",			StrToUTC ],
-		"Speed (OBD)(km/h)"					: [ "Speed",		1 ],
-		"Engine RPM(rpm)"					: [ "Tacho",		1 ],
-		"Trip Distance(km)"					: [	"Distance",		1000 ],
-		"Throttle Position(%)"				: [	"Accel",		1 ],
-		"Longitude"							: [ "Longitude",	1 ],
-		"Latitude"							: [ "Latitude",		1 ],
-		"Acceleration Sensor(Z axis)(g)"	: [ "Gy",			-1 ],
-		"Acceleration Sensor(X axis)(g)"	: [ "Gx",			1 ],
+		"Device Time"						: ["Time",			StrToUTC],
+		"Speed (OBD)(km/h)"					: ["Speed",		1],
+		"Engine RPM(rpm)"					: ["Tacho",		1],
+		"Trip Distance(km)"					: [	"Distance",		1000],
+		"Throttle Position(%)"				: [	"Accel",		1],
+		"Longitude"							: ["Longitude",	1],
+		"Latitude"							: ["Latitude",		1],
+		"Acceleration Sensor(Z axis)(g)"	: ["Gy",			-1],
+		"Acceleration Sensor(X axis)(g)"	: ["Gx",			1],
 	};
 	
-	ret = ReadCSV( Files, ParamDef );
+	ret = ReadCSV(Files, ParamDef);
 	if(Log.Tacho !== undefined) Log.Tacho.type = "uint16";
 	if(Log.Accel !== undefined) Log.Tacho.type = "uint8";
 	return ret;
 	
-	function StrToUTC( str ){
+	function StrToUTC(str){
 		// 08-9-2012 11:02:36 (JST)
-		const m = str.match( /(\d+)-(\d+)-(\d+) (\d+):(\d+):(\d+)(\.\d+)/ );
+		const m = str.match(/(\d+)-(\d+)-(\d+) (\d+):(\d+):(\d+)(\.\d+)/);
 		return Date.UTC(
 			m[3], m[2] - 1, m[1],
 			m[4], m[5], m[6], m[7] * 1000
-		) + ( new Date ).getTimezoneOffset() * 60000;
+		) + (new Date).getTimezoneOffset() * 60000;
 	}
 }
 
-function ReadTorqueLiteLogSmooth( Files ){
-	var Cnt = ReadTorqueLiteLog( Files );
-	if( Cnt > 0 ) SmoothLowFreqLog( Cnt );
+function ReadTorqueLiteLogSmooth(Files){
+	var Cnt = ReadTorqueLiteLog(Files);
+	if(Cnt > 0) SmoothLowFreqLog(Cnt);
 	return Cnt;
 }

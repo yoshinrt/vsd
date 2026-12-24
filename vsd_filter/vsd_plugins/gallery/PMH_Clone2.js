@@ -1,5 +1,5 @@
 TargetVSDRevision = 720;
-Include( "_system/OldApiSupport.js" );
+Include("_system/OldApiSupport.js");
 
 //*** 初期化処理 ************************************************************
 function Initialize(){
@@ -32,8 +32,8 @@ UpdateDistance:	1,// [ピクセル]
 
 
 // 使用するフォントの宣言
-FontR = new Font("メイリオ",82*Scale,FONT_ITALIC|FONT_BOLD );
-FontS = new Font("メイリオ",66*Scale,FONT_ITALIC|FONT_BOLD );
+FontR = new Font("メイリオ",82*Scale,FONT_ITALIC|FONT_BOLD);
+FontS = new Font("メイリオ",66*Scale,FONT_ITALIC|FONT_BOLD);
 FontD = new Font("メイリオ",30*Scale,FONT_BOLD);
 FontA = new Font("Verdana",30*Scale);
 	
@@ -102,18 +102,18 @@ date.setTime(Vsd.DateTime)
 yy = date.getYear();
 mo = date.getMonth() + 1;
 dd = date.getDate();
-if (yy < 2000) { yy += 1900; }
+if (yy < 2000) {yy += 1900;}
 day = date.getDay() 
-DayTbl = new Array( "日" , "月" , "火" , "水" , "木" , "金" , "土" ) ;
+DayTbl = new Array("日" , "月" , "火" , "水" , "木" , "金" , "土") ;
 yb = DayTbl[day]
 
 HH = date.getHours();
 GG = "午前 "
-if (HH > 11) { HH = HH-12,GG="午後 "}
+if (HH > 11) {HH = HH-12,GG="午後 "}
 MM = date.getMinutes();	// 分
-if (MM < 10) { MM = "0" + MM;}
+if (MM < 10) {MM = "0" + MM;}
 SS = date.getSeconds();	// 秒
-if (SS < 10) { SS = "0" + SS;}
+if (SS < 10) {SS = "0" + SS;}
 
 Vsd.DrawTextAlign(1486*Scale,960*Scale,ALIGN_LEFT|ALIGN_BOTTOM,yy+"/"+mo+"/"+dd+" ("+yb+")",FontS,0xFFFFFF)
 Vsd.DrawTextAlign(1890*Scale,1075*Scale,ALIGN_RIGHT|ALIGN_BOTTOM,GG+HH+":"+MM+":"+SS,FontS,0xFFFFFF)
@@ -123,22 +123,22 @@ Vsd.DrawTextAlign(1890*Scale,1075*Scale,ALIGN_RIGHT|ALIGN_BOTTOM,GG+HH+":"+MM+":
 MaxTime = new Date()
 MaxTime.setTime(Log.Max.Time)
 H2 = MaxTime.getUTCHours();
-if (H2 < 10) { H2 = "0" + H2;}
+if (H2 < 10) {H2 = "0" + H2;}
 M2 = MaxTime.getUTCMinutes();	// 分
-if (M2 < 10) { M2 = "0" + M2;}
+if (M2 < 10) {M2 = "0" + M2;}
 S2 = MaxTime.getUTCSeconds();	// 秒
-if (S2 < 10) { S2 = "0" + S2;}
+if (S2 < 10) {S2 = "0" + S2;}
 Vsd.DrawTextAlign(1450*Scale,1075*Scale,ALIGN_RIGHT|ALIGN_BOTTOM,H2+":"+M2+":"+S2,FontS,0xFFFFFF)
 
 
 ElapsedTime = new Date()
 ElapsedTime.setTime(Log.Time)
 H3 = ElapsedTime.getUTCHours();
-if (H3 < 10) { H3 = "0" + H3;}
+if (H3 < 10) {H3 = "0" + H3;}
 M3 = ElapsedTime.getUTCMinutes();	// 分
-if (M3 < 10) { M3 = "0" + M3;}
+if (M3 < 10) {M3 = "0" + M3;}
 S3 = ElapsedTime.getUTCSeconds();	// 秒
-if (S3 < 10) { S3 = "0" + S3;}
+if (S3 < 10) {S3 = "0" + S3;}
 
 Vsd.DrawTextAlign(1010*Scale,1075*Scale,ALIGN_RIGHT|ALIGN_BOTTOM,H3+":"+M3+":"+S3,FontS,0xFFFFFF)
 
@@ -154,8 +154,8 @@ Vsd.DrawTextAlign(1010*Scale,960*Scale,ALIGN_RIGHT|ALIGN_BOTTOM,(60*60*Log.Max.D
 Vsd.DrawTextAlign(MeterCx-5*Scale,MeterCy,ALIGN_LEFT|ALIGN_VCENTER,"km/h",FontR,0xFFFFFF);
 Vsd.DrawTextAlign(MeterCx-90*Scale,MeterCy,ALIGN_HCENTER|ALIGN_VCENTER,Log.Speed.toFixed(1),FontR,0xFFFFFF);
 
-if( Log.Speed > 1 ) Vsd.DrawArc(MeterCx,MeterCy,MeterR,MeterR,MeterR*0.95,MeterR*0.95,180,180+180*Log.Speed/Log.Max.Speed, 0xFF9933);
-//if( Log.Speed < Log.Max.Speed ) Vsd.DrawArc(MeterCx,MeterCy,MeterR,MeterR,MeterR*0.95,MeterR*0.95,180+180*Log.Speed/Log.Max.Speed,0,0xFFFFFF);
+if(Log.Speed > 1) Vsd.DrawArc(MeterCx,MeterCy,MeterR,MeterR,MeterR*0.95,MeterR*0.95,180,180+180*Log.Speed/Log.Max.Speed, 0xFF9933);
+//if(Log.Speed < Log.Max.Speed) Vsd.DrawArc(MeterCx,MeterCy,MeterR,MeterR,MeterR*0.95,MeterR*0.95,180+180*Log.Speed/Log.Max.Speed,0,0xFFFFFF);
 //仕切り板の表示
 Vsd.DrawMeterScale(MeterCx,MeterCy,MeterR,MeterR*0.05,2.5*Scale,0x000000,MeterR*0.04,2*Scale,0xFFCCCCCC,0,180,0,MeterR*0.78,100000,60,0xFFFFFFFF,FontR);
 

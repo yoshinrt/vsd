@@ -23,7 +23,7 @@ LogReaderInfo.push({
 // CHKSUM(2)
 // 0x0D 0x0A
 
-function Read_dbn( Files ){
+function Read_dbn(Files){
 	
 	Log.Time		= [];
 	Log.Speed		= [];
@@ -34,81 +34,81 @@ function Read_dbn( Files ){
 	var Line;
 	var m;
 	
-	for( var i = 0; i < Files.length; ++i ){
+	for(var i = 0; i < Files.length; ++i){
 		var file = new File();
 		try{
-			file.Open( Files[ i ], "rb" );
-		}catch( e ){
-			MessageBox( "ファイルが開けません: " + Files[ i ] );
+			file.Open(Files[i], "rb");
+		}catch(e){
+			MessageBox("ファイルが開けません: " + Files[i]);
 			return 0;
 		}
 		
 		// [HEADER] までスキップ
-		while( !file.IsEOF()){
-			if( file.ReadLine().match( /^\[HEADER\]/ )) break;
+		while(!file.IsEOF()){
+			if(file.ReadLine().match(/^\[HEADER\]/)) break;
 		}
 		
 		var ParamName = [];
 		var ParamSize = [];
 		
 		// ヘッダ解析
-		while( !file.IsEOF()){
+		while(!file.IsEOF()){
 			Line = file.ReadLine();
-			if( m = Line.match( /^(.+)\((\d+)\)/ )){
-				ParamName.push( m[1] );
-				ParamSize.push( ~~m[2] );
+			if(m = Line.match(/^(.+)\((\d+)\)/)){
+				ParamName.push(m[1]);
+				ParamSize.push(~~m[2]);
 			}else{
 				break;
 			}
 		}
-		if( file.IsEOF()) return INVALID_FORMAT;
+		if(file.IsEOF()) return INVALID_FORMAT;
 		
 		// [DATA] までスキップ
-		if( !(m =Line.match( /^\[DATA\]/ ))){
-			while( !file.IsEOF()){
-				if( file.ReadLine().match( /^\[DATA\]/ )) break;
+		if(!(m =Line.match(/^\[DATA\]/))){
+			while(!file.IsEOF()){
+				if(file.ReadLine().match(/^\[DATA\]/)) break;
 			}
 		}
-		if( file.IsEOF()) return INVALID_FORMAT;
+		if(file.IsEOF()) return INVALID_FORMAT;
 		
 		var PrevTime = 0;
 		
 		// 日付情報が無いので暫定的に 2012/1/1
-		var Time0 = Date.UTC( 2012, 0, 1, 0, 0, 0 );
+		var Time0 = Date.UTC(2012, 0, 1, 0, 0, 0);
 		
-		while( 1 ){
-			file.Seek( 1, SEEK_CUR );	// '$' のスキップ
+		while(1){
+			file.Seek(1, SEEK_CUR);	// '$' のスキップ
 			
-			for( var j = 0; j < ParamName.length; ++j ){
+			for(var j = 0; j < ParamName.length; ++j){
 				var Val;
 				
-				switch( ParamSize[ j ] ){
+				switch(ParamSize[j]){
 					case 1: Val = file.ReadUChar(); break;
 					case 2: Val = file.ReadUShortB(); break;
 					case 3: Val = file.ReadUShortB() * 256 + file.ReadUChar(); break;
 					default:Val = file.ReadIntB();
 				}
 				
-				switch( ParamName[ j ] ){
+				switch(ParamName[j]){
 					case "TIME":		Time = Val * 10; break;
-					case "LATITUDE":	Log.Latitude [ Cnt ] = Val / 6000000; break;
-					case "LONGITUDE":	Log.Longitude[ Cnt ] = Val / 6000000; break;
-					case "VELOCITY":	Log.Speed	 [ Cnt ] = Val / 100;
+					case "LATITUDE":	Log.Latitude [Cnt] = Val / 6000000; break;
+					case "LONGITUDE":	Log.Longitude[Cnt] = Val / 6000000; break;
+					case "VELOCITY":	Log.Speed	 [Cnt] = Val / 100;
 				}
 			}
 			
-			if( file.IsEOF()) break;
+			if(file.IsEOF()) break;
 			
-			if( Time < PrevTime ){
+			if(Time < PrevTime){
 				Time0 += 24 * 3600 * 1000;
 			}
 			PrevTime = Time;
-			Log.Time[ Cnt ]	= Time + Time0;
+			Log.Time[Cnt]	= Time + Time0;
 			
 			++Cnt;
 			
 			// 0D 0A をスキップ
-			file.Seek( 2, SEEK_CUR );
+			file.Seek(2, SEEK_CUR);
 		}
 		file.Close();
 	}

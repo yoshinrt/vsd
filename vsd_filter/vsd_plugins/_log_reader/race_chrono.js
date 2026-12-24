@@ -18,7 +18,7 @@ LogReaderInfo.push({
 	ReaderFunc:	"Read_rcz"
 });
 
-function Read_rcz( Files ){
+function Read_rcz(Files){
 	
 	Log.Time		= [];
 	Log.Speed		= [];
@@ -28,42 +28,42 @@ function Read_rcz( Files ){
 	var	Cnt = 0;
 	var Line;
 	
-	for( var i = 0; i < Files.length; ++i ){
+	for(var i = 0; i < Files.length; ++i){
 		var file = new File();
 		try{
-			file.Open( Files[ i ], "Zrb" );
-		}catch( e ){
-			MessageBox( "ファイルが開けません: " + Files[ i ] );
+			file.Open(Files[i], "Zrb");
+		}catch(e){
+			MessageBox("ファイルが開けません: " + Files[i]);
 			return 0;
 		}
 		
-		while( $InnerFile = file.ZipNextFile()){
+		while($InnerFile = file.ZipNextFile()){
 			// 時刻ログ
-			if( $InnerFile.match( /^channel_1_100_0_1_/ )){
+			if($InnerFile.match(/^channel_1_100_0_1_/)){
 				Cnt = Log.Time.length;
-				while( 1 ){
-					Log.Time[ Cnt++ ]	= file.ReadUIntL() + file.ReadUIntL() * 0x100000000;
-					if( file.IsEOF()) break;
+				while(1){
+					Log.Time[Cnt++]	= file.ReadUIntL() + file.ReadUIntL() * 0x100000000;
+					if(file.IsEOF()) break;
 				}
 			}
 			
 			// 緯度経度ログ
-			else if( $InnerFile.match( /^channel_1_100_0_3_/ )){
+			else if($InnerFile.match(/^channel_1_100_0_3_/)){
 				Cnt = Log.Longitude.length;
-				while( 1 ){
-					Log.Latitude [ Cnt ] = file.ReadIntL() / 6000000;
-					Log.Longitude[ Cnt ] = file.ReadIntL() / 6000000;
+				while(1){
+					Log.Latitude [Cnt] = file.ReadIntL() / 6000000;
+					Log.Longitude[Cnt] = file.ReadIntL() / 6000000;
 					++Cnt;
-					if( file.IsEOF()) break;
+					if(file.IsEOF()) break;
 				}
 			}
 			
 			// 速度ログ
-			else if( $InnerFile.match( /^channel_1_100_0_4_/ )){
+			else if($InnerFile.match(/^channel_1_100_0_4_/)){
 				Cnt = Log.Speed.length;
-				while( 1 ){
-					Log.Speed[ Cnt++ ] = file.ReadUIntL() / 277.7792;
-					if( file.IsEOF()) break;
+				while(1){
+					Log.Speed[Cnt++] = file.ReadUIntL() / 277.7792;
+					if(file.IsEOF()) break;
 				}
 			}
 		}
@@ -71,6 +71,6 @@ function Read_rcz( Files ){
 		file.Close();
 	}
 	
-	Printf( "%d\n", Log.Time.length );
+	Printf("%d\n", Log.Time.length);
 	return Log.Time.length;
 }

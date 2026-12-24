@@ -2,20 +2,20 @@
 
 function Initialize(){
 	// 使用する画像・フォントの宣言
-	ImgMeter = new Image( Vsd.SkinDir + "standard.png" );
-	ImgG     = new Image( ImgMeter );
+	ImgMeter = new Image(Vsd.SkinDir + "standard.png");
+	ImgG     = new Image(ImgMeter);
 	
 	Scale = Vsd.Height / 720;
 	
-	FontS = new Font( "Impact", 24 * Scale );
-	FontM = new Font( "Impact", 31 * Scale );
-	FontG = new Font( "Impact", 40 * Scale );
-	FontL = new Font( "Impact", 60 * Scale );
-	FontM_Outline = new Font( "Impact", 36 * Scale, FONT_FIXED | FONT_OUTLINE );
+	FontS = new Font("Impact", 24 * Scale);
+	FontM = new Font("Impact", 31 * Scale);
+	FontG = new Font("Impact", 40 * Scale);
+	FontL = new Font("Impact", 60 * Scale);
+	FontM_Outline = new Font("Impact", 36 * Scale, FONT_FIXED | FONT_OUTLINE);
 	
 	// 動画サイズに応じてメーター画像をリサイズ
-	if( Scale != 1 ){
-		ImgMeter.Resize( ImgMeter.Width * Scale, ImgMeter.Height * Scale );
+	if(Scale != 1){
+		ImgMeter.Resize(ImgMeter.Width * Scale, ImgMeter.Height * Scale);
 	}
 	
 	// メータ描画用パラメータ作成
@@ -46,7 +46,7 @@ function Initialize(){
 	};
 	
 	// G 用画像をリサイズ
-	ImgG.Resize( ImgG.Width * Scale / 2, ImgG.Height * Scale / 2 );
+	ImgG.Resize(ImgG.Width * Scale / 2, ImgG.Height * Scale / 2);
 	
 	// G メーター用の座標計算
 	MeterGX	 = MeterRight ? Vsd.Width - ImgMeter.Width * 1.45 : ImgMeter.Width * 0.95;
@@ -63,12 +63,12 @@ function Initialize(){
 	SpdY2 = Vsd.Height - 8;
 	
 	// スピードメータ用最高速計算
-	if( Log.Max.Tacho > 0 ){
-		MaxTacho			= Math.ceil( Log.Max.Tacho / 1000 ) * 1000;
-		MeterParam.MaxVal	= ~~( MaxTacho / 1000 );
+	if(Log.Max.Tacho > 0){
+		MaxTacho			= Math.ceil(Log.Max.Tacho / 1000) * 1000;
+		MeterParam.MaxVal	= ~~(MaxTacho / 1000);
 		MeterParam.Font		= FontM;
 	}else{
-		MaxSpeed			= Math.ceil( Log.Max.Speed / 10 ) * 10;
+		MaxSpeed			= Math.ceil(Log.Max.Speed / 10) * 10;
 		MeterParam.MaxVal	= MaxSpeed;
 	}
 	
@@ -87,15 +87,15 @@ function Initialize(){
 
 function Draw(){
 	// メーター画像描画
-	Vsd.PutImage( MeterX, MeterY, ImgMeter );
+	Vsd.PutImage(MeterX, MeterY, ImgMeter);
 	
-	if( Log.Max.Tacho > 0 ){
+	if(Log.Max.Tacho > 0){
 		MeterParam.Line1Color =
 		MeterParam.Line2Color =
-		MeterParam.FontColor = Log.Tacho > REV_LIMIT && ( Vsd.FrameCnt & 0x2 ) ? 0xFF0000 : 0xFFFFFF;
+		MeterParam.FontColor = Log.Tacho > REV_LIMIT && (Vsd.FrameCnt & 0x2) ? 0xFF0000 : 0xFFFFFF;
 		
 		// タコメーター目盛り描画
-		Vsd.DrawRoundMeterScale( MeterParam );
+		Vsd.DrawRoundMeterScale(MeterParam);
 		
 		// ギア
 		Vsd.DrawRect(
@@ -107,11 +107,11 @@ function Draw(){
 		Vsd.DrawTextAlign(
 			MeterParam.X, MeterParam.Y - MeterR * 0.35,
 			ALIGN_HCENTER | ALIGN_VCENTER,
-			GetGear( Log.Tacho / Log.Speed ), FontG, 0
+			GetGear(Log.Tacho / Log.Speed), FontG, 0
 		);
 	}else{
 		// スピードメーター目盛り描画
-		Vsd.DrawRoundMeterScale( MeterParam );
+		Vsd.DrawRoundMeterScale(MeterParam);
 	}
 	
 	// スピード数値表示
@@ -127,7 +127,7 @@ function Draw(){
 		"km/h", FontS, 0xFFFFFF
 	);
 	
-	if( Log.Max.Tacho > 0 ){
+	if(Log.Max.Tacho > 0){
 		// タコメーター針
 		Vsd.DrawNeedle(
 			MeterParam.X, MeterParam.Y, MeterParam.R * 0.95, MeterParam.R * -0.1,
@@ -142,7 +142,7 @@ function Draw(){
 	}
 	
 	// アクセル
-	if( Log.Max.Accel > 0 ){
+	if(Log.Max.Accel > 0){
 		Vsd.DrawLine(
 			MeterParam.X - MeterR * 0.45,
 			MeterParam.Y + MeterR * 0.65,
@@ -153,29 +153,29 @@ function Draw(){
 		Vsd.DrawLine(
 			MeterParam.X - MeterR * 0.45,
 			MeterParam.Y + MeterR * 0.65,
-			MeterParam.X + MeterR * 0.45 * ( 2 * Log.Accel / Log.Max.Accel - 1 ),
+			MeterParam.X + MeterR * 0.45 * (2 * Log.Accel / Log.Max.Accel - 1),
 			MeterParam.Y + MeterR * 0.65,
 			0x00C0C0, 4 * Scale
 		);
 	}
 	
-	if( Log.Gx !== undefined ){
+	if(Log.Gx !== undefined){
 		// Gメーターパネル画像描画
-		Vsd.PutImage( MeterGX, MeterGY, ImgG );
-		Vsd.DrawLine( MeterGCx - MeterGR2, MeterGCy, MeterGCx + MeterGR2, MeterGCy, 0x802000 );
-		Vsd.DrawLine( MeterGCx, MeterGCy - MeterGR2, MeterGCx, MeterGCy + MeterGR2, 0x802000 );
-		Vsd.DrawCircle( MeterGCx, MeterGCy, MeterGR2 / 3,     0x802000 );
-		Vsd.DrawCircle( MeterGCx, MeterGCy, MeterGR2 / 3 * 2, 0x802000 );
+		Vsd.PutImage(MeterGX, MeterGY, ImgG);
+		Vsd.DrawLine(MeterGCx - MeterGR2, MeterGCy, MeterGCx + MeterGR2, MeterGCy, 0x802000);
+		Vsd.DrawLine(MeterGCx, MeterGCy - MeterGR2, MeterGCx, MeterGCy + MeterGR2, 0x802000);
+		Vsd.DrawCircle(MeterGCx, MeterGCy, MeterGR2 / 3,     0x802000);
+		Vsd.DrawCircle(MeterGCx, MeterGCy, MeterGR2 / 3 * 2, 0x802000);
 		
 		// G 数値
-		var Accel = Math.sqrt( Log.Gx * Log.Gx + Log.Gy * Log.Gy ).toFixed( 1 ) + "G";
+		var Accel = Math.sqrt(Log.Gx * Log.Gx + Log.Gy * Log.Gy).toFixed(1) + "G";
 		Vsd.DrawTextAlign(
 			MeterGCx, MeterGCy + MeterR / 2, ALIGN_HCENTER | ALIGN_BOTTOM,
 			Accel, FontS, 0xFFFFFF
 		);
 		
 		// G スネーク
-		Vsd.DrawGSnake(	MeterGCx, MeterGCy, MeterGR2 / 1.5, 5 * Scale, 2, 0xFF4000, 0x802000 );
+		Vsd.DrawGSnake(	MeterGCx, MeterGCy, MeterGR2 / 1.5, 5 * Scale, 2, 0xFF4000, 0x802000);
 	}
 	
 	// 走行軌跡
@@ -187,8 +187,8 @@ function Draw(){
 	);
 	
 	// ラップタイム
-	Vsd.DrawLapTime( Vsd.Width - 1, 0, ALIGN_TOP | ALIGN_RIGHT, FontM_Outline );
+	Vsd.DrawLapTime(Vsd.Width - 1, 0, ALIGN_TOP | ALIGN_RIGHT, FontM_Outline);
 	
 	// グラフ
-	Vsd.DrawGraph( SpdX1, SpdY1, SpdX2, SpdY2, FontM, GRAPH_VTILE, GraphParam );
+	Vsd.DrawGraph(SpdX1, SpdY1, SpdX2, SpdY2, FontM, GRAPH_VTILE, GraphParam);
 }

@@ -53,7 +53,7 @@ function Initialize(){
 	};
 	
 	MapParam2 = [];
-	for( var v in MapParam ) MapParam2[ v ] = MapParam[ v ];
+	for(var v in MapParam) MapParam2[v] = MapParam[v];
 	MapParam2.Width		= 300 * Scale;
 	MapParam2.Height	= 300 * Scale;
 	MapParam2.X			= 0;
@@ -70,9 +70,9 @@ function Initialize(){
 	/// ↑↑↑↑↑Google Maps の設定 ここまで↑↑↑↑↑ //////////////////////
 	//////////////////////////////////////////////////////////////////////////
 	
-	function min( a, b ){ return ( a < b ) ? a : b; }
+	function min(a, b){return (a < b) ? a : b;}
 	
-	if( MapParam.APIKey == '' ){
+	if(MapParam.APIKey == ''){
 		MessageBox(
 			"google_maps.js スキンを使用するためには初期設定が必要です．詳しくは\n" +
 			Vsd.SkinDir + "google_maps.js\n" +
@@ -84,9 +84,9 @@ function Initialize(){
 	MeterRight = 1;
 	
 	// 使用する画像・フォントの宣言
-	FontM = new Font( "Impact", 20, FONT_FIXED | FONT_OUTLINE );
-	FontS = new Font( "Impact", 18 * Scale );
-	FontL = new Font( "Impact", 48 * Scale );
+	FontM = new Font("Impact", 20, FONT_FIXED | FONT_OUTLINE);
+	FontS = new Font("Impact", 18 * Scale);
+	FontL = new Font("Impact", 48 * Scale);
 	
 	// 座標等を予め計算しておく
 	MeterR  = 100 * Scale;
@@ -94,7 +94,7 @@ function Initialize(){
 	MeterY	= Vsd.Height - MeterR * 2 * 0.88;
 	
 	// スピードメータ用最高速計算
-	MaxSpeed = ~~( Log.Max.Speed / 10 ) * 10;
+	MaxSpeed = ~~(Log.Max.Speed / 10) * 10;
 	
 	MeterParam = {
 		X:			MeterX + MeterR,
@@ -126,16 +126,16 @@ function Initialize(){
 
 function Draw(){
 	// Google マップ表示
-	//Vsd.DrawGoogleMaps( MapParam );
-	Vsd.DrawRoadMap( MapParam );
-	Vsd.DrawRoadMap( MapParam2 );
-	Vsd.DrawRect( MapParam2.X, MapParam2.Y, MapParam2.X + MapParam2.Width -1 , MapParam2.Y + MapParam2.Height - 1, 0 );
+	//Vsd.DrawGoogleMaps(MapParam);
+	Vsd.DrawRoadMap(MapParam);
+	Vsd.DrawRoadMap(MapParam2);
+	Vsd.DrawRect(MapParam2.X, MapParam2.Y, MapParam2.X + MapParam2.Width -1 , MapParam2.Y + MapParam2.Height - 1, 0);
 	
 	// メーター画像描画
-	Vsd.DrawCircle( MeterParam.X, MeterParam.Y, MeterR, BGColor, DRAW_FILL );
+	Vsd.DrawCircle(MeterParam.X, MeterParam.Y, MeterR, BGColor, DRAW_FILL);
 	
 	// スピードメーター目盛り描画
-	Vsd.DrawRoundMeterScale( MeterParam );
+	Vsd.DrawRoundMeterScale(MeterParam);
 	
 	// スピード数値表示
 	Vsd.DrawTextAlign(
@@ -161,20 +161,20 @@ function Draw(){
 	var X = 0;
 	
 	var date = new Date();
-	date.setTime( Vsd.DateTime );
+	date.setTime(Vsd.DateTime);
 	
-	Vsd.DrawText( X, Y,
+	Vsd.DrawText(X, Y,
 			date.getFullYear() + "/" +
-			( date.getMonth() < 9 ? "0" : "" ) + ( date.getMonth() + 1 ) + "/" +
-			( date.getDate() < 10 ? "0" : "" ) + date.getDate() + " " +
-			( date.getHours() < 10 ? "0" : "" ) + date.getHours() + ":" +
-			( date.getMinutes() < 10 ? "0" : "" ) + date.getMinutes() + ":" +
-			( date.getSeconds() < 10 ? "0" : "" ) + date.getSeconds(),
+			(date.getMonth() < 9 ? "0" : "") + (date.getMonth() + 1) + "/" +
+			(date.getDate() < 10 ? "0" : "") + date.getDate() + " " +
+			(date.getHours() < 10 ? "0" : "") + date.getHours() + ":" +
+			(date.getMinutes() < 10 ? "0" : "") + date.getMinutes() + ":" +
+			(date.getSeconds() < 10 ? "0" : "") + date.getSeconds(),
 		FontM, FontColor, FontColorOL
 	);
 	Y += FontM.Height;
 	
-	Vsd.DrawText( X, Y, "Alt.: " + ( Log.Altitude !== undefined ? Log.Altitude.toFixed( 1 ) + "m" : "---" ), FontM, FontColor, FontColorOL );
+	Vsd.DrawText(X, Y, "Alt.: " + (Log.Altitude !== undefined ? Log.Altitude.toFixed(1) + "m" : "---"), FontM, FontColor, FontColorOL);
 	Y += FontM.Height;
-	Vsd.DrawText( X, Y, "Dist.:" + ( Log.Distance / 1000 ).toFixed( 2 ) + "km", FontM, FontColor, FontColorOL );
+	Vsd.DrawText(X, Y, "Dist.:" + (Log.Distance / 1000).toFixed(2) + "km", FontM, FontColor, FontColorOL);
 }

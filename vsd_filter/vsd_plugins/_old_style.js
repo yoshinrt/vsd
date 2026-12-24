@@ -4,9 +4,9 @@ function Initialize(){
 	// 使用する画像・フォントの宣言
 	Scale = Vsd.Height / 720;
 	
-	FontS = new Font( "Impact", 24 * Scale, FONT_FIXED );
-	FontM = new Font( "Impact", 36 * Scale, FONT_FIXED );
-	FontM_Outline = new Font( "Impact", 36 * Scale, FONT_FIXED | FONT_OUTLINE );
+	FontS = new Font("Impact", 24 * Scale, FONT_FIXED);
+	FontM = new Font("Impact", 36 * Scale, FONT_FIXED);
+	FontM_Outline = new Font("Impact", 36 * Scale, FONT_FIXED | FONT_OUTLINE);
 	
 	// 座標等を予め計算しておく
 	MeterR = 150 * Scale;
@@ -41,12 +41,12 @@ function Initialize(){
 	SpdY2 = Vsd.Height - 8;
 	
 	// スピードメータ用最高速計算
-	if( Log.Max.Tacho > 0 ){
-		MaxTacho			= Math.ceil( Log.Max.Tacho / 1000 ) * 1000;
-		MeterParam.MaxVal	= ~~( MaxTacho / 1000 );
+	if(Log.Max.Tacho > 0){
+		MaxTacho			= Math.ceil(Log.Max.Tacho / 1000) * 1000;
+		MeterParam.MaxVal	= ~~(MaxTacho / 1000);
 		MeterParam.NumR		= MeterR * 0.80;
 	}else{
-		MaxSpeed			= Math.ceil( Log.Max.Speed / 10 ) * 10;
+		MaxSpeed			= Math.ceil(Log.Max.Speed / 10) * 10;
 		MeterParam.MaxVal	= MaxSpeed;
 	}
 	
@@ -63,15 +63,15 @@ function Initialize(){
 //*** メーター描画処理 ******************************************************
 
 function Draw(){
-	Vsd.DrawCircle( MeterParam.X, MeterParam.Y, MeterR, 0x80404040, DRAW_FILL );
+	Vsd.DrawCircle(MeterParam.X, MeterParam.Y, MeterR, 0x80404040, DRAW_FILL);
 	
-	if( Log.Max.Tacho > 0 ){
+	if(Log.Max.Tacho > 0){
 		MeterParam.Line1Color =
 		MeterParam.Line2Color =
-		MeterParam.FontColor = Log.Tacho > REV_LIMIT && ( Vsd.FrameCnt & 0x2 ) ? 0xFF0000 : 0xFFFFFF;
+		MeterParam.FontColor = Log.Tacho > REV_LIMIT && (Vsd.FrameCnt & 0x2) ? 0xFF0000 : 0xFFFFFF;
 		
 		// タコメーター目盛り描画
-		Vsd.DrawRoundMeterScale( MeterParam );
+		Vsd.DrawRoundMeterScale(MeterParam);
 		
 		// ギア
 		Vsd.DrawRect(
@@ -83,34 +83,34 @@ function Draw(){
 		Vsd.DrawTextAlign(
 			MeterParam.X, MeterParam.Y - MeterR * 0.35,
 			ALIGN_HCENTER | ALIGN_VCENTER,
-			GetGear( Log.Tacho / Log.Speed ), FontM, 0
+			GetGear(Log.Tacho / Log.Speed), FontM, 0
 		);
 	}else{
 		// スピードメーター目盛り描画
-		Vsd.DrawRoundMeterScale( MeterParam );
+		Vsd.DrawRoundMeterScale(MeterParam);
 	}
 	
 	// G スネーク・数値
-	if( Log.Gx !== undefined ){
-		Vsd.DrawGSnake(	MeterParam.X, MeterParam.Y, MeterR / 1.5, 5, 2, 0x00FF00, 0x008000 );
-		var Accel = Math.sqrt( Log.Gx * Log.Gx + Log.Gy * Log.Gy ).toFixed( 1 ) + "G";
+	if(Log.Gx !== undefined){
+		Vsd.DrawGSnake(	MeterParam.X, MeterParam.Y, MeterR / 1.5, 5, 2, 0x00FF00, 0x008000);
+		var Accel = Math.sqrt(Log.Gx * Log.Gx + Log.Gy * Log.Gy).toFixed(1) + "G";
 		Vsd.DrawText(
-			MeterParam.X - FontS.GetTextWidth( Accel ) / 2, MeterParam.Y + MeterR / 2 - FontS.Height,
+			MeterParam.X - FontS.GetTextWidth(Accel) / 2, MeterParam.Y + MeterR / 2 - FontS.Height,
 			Accel, FontS, 0xFFFFFF
 		);
 	}
 	
 	// スピード数値表示
 	var Speed = ~~Log.Speed;
-	if     ( Speed <  10 ) Speed = "  " + Speed;
-	else if( Speed < 100 ) Speed = " "  + Speed;
+	if     (Speed <  10) Speed = "  " + Speed;
+	else if(Speed < 100) Speed = " "  + Speed;
 	
 	Vsd.DrawText(
-		MeterParam.X - FontM.GetTextWidth( Speed ) / 2, MeterParam.Y + MeterR / 2,
+		MeterParam.X - FontM.GetTextWidth(Speed) / 2, MeterParam.Y + MeterR / 2,
 		Speed, FontM, 0xFFFFFF
 	);
 	
-	if( Log.Max.Tacho > 0 ){
+	if(Log.Max.Tacho > 0){
 		// タコメーター針
 		Vsd.DrawNeedle(
 			MeterParam.X, MeterParam.Y, MeterR * 0.95, 0,
@@ -125,7 +125,7 @@ function Draw(){
 	}
 	
 	// アクセル
-	if( Vsd.MaxAccel > 0 ){
+	if(Vsd.MaxAccel > 0){
 		Vsd.DrawLine(
 			MeterParam.X - MeterR * 0.45,
 			MeterParam.Y + MeterR * 0.75,
@@ -136,7 +136,7 @@ function Draw(){
 		Vsd.DrawLine(
 			MeterParam.X - MeterR * 0.45,
 			MeterParam.Y + MeterR * 0.75,
-			MeterParam.X + MeterR * 0.45 * ( 2 * Vsd.Accel / Vsd.MaxAccel - 1 ),
+			MeterParam.X + MeterR * 0.45 * (2 * Vsd.Accel / Vsd.MaxAccel - 1),
 			MeterParam.Y + MeterR * 0.75,
 			0x00C0C0, 4 * Scale
 		);
@@ -151,8 +151,8 @@ function Draw(){
 	);
 	
 	// ラップタイム
-	Vsd.DrawLapTime( Vsd.Width - 1, 0, ALIGN_TOP | ALIGN_RIGHT, FontM_Outline );
+	Vsd.DrawLapTime(Vsd.Width - 1, 0, ALIGN_TOP | ALIGN_RIGHT, FontM_Outline);
 	
 	// グラフ
-	Vsd.DrawGraph( SpdX1, SpdY1, SpdX2, SpdY2, FontM, GRAPH_VTILE, GraphParam );
+	Vsd.DrawGraph(SpdX1, SpdY1, SpdX2, SpdY2, FontM, GRAPH_VTILE, GraphParam);
 }

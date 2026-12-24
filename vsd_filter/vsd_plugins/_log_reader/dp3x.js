@@ -25,13 +25,13 @@ LogReaderInfo.push({
 //	ReaderFunc:	"Read_dp3x_10Hz"
 //});
 
-function Read_dp3x_5Hz( Files ){
-	return Read_dp3x( Files, 5 );
+function Read_dp3x_5Hz(Files){
+	return Read_dp3x(Files, 5);
 }
-function Read_dp3x_10Hz( Files ){
-	return Read_dp3x( Files, 10 );
+function Read_dp3x_10Hz(Files){
+	return Read_dp3x(Files, 10);
 }
-function Read_dp3x( Files, Hz ){
+function Read_dp3x(Files, Hz){
 	
 	Log.Time		= [];
 	Log.Speed		= [];
@@ -47,38 +47,38 @@ function Read_dp3x( Files, Hz ){
 	var Lati0;
 	var Time0;
 	
-	for( var i = 0; i < Files.length; ++i ){
+	for(var i = 0; i < Files.length; ++i){
 		var file = new File();
 		try{
-			file.Open( Files[ i ], "rb" );
-		}catch( e ){
-			MessageBox( "ファイルが開けません: " + Files[ i ] );
+			file.Open(Files[i], "rb");
+		}catch(e){
+			MessageBox("ファイルが開けません: " + Files[i]);
 			return 0;
 		}
 		
 		// ヘッダ情報リード
-		file.Seek( 0x48, SEEK_SET );
-		Time0 = file.ReadUIntL() + file.ReadUIntL() * ( 0x10000 * 0x10000 ) +
+		file.Seek(0x48, SEEK_SET);
+		Time0 = file.ReadUIntL() + file.ReadUIntL() * (0x10000 * 0x10000) +
 			9 * 3600 * 1000;	// GMT - 9h っぽい
 		Long0 = file.ReadIntL() / 460800;
 		Lati0 = file.ReadIntL() / 460800;
 		
-		file.Seek( 0x78, SEEK_SET );
+		file.Seek(0x78, SEEK_SET);
 		
-		while( 1 ){
-			Log.Longitude[ Cnt ] = Long0 + file.ReadShortL() / 460800;
-			Log.Latitude [ Cnt ] = Lati0 + file.ReadShortL() / 460800;
-			Log.Speed	 [ Cnt ] = file.ReadShortL() / 10;
+		while(1){
+			Log.Longitude[Cnt] = Long0 + file.ReadShortL() / 460800;
+			Log.Latitude [Cnt] = Lati0 + file.ReadShortL() / 460800;
+			Log.Speed	 [Cnt] = file.ReadShortL() / 10;
 			
 			file.ReadChar(); // dummy
-			Log.Gx[ Cnt ] = -file.ReadChar() / 40;
-			Log.Gy[ Cnt ] = -file.ReadChar() / 40;
+			Log.Gx[Cnt] = -file.ReadChar() / 40;
+			Log.Gy[Cnt] = -file.ReadChar() / 40;
 			
-			if( file.IsEOF()) break;
+			if(file.IsEOF()) break;
 			
-			Log.Time[ Cnt ] = Time0 + 1000 * Cnt / Hz;
+			Log.Time[Cnt] = Time0 + 1000 * Cnt / Hz;
 			
-			file.Seek( 18 - 0x9, SEEK_CUR );
+			file.Seek(18 - 0x9, SEEK_CUR);
 			
 			++Cnt;
 		}

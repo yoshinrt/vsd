@@ -2,13 +2,13 @@
 
 var LapTime = [];
 
-function ReadLapChart( filename ){
+function ReadLapChart(filename){
 	
 	var file = new File();
 	try{
-		file.Open( filename, "zr" );
-	}catch( e ){
-		MessageBox( "ファイルが開けません: " + filename );
+		file.Open(filename, "zr");
+	}catch(e){
+		MessageBox("ファイルが開けません: " + filename);
 		return 0;
 	}
 	
@@ -18,54 +18,54 @@ function ReadLapChart( filename ){
 	var Drivers = [];
 	var m;
 	
-	while( 1 ){
+	while(1){
 		Line = file.ReadLine();
-		if( file.IsEOF()) break;
+		if(file.IsEOF()) break;
 		
-		if( m = Line.match( /^Name:\s*(.*)/ )){
+		if(m = Line.match(/^Name:\s*(.*)/)){
 			// カメラ車の指定
 			CameraCarName = m[1];
 			
 		}else{
-			if( Line.match( /^LapTable:/ )){
+			if(Line.match(/^LapTable:/)){
 				Line = file.ReadLine();
 				
 				// ドライバー名の取得
-				Drivers = Line.replace( /[\x0D\x0A]+/, '' ).split( / *[,\t] */ );
+				Drivers = Line.replace(/[\x0D\x0A]+/, '').split(/ *[,\t] */);
 				
-				for( var i = 0; i < Drivers.length; ++i ){
-					LapTime[ Drivers[ i ]] = [];
-					if( Drivers[ i ] == CameraCarName ) CameraCarID = i;
+				for(var i = 0; i < Drivers.length; ++i){
+					LapTime[Drivers[i]] = [];
+					if(Drivers[i] == CameraCarName) CameraCarID = i;
 				}
 			}else{
-				LapTime[ Drivers[ 0 ] = 'default' ] = [ GetMS( Line ) ];
+				LapTime[Drivers[0] = 'default'] = [GetMS(Line)];
 			}
 			
 			// ラップタイムの取得
-			while( 1 ){
+			while(1){
 				Line = file.ReadLine();
-				if( file.IsEOF()) break;
+				if(file.IsEOF()) break;
 				
-				var Times = Line.replace( /[\x0D\x0A]+/, '' ).split( /(?:\s*,\s*| *\t *)/ );
-				for( var i = 0; i < Times.length; ++i ){
-					if( Times[ i ] != '' ){
-						LapTime[ Drivers[ i ]].push( GetMS( Times[ i ] ));
+				var Times = Line.replace(/[\x0D\x0A]+/, '').split(/(?:\s*,\s*| *\t *)/);
+				for(var i = 0; i < Times.length; ++i){
+					if(Times[i] != ''){
+						LapTime[Drivers[i]].push(GetMS(Times[i]));
 					}
 				}
 			}
 			
-			if( Drivers[ 0 ] == 'default' ){
-				LapTime.default.push( 0 );
+			if(Drivers[0] == 'default'){
+				LapTime.default.push(0);
 			}
 		}
 	}
 	
 	return 1;
 	
-	function GetMS( str ){
-		if( str.match( /^(\d+)[^\d\.]([\d\.]+)/ )){
-			return ~~( m[1] * 60000 + m[2] * 1000 );
+	function GetMS(str){
+		if(str.match(/^(\d+)[^\d\.]([\d\.]+)/)){
+			return ~~(m[1] * 60000 + m[2] * 1000);
 		}
-		return ~~( str * 1000 );
+		return ~~(str * 1000);
 	}
 }
