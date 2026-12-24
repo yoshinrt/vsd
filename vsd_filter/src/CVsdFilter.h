@@ -238,6 +238,7 @@ class CVsdFilter : public CVsdImage
 	// ダイアログ設定リード
 	
 	int LineTrace(void){return m_Param.m_iMapLength;}	// !js_var:Config_map_length
+	int MapAngle(void){return m_Param.m_iMapAngle;}		// !js_var:Config_map_angle
 	int DispLap(void){return m_Param.m_bShowLapTime;}	// !js_var:Config_lap_time
 	int DispGraph(void){return m_Param.m_bShowGraph;}	// !js_var:Config_graph
 	
