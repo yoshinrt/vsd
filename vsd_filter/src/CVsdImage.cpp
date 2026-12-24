@@ -133,7 +133,8 @@ void CVsdImage::Clone(const CVsdImage *pOrg){
 	
 	m_ImgBuf		= pOrg->m_ImgBuf;
 	m_DirtyTiles	= pOrg->m_DirtyTiles;
-	m_PolyFillData	= pOrg->m_PolyFillData;
+
+	InitPolyFillData();
 }
 
 void CVsdImage::Swap(CVsdImage *pOrg){
@@ -575,7 +576,7 @@ UINT CVsdImage::Resize(int iWidth, int iHeight){
 UINT CVsdImage::Rotate(int cx, int cy, double dAngle){
 	CVsdImage OldImg;
 	Swap(&OldImg);
-	Initialize(m_iWidth, m_iHeight);
+	Initialize(OldImg.m_iWidth, OldImg.m_iHeight);
 	
 	double dSin = sin(dAngle * ToRAD);
 	double dCos = cos(dAngle * ToRAD);
