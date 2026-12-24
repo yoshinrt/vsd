@@ -18,6 +18,11 @@
       <SubSystem>Windows</SubSystem>
       <AdditionalDependencies>$(SolutionDir)zlib/$(Platform)/$(Configuration)/zlib.lib;$(SolutionDir)quickjs/build_$(Platform)/$(Configuration)/qjs.lib;gdiplus.lib;Winhttp.lib;shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PostBuildEvent>
+      <Message>
+      </Message>
+      <Command>if exist "$(SolutionDir)post_build.ps1" powershell -NoProfile -ExecutionPolicy Bypass -File "$(SolutionDir)post_build.ps1" -TargetPath "$(TargetPath)" -ProjectName "$(ProjectName)" -BuildConfig "$(Configuration)" -BuildPlatform "$(Platform)"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <PropertyGroup Condition="'$(Configuration)'=='Debug'">
     <LinkIncremental>true</LinkIncremental>
