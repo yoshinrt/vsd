@@ -51,7 +51,9 @@ class CHttpClient {
 	UINT GetError() const;				// !js_var:Error
 
 	std::string GetText() const;			// !js_var:Text
-	std::vector<uint8_t> GetData() const;
+	const std::vector<uint8_t>& GetData() const {
+		return m_vecData;
+	}
 
 	// Wait for async request completion.
 	UINT WaitAsyncComplete();

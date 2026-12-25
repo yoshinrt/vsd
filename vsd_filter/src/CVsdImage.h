@@ -328,7 +328,7 @@ class CVsdImage {
 	
 	// メンバ変数
 	std::atomic<int> m_iStatus{ CHttpClient::Loading }; // volatile int から置換
-	CHttpClient m_HttpClient;
+	std::unique_ptr<CHttpClient> m_pHttpClient;
 	
 	std::vector<CPixel>	m_ImgBuf;
 	int m_iWidth	= 0;

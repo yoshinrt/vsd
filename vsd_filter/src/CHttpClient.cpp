@@ -82,14 +82,6 @@ std::string CHttpClient::GetText() const {
 	return std::string(reinterpret_cast<const char*>(m_vecData.data()), m_vecData.size());
 }
 
-std::vector<uint8_t> CHttpClient::GetData() const {
-	const UINT st = m_eStatus.load(std::memory_order_acquire);
-	if(st == Loading || m_vecData.empty()){
-		return {};
-	}
-	return m_vecData;
-}
-
 UINT CHttpClient::WaitAsyncComplete(){
 	std::unique_lock<std::mutex> lock(m_Mutex);
 	m_CondVar.wait(lock, [this]{ return !m_bLoading; });

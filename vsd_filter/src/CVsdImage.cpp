@@ -54,7 +54,12 @@ void CVsdImage::Dispose(){
 	DebugMsgD("delete CVsdImage %X\n", this);
 	
 	m_iStatus.store(CHttpClient::Cancelled, std::memory_order_release);
-	m_HttpClient.Dispose();
+	std::unique_ptr<CHttpClient> pHttp;
+	{
+		std::lock_guard<std::mutex> lock(m_Mutex);
+		pHttp = std::move(m_pHttpClient);
+	}
+	if(pHttp) pHttp->Dispose();
 
 	// ASync ロード完了まで待つ
 	{
@@ -162,7 +167,6 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 	UINT	result = ERR_OK;
 	Gdiplus::Bitmap*	pBitmap = nullptr;
 	
-	std::vector<uint8_t>	vecBuffer;
 	IStream*				pIStream = nullptr;
 
 	auto decodeBitmap = [this](Gdiplus::Bitmap* pBmp) -> UINT {
@@ -221,19 +225,22 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 	){
 		if(uFlag & IMG_INET_ASYNC){
 			// CHttpClient::OpenAsync で非同期読み込み
+			auto pHttp = std::make_unique<CHttpClient>();
+			CHttpClient* pHttpRaw = pHttp.get();
 			{
 				std::lock_guard<std::mutex> lock(m_Mutex);
 				m_bLoading = true;
 				m_iStatus.store(CHttpClient::Loading, std::memory_order_release);
+				m_pHttpClient = std::move(pHttp);
 			}
 
-			result = m_HttpClient.RequestAsync(wszFileName, [this, decodeBitmap](UINT httpStatus){
+			result = pHttpRaw->RequestAsync(wszFileName, [this, pHttpRaw, decodeBitmap](UINT httpStatus){
 				UINT loadResult = ERR_WININET;
 				if(
 					m_iStatus.load(std::memory_order_acquire) != CHttpClient::Cancelled &&
 					httpStatus == CHttpClient::Completed
 				){
-					std::vector<uint8_t> buf = m_HttpClient.GetData();
+					auto& buf = pHttpRaw->GetData();
 					IStream* pStm = nullptr;
 					Gdiplus::Bitmap* pBmp = nullptr;
 					if(!buf.empty() && (pStm = SHCreateMemStream(buf.data(), static_cast<UINT>(buf.size()))) != nullptr){
@@ -257,23 +264,27 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 				m_CondVar.notify_all();
 			});
 			if(result != ERR_OK){
+				std::unique_ptr<CHttpClient> pHttpToDelete;
 				{
 					std::lock_guard<std::mutex> lock(m_Mutex);
+					pHttpToDelete = std::move(m_pHttpClient);
 					if(m_iStatus.load(std::memory_order_acquire) != CHttpClient::Cancelled){
 						m_iStatus.store(CHttpClient::Failed, std::memory_order_release);
 					}
 					m_bLoading = false;
 				}
+				pHttpToDelete.reset();
 				m_CondVar.notify_all();
 			}
 			return result;
 		}
 		
 		// CHttpClient で URL を同期取得
-		result = m_HttpClient.Request(wszFileName, CHttpClient::Sync);
+		CHttpClient httpClient;
+		result = httpClient.Request(wszFileName, CHttpClient::Sync);
 		if(
 			result != ERR_OK ||
-			m_HttpClient.GetStatus() != CHttpClient::Completed
+			httpClient.GetStatus() != CHttpClient::Completed
 		){
 			result = ERR_WININET;
 			if(m_iStatus.load(std::memory_order_acquire) != CHttpClient::Cancelled){
@@ -282,11 +293,11 @@ UINT CVsdImage::Load(LPCWSTR wszFileName, UINT uFlag){
 			return result;
 		}
 
-		vecBuffer = m_HttpClient.GetData();
+		auto& buf = httpClient.GetData();
 		if(
 			m_iStatus.load(std::memory_order_acquire) != CHttpClient::Cancelled &&
-			!vecBuffer.empty() &&
-			(pIStream = SHCreateMemStream(vecBuffer.data(), static_cast<UINT>(vecBuffer.size()))) != nullptr
+			!buf.empty() &&
+			(pIStream = SHCreateMemStream(buf.data(), static_cast<UINT>(buf.size()))) != nullptr
 		){
 			pBitmap = Gdiplus::Bitmap::FromStream(pIStream);
 		}
