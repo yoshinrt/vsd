@@ -37,5 +37,5 @@ private:
 
 	static CVsdLogJs* GetSelf(JSContext* ctx, JSValueConst valSelf);
 	static JSValue logPropGetter(JSContext* ctx, JSValueConst this_val, int argc, JSValueConst* argv, int magic, JSValue* func_data);
-	static JSValue fnValueOfIndex(JSContext* ctx, JSValueConst this_val, int argc, JSValueConst* argv, int magic, JSValue* func_data);
+	static JSValue fnValues(JSContext* ctx, JSValueConst this_val, int argc, JSValueConst* argv, int magic, JSValue* func_data);
 };

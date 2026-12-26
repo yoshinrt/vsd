@@ -337,8 +337,8 @@ Vsd.DrawRoadMap = function(param){
 	
 	function FetchMapTile(frame, param){
 		// タイル番号，タイル内 x,y 座標を求める
-		var PosX = Lng2Tile(Log.ValueOfIndex("Longitude", frame), param.TileZoom); var TileX = ~~PosX;
-		var PosY = Lat2Tile(Log.ValueOfIndex("Latitude",  frame), param.TileZoom); var TileY = ~~PosY;
+		var PosX = Lng2Tile(Log.Values.Longitude(frame), param.TileZoom); var TileX = ~~PosX;
+		var PosY = Lat2Tile(Log.Values.Latitude( frame), param.TileZoom); var TileY = ~~PosY;
 		PosX = ~~((PosX - TileX) * param.TileSize);
 		PosY = ~~((PosY - TileY) * param.TileSize);
 		
@@ -500,8 +500,8 @@ Vsd.DrawTrackMap = function(param){
 		var mapSizeX = Math.max(1, mapX2 - mapX1 + 1);
 		var mapSizeY = Math.max(1, mapY2 - mapY1 + 1);
 
-		var originLon = Log.ValueOfIndex("Longitude", 0);
-		var originLat = Log.ValueOfIndex("Latitude", 0);
+		var originLon = Log.Values.Longitude(0);
+		var originLat = Log.Values.Latitude(0);
 		var logMinLon = Log.Min.Longitude;
 		var logMaxLon = Log.Max.Longitude;
 		var logMinLat = Log.Min.Latitude;

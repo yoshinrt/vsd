@@ -41,10 +41,11 @@ CVsdLogJs::CVsdLogJs(CVsdFilter* pVsd) : m_pVsd(pVsd){
 		JS_FreeAtom(ctx, atomLog);
 	}
 
-	// Log / Log.Max / Log.Min オブジェクト生成
+	// Log / Log.Max / Log.Min / Log.Values オブジェクト生成
 	JSValue objLog = JS_NewObject(ctx);
 	JSValue objMax = JS_NewObject(ctx);
 	JSValue objMin = JS_NewObject(ctx);
+	JSValue objValues = JS_NewObject(ctx);
 
 	JSValue valSelf = JS_NewInt64(ctx, static_cast<int64_t>(reinterpret_cast<uintptr_t>(this)));
 
@@ -62,6 +63,7 @@ CVsdLogJs::CVsdLogJs(CVsdFilter* pVsd) : m_pVsd(pVsd){
 		JSValue getterVal = JS_NewCFunctionData(ctx, logPropGetter, 0, PROP_VAL, 2, funcData);
 		JSValue getterMax = JS_NewCFunctionData(ctx, logPropGetter, 0, PROP_MAX, 2, funcData);
 		JSValue getterMin = JS_NewCFunctionData(ctx, logPropGetter, 0, PROP_MIN, 2, funcData);
+		JSValue fnVal = JS_NewCFunctionData(ctx, fnValues, 1, 0, 2, funcData);
 
 		JS_FreeValue(ctx, funcData[1]);
 
@@ -69,14 +71,15 @@ CVsdLogJs::CVsdLogJs(CVsdFilter* pVsd) : m_pVsd(pVsd){
 		JS_DefinePropertyGetSet(ctx, objLog, atomKey, getterVal, JS_UNDEFINED, JS_PROP_ENUMERABLE | JS_PROP_CONFIGURABLE);
 		JS_DefinePropertyGetSet(ctx, objMax, atomKey, getterMax, JS_UNDEFINED, JS_PROP_ENUMERABLE | JS_PROP_CONFIGURABLE);
 		JS_DefinePropertyGetSet(ctx, objMin, atomKey, getterMin, JS_UNDEFINED, JS_PROP_ENUMERABLE | JS_PROP_CONFIGURABLE);
+		JS_DefinePropertyValue(ctx, objValues, atomKey, fnVal, JS_PROP_ENUMERABLE | JS_PROP_CONFIGURABLE);
 
 		JS_FreeAtom(ctx, atomKey);
 	}
 
-	// Log.Max / Log.Min / Log.ValueOfIndex を設定
+	// Log.Max / Log.Min / Log.Values を設定
 	JS_DefinePropertyValueStr(ctx, objLog, "Max", objMax, JS_PROP_CONFIGURABLE);
 	JS_DefinePropertyValueStr(ctx, objLog, "Min", objMin, JS_PROP_CONFIGURABLE);
-	JS_DefinePropertyValueStr(ctx, objLog, "ValueOfIndex", JS_NewCFunctionData(ctx, fnValueOfIndex, 2, 0, 1, &valSelf), JS_PROP_CONFIGURABLE);
+	JS_DefinePropertyValueStr(ctx, objLog, "Values", objValues, JS_PROP_CONFIGURABLE);
 
 	JS_FreeValue(ctx, valSelf);
 
@@ -126,19 +129,19 @@ JSValue CVsdLogJs::logPropGetter(JSContext* ctx, JSValueConst this_val, int argc
 	return isnan(dVal) ? JS_UNDEFINED : JS_NewFloat64(ctx, dVal);
 }
 
-// Log.ValueOfIndex(prop, pos)
-JSValue CVsdLogJs::fnValueOfIndex(JSContext* ctx, JSValueConst this_val, int argc, JSValueConst* argv, int magic, JSValue* func_data) {
+// Log.Values.<prop>(pos)
+JSValue CVsdLogJs::fnValues(JSContext* ctx, JSValueConst this_val, int argc, JSValueConst* argv, int magic, JSValue* func_data) {
 	(void)this_val;
 	(void)magic;
 
 	CVsdLogJs* pSelf = GetSelf(ctx, func_data[0]);
-	if (!pSelf || argc < 2) {
+	if (!pSelf || argc < 1) {
 		return JS_UNDEFINED;
 	}
 
 	auto val = pSelf->AccessLog(
-		qjsb::from_js<std::string>(ctx, argv[0]),
-		qjsb::from_js<double>(ctx, argv[1])
+		qjsb::from_js<std::string>(ctx, func_data[1]),
+		qjsb::from_js<double>(ctx, argv[0])
 	);
 	if (isnan(val)) return JS_UNDEFINED;
 	return qjsb::to_js(ctx, val);

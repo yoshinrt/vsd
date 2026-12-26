@@ -175,9 +175,9 @@ DrawStreetView = function(param){
 		return Sprintf(
 			"http://maps.googleapis.com/maps/api/streetview?sensor=false&size=%dx%d&location=%.6f,%.6f&heading=%d%s",
 			param.Width, param.Height,
-			Log.ValueOfIndex("Latitude", FrameCnt),
-			Log.ValueOfIndex("Longitude", FrameCnt),
-			Log.ValueOfIndex("Direction", FrameCnt), GetAPIKey(GoogleAPIKey, "&key=")
+			Log.Values.Latitude(FrameCnt),
+			Log.Values.Longitude(FrameCnt),
+			Log.Values.Direction(FrameCnt), GetAPIKey(GoogleAPIKey, "&key=")
 		);
 	}
 }
