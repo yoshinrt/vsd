@@ -106,12 +106,9 @@ JSValue CVsdLogJs::logPropGetter(JSContext* ctx, JSValueConst this_val, int argc
 		return JS_UNDEFINED;
 	}
 
-	const char* u8szProp = JS_ToCString(ctx, func_data[1]);
-	if (!u8szProp) {
-		return JS_UNDEFINED;
-	}
+	auto u8strProp = qjsb::from_js<std::string>(ctx, func_data[1]);
 
-	CLog* pElem = pSelf->GetLog(u8szProp);
+	CLog* pElem = pSelf->GetLog(u8strProp);
 	if(!pElem) return JS_UNDEFINED;
 
 	double dVal = NaN;
@@ -126,7 +123,6 @@ JSValue CVsdLogJs::logPropGetter(JSContext* ctx, JSValueConst this_val, int argc
 		dVal = pElem->GetMin();
 	}
 
-	JS_FreeCString(ctx, u8szProp);
 	return isnan(dVal) ? JS_UNDEFINED : JS_NewFloat64(ctx, dVal);
 }
 
