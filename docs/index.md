@@ -48,6 +48,7 @@ VSD for GPS (以下，VSD) は，GPS データロガーで記録したログフ�
 - KML (Google マイマップ，Android の My tracks)
 - [LAP+ / Lap+Android](http://dp3.jp/) 用ログファイル *.dp3 *.dp3x 形式
 - Android アプリの [Torque Lite](https://play.google.com/store/apps/details?id=org.prowl.torquefree&feature=search_result#?t=W251bGwsMSwyLDEsIm9yZy5wcm93bC50b3JxdWVmcmVlIl0.) ログ
+- RaceChrono の *.rcz
 - DriftBox / PerformanceBox の *.dbn
 
 標準で読み込めるログは以上ですが，ログファイルリーダ プラグイン (JavaScript) を自作することで，事実上どんなログ形式でも読み込めます．
