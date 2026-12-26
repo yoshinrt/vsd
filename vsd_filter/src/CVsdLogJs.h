@@ -22,20 +22,17 @@ private:
 	};
 
 	CVsdFilter *m_pVsd;
-	std::map<std::string, CLog*> m_Logs;
-
-	double AccessLog(const std::string& u8strKey, double dFrameCnt);
+	std::vector<CLog*> m_Logs;
 
 	// CLog 取得
-	CLog* GetLog(const std::string& u8strKey) {
-		auto itr = m_Logs.find(u8strKey);
-		if (itr == m_Logs.end()) {
+	CLog* GetLog(size_t idx) {
+		if (idx >= m_Logs.size()) {
 			return nullptr;
 		}
-		return itr->second;
+		return m_Logs[idx];
 	}
 
 	static CVsdLogJs* GetSelf(JSContext* ctx, JSValueConst valSelf);
 	static JSValue logPropGetter(JSContext* ctx, JSValueConst this_val, int argc, JSValueConst* argv, int magic, JSValue* func_data);
-	static JSValue fnValueOfIndex(JSContext* ctx, JSValueConst this_val, int argc, JSValueConst* argv, int magic, JSValue* func_data);
+	static JSValue fnValues(JSContext* ctx, JSValueConst this_val, int argc, JSValueConst* argv, int magic, JSValue* func_data);
 };
