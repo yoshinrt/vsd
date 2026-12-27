@@ -37,17 +37,6 @@
 #define GetLogIndex(frame, to, prev) \
 	m_##to##Log->GetIndex(frame, &m_Param.m_iVideoStart, &m_Param.m_i##to##Start, prev)
 
-// VSD log を優先，ただしチェックボックスでオーバーライドできる
-#define SelectLogVsd (m_CurLog = (m_Param.m_bPreferGps && m_GpsLog || !m_VsdLog) ? m_GpsLog.get() : m_VsdLog.get())
-
-// GPS log を優先
-#define SelectLogGPS (m_CurLog = m_GpsLog ? m_GpsLog.get() : m_VsdLog.get())
-
-// Laptime 計算用
-#define SelectLogForLapTime	(m_CurLog = \
-	m_LapLog && m_LapLog->m_iLapSrc == LAPSRC_VSD \
-	? m_VsdLog.get() : m_GpsLog.get())
-
 /*** new type ***************************************************************/
 
 class CVsdFilter : public CVsdImage
@@ -291,6 +280,24 @@ class CVsdFilter : public CVsdImage
 	std::unique_ptr<CVsdLog> m_GpsLog;
 	CVsdLog *m_CurLog;
 	std::unique_ptr<CLapLog> m_LapLog;
+	
+	// ログ選択
+	// VSD log を優先，ただしチェックボックスでオーバーライドできる
+	void SelectLogVsd(){
+		m_CurLog = (m_Param.m_bPreferGps && m_GpsLog || !m_VsdLog) ? m_GpsLog.get() : m_VsdLog.get();
+	}
+	
+	// GPS log を優先
+	void SelectLogGPS(){
+		m_CurLog = m_GpsLog ? m_GpsLog.get() : m_VsdLog.get();
+	}
+	
+	// Laptime 計算用
+	void SelectLogForLapTime(){
+		m_CurLog =
+			m_LapLog && m_LapLog->m_iLapSrc == LAPSRC_VSD
+			? m_VsdLog.get() : m_GpsLog.get();
+	}
 	
 	BOOL ParseMarkStr(const char *szMark);
 	

@@ -199,31 +199,54 @@ std::unique_ptr<CLapLog> CVsdFilter::CreateLapTimeAuto(void){
 	
 	if((iFrame = GetFrameMark(0)) < 0) return nullptr;
 	
-	/*** スタートラインの位置を取得 ***/
-	// iFrame に対応する GPS ログ番号取得
-	double dLogNum = GetLogIndex(iFrame, Gps, -1);
+	// スタートラインの iFrame に対応するログ番号取得
+	double dLogNum;
 	
+	// GPS 優先でログ選択
+	auto pLapLog = std::make_unique<CLapLog>();
+	CVsdLog *pLog;
+	
+	if(
+		m_GpsLog &&
+		m_GpsLog->m_pLogLongitude &&
+		m_GpsLog->m_pLogLatitude
+	){
+		pLog = m_GpsLog.get();
+		dLogNum = GetLogIndex(iFrame, Gps, -1);
+		pLapLog->m_iLapSrc  = LAPSRC_GPS;
+	} else if (
+		m_VsdLog&&
+		m_VsdLog->m_pLogLongitude&&
+		m_VsdLog->m_pLogLatitude
+	){
+		pLog = m_VsdLog.get();
+		dLogNum = GetLogIndex(iFrame, Vsd, -1);
+		pLapLog->m_iLapSrc  = LAPSRC_VSD;
+	} else {
+		return nullptr;
+	}
+
 	int iLogNum = (int)dLogNum;
 	
 	// iLogNum ～ iLogNum + 1 の方位を算出
 	
 	double dAngle = atan2(
-		(m_GpsLog->Y0(iLogNum + 1) - m_GpsLog->Y0(iLogNum)),
-		(m_GpsLog->X0(iLogNum + 1) - m_GpsLog->X0(iLogNum))
+		(pLog->Y0(iLogNum + 1) - pLog->Y0(iLogNum)),
+		(pLog->X0(iLogNum + 1) - pLog->X0(iLogNum))
 	);
 	
 	#define x1 m_dStartLineX1
 	#define y1 m_dStartLineY1
 	#define x2 m_dStartLineX2
 	#define y2 m_dStartLineY2
-	#define x3 m_GpsLog->X0(i)
-	#define y3 m_GpsLog->Y0(i)
-	#define x4 m_GpsLog->X0(i + 1)
-	#define y4 m_GpsLog->Y0(i + 1)
+	#define x3 pLog->X0(i)
+	#define y3 pLog->Y0(i)
+	#define x4 pLog->X0(i + 1)
+	#define y4 pLog->Y0(i + 1)
 	
 	// 仮想光電管の位置を求める
-	x2 = m_GpsLog->X0(dLogNum);	// スタート地点
-	y2 = m_GpsLog->Y0(dLogNum);
+	x2 = pLog->X0(dLogNum);	// スタート地点
+	y2 = pLog->Y0(dLogNum);
 	
 	x1 = x2 + cos(dAngle + 90 * ToRAD) * SLineWidth / 2;
 	y1 = y2 + sin(dAngle + 90 * ToRAD) * SLineWidth / 2;
@@ -232,14 +255,12 @@ std::unique_ptr<CLapLog> CVsdFilter::CreateLapTimeAuto(void){
 	
 	/*****/
 	
-	auto pLapLog = std::make_unique<CLapLog>();
 	pLapLog->m_iLapMode = LAPMODE_GPS;
-	pLapLog->m_iLapSrc  = LAPSRC_GPS;
 	
 	int iTime, iPrevTime = 0;
 	int	iLapNum = 0;
 	
-	for(int i = 1; i < m_GpsLog->GetCnt() - 1; ++i){
+	for(int i = 1; i < pLog->GetCnt() - 1; ++i){
 		
 		/*** 交差判定，交点判定 ***/
 		double s1, s2, s3, s4;
@@ -256,8 +277,8 @@ std::unique_ptr<CLapLog> CVsdFilter::CreateLapTimeAuto(void){
 		
 		// 進行方向の判定，dAngle ±45度
 		double dAngle2 = dAngle - atan2(
-			(m_GpsLog->Y0(i + 1) - m_GpsLog->Y0(i)),
-			(m_GpsLog->X0(i + 1) - m_GpsLog->X0(i))
+			(pLog->Y0(i + 1) - pLog->Y0(i)),
+			(pLog->X0(i + 1) - pLog->X0(i))
 		);
 		if	 (dAngle2 < -180 * ToRAD) dAngle2 += 360 * ToRAD;
 		else if(dAngle2 >  180 * ToRAD) dAngle2 -= 360 * ToRAD;
@@ -274,7 +295,7 @@ std::unique_ptr<CLapLog> CVsdFilter::CreateLapTimeAuto(void){
 		
 		// 半端な LogNum
 		dLogNum = i + s1 / (s1 - s2);
-		iTime = m_GpsLog->GetTime(dLogNum);
+		iTime = pLog->GetTime(dLogNum);
 		
 		if(m_Param.m_iLapStart - 1 <= iLapNum && iLapNum <= m_Param.m_iLapEnd){
 			LapTime.uLap	= pLapLog->m_iLapNum;

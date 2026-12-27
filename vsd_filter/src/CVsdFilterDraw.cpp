@@ -136,7 +136,7 @@ void CVsdFilter::DrawGSnake(
 	int	iGx = 0, iGy = 0;
 	int	i;
 	
-	SelectLogVsd;
+	SelectLogVsd();
 	
 	if(m_CurLog && m_CurLog->m_pLogGx){
 		if(dLength > 0){
@@ -193,7 +193,7 @@ void CVsdFilter::DrawMap(
 	int	iGx, iGy;
 	int i;
 	
-	SelectLogGPS;
+	SelectLogGPS();
 	
 	if(iLength == INVALID_INT) iLength = LineTrace();
 	
@@ -310,7 +310,7 @@ void CVsdFilter::DrawMap(
 		
 		DrawLine1(xs1, ys1, xs2, ys2, color_blue);
 	}
-	SelectLogVsd;
+	SelectLogVsd();
 }
 
 /*** 走行軌跡表示 ***********************************************************/
@@ -330,7 +330,7 @@ void CVsdFilter::DrawMap(
 	int iZoomLv,
 	CPixel yc
 ){
-	SelectLogGPS;
+	SelectLogGPS();
 	
 	if(!m_CurLog || !m_CurLog->m_pLogX) return;
 	if(iLineWidth  < 1) iLineWidth  = 1;
@@ -375,7 +375,7 @@ void CVsdFilter::DrawMap(
 	}
 	
 	SetClip();
-	SelectLogVsd;
+	SelectLogVsd();
 }
 
 /*** 走行位置表示 ***********************************************************/
@@ -392,7 +392,7 @@ void CVsdFilter::DrawMapPosition(
 	// ラップチャートを未リードならリターン
 	if(!m_LapLog || m_LapLog->m_iLapMode != LAPMODE_CHART) return;
 	
-	SelectLogGPS;
+	SelectLogGPS();
 	
 	if(!m_CurLog || !m_CurLog->m_pLogX) return;
 	
@@ -450,7 +450,7 @@ void CVsdFilter::DrawMapPosition(
 		);
 	}
 	
-	SelectLogVsd;
+	SelectLogVsd();
 }
 
 /*** ラップタイム format ****************************************************/
@@ -468,7 +468,7 @@ std::wstring CVsdFilter::FormatTimeW(int iTime) {
 /*** ラップタイム情報計算 ***************************************************/
 
 void CVsdFilter::CalcLapTime(void){
-	SelectLogForLapTime;
+	SelectLogForLapTime();
 	//if(!m_CurLog) return;
 	
 	// ラップインデックスを求める
@@ -563,7 +563,7 @@ void CVsdFilter::DrawLapTime(
 	
 	if(!DispLap() || !m_LapLog) return;
 	
-	SelectLogForLapTime;
+	SelectLogForLapTime();
 	
 	if(uAlign & ALIGN_VCENTER){
 		m_iTextPosY = y - (Font.GetHeight() * 6 + Font.GetHeight() / 4) / 2;
@@ -629,7 +629,7 @@ void CVsdFilter::DrawLapTime(
 			3, Font, yc, ycBest, ycOutline
 		);
 	}
-	SelectLogVsd;
+	SelectLogVsd();
 }
 
 /*** ラップタイム履歴表示 ***************************************************/
@@ -643,7 +643,7 @@ void CVsdFilter::DrawLapTimeLog(
 	
 	if(!DispLap() || !m_LapLog) return;
 	
-	SelectLogForLapTime;
+	SelectLogForLapTime();
 	
 	if(uAlign & ALIGN_VCENTER){
 		m_iTextPosY = y - Font.GetHeight() * iNum / 2;
@@ -688,7 +688,7 @@ void CVsdFilter::DrawLapTimeLog(
 			);
 		}
 	}
-	SelectLogVsd;
+	SelectLogVsd();
 }
 
 /*** 全車ラップタイム表示 ***************************************************/
@@ -988,9 +988,7 @@ BOOL CVsdFilter::DrawVSD(void) {
 			m_LapLog.reset();
 
 			// GPS からラップタイム計算してみる
-			if (m_GpsLog && m_Param.m_iStartWidth > 0) {
-				m_LapLog = CreateLapTimeAuto();
-			}
+			if (m_Param.m_iStartWidth > 0) m_LapLog = CreateLapTimeAuto();
 
 			// できなかったので手動で
 			if (!m_LapLog) {
