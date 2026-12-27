@@ -287,9 +287,6 @@ class CVsdFilter : public CVsdImage
 	
 	CVsdParam m_Param;
 	
-	// フォント
-	std::unique_ptr<CVsdFont> m_pFont;
-	
 	std::unique_ptr<CVsdLog> m_VsdLog;
 	std::unique_ptr<CVsdLog> m_GpsLog;
 	CVsdLog *m_CurLog;

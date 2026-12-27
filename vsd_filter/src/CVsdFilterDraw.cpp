@@ -961,9 +961,6 @@ BOOL CVsdFilter::DrawVSD(void) {
 
 		// JavaScript 再起動用に削除
 		if (m_Script) DeleteScript();
-
-		// フォントサイズ初期化
-		m_pFont = std::make_unique<CVsdFont>(WIDEN(DEFAULT_FONT), 18, CVsdFont::ATTR_OUTLINE | CVsdFont::ATTR_NOANTIALIAS);
 	}
 
 	// ログ位置の計算
@@ -1044,7 +1041,7 @@ BOOL CVsdFilter::DrawVSD(void) {
 		if (m_Script->m_uError) DispErrorMessage(m_Script->GetErrorMessage());
 	}
 	else {
-		DrawText(0, 0, L"Skin not loaded.", *m_pFont, color_white);
+		Print(L"\nスキンのロードに失敗しました\n");
 	}
 
 	return TRUE;
