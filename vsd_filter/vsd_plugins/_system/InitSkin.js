@@ -665,31 +665,37 @@ Vsd.DrawTrackMap = function(param){
 	){
 		var cosT = Math.abs(Math.cos(thetaRad));
 		var sinT = Math.abs(Math.sin(thetaRad));
-		var chosenZ = 15;
-		var found = false;
 
-		for(var z = 18; z >= 5; --z){
-			var x0 = lng2Tile(minLon, z) * tileSize;
-			var x1t = lng2Tile(maxLon, z) * tileSize;
-			var y0 = lat2Tile(maxLat, z) * tileSize;
-			var y1t = lat2Tile(minLat, z) * tileSize;
+		var x0 = lng2Tile(minLon, 18) * tileSize;
+		var x1t = lng2Tile(maxLon, 18) * tileSize;
+		var y0 = lat2Tile(maxLat, 18) * tileSize;
+		var y1t = lat2Tile(minLat, 18) * tileSize;
 
-			var w = Math.max(1, Math.abs(x1t - x0));
-			var h = Math.max(1, Math.abs(y1t - y0));
-			var rotW = w * cosT + h * sinT;
-			var rotH = w * sinT + h * cosT;
-			var scale = Math.min(rw / rotW, rh / rotH);
+		var w = Math.max(1, Math.abs(x1t - x0));
+		var h = Math.max(1, Math.abs(y1t - y0));
+		var rotW = w * cosT + h * sinT;
+		var rotH = w * sinT + h * cosT;
+		var scale18 = Math.min(rw / rotW, rh / rotH);
 
-			if(scale > 0.5 && scale <= 1){
-				chosenZ = z;
-				found = true;
-				break;
+		var chosenZ = 18;
+		if(scale18 <= 0 || !isFinite(scale18)){
+			chosenZ = 14;
+		}else if(scale18 > 1){
+			// z=18 で既に scale > 1 の場合、これ以上上げられないので 18 のまま（必要なら上限クランプ）
+			chosenZ = 18;
+		}else{
+			// scale(z) = scale18 / 2^(18 - z) <= 1 を満たす最大（＝最も精細）の z を狙う
+			// 0.5 < scale <= 1 に寄せたいなら、scale18 <= 0.5 のとき z を下げる
+			if(scale18 <= 0.5){
+				var dz = Math.ceil(Math.log(0.5 / scale18) / Math.LN2);
+				chosenZ = 18 - dz;
 			}
 		}
-		if(!found){
-			chosenZ = 14;
-		}
 
+		// 5〜18 にクランプ
+		if(chosenZ < 5) chosenZ = 5;
+		if(chosenZ > 18) chosenZ = 18;
+		
 		var totalTiles = Math.pow(2, chosenZ);
 		var maxTile = totalTiles - 1;
 
