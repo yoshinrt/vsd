@@ -45,7 +45,7 @@ function Draw(){
 	Vsd.DrawMap(
 		4, 4, Vsd.Width - 4, Vsd.Height - 4,
 		ALIGN_TOP | ALIGN_LEFT | DRAW_MAP_START,
-		1, 6 * Scale, 0x00FF00, 0x40FF8000, 0x40FF8000, 0x40FF8000
+		2, 6 * Scale, 0x00FF00, 0x40FF8000, 0x40FF8000, 0x40FF8000
 	);
 	
 	// ラップタイム
