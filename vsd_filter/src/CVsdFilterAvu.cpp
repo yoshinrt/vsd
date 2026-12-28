@@ -721,17 +721,28 @@ BOOL CVsdFilter::FileOpenDialog(std::wstring &wstrOut, std::wstring &wstrReaderF
 
 /*** 設定ロード *************************************************************/
 
+// AviUtl のパラメータを m_Param にコピー
+void CopyAvuToParam(FILTER *filter){
+	#define DEF_PARAM_TRK(name, type, var, ...)	g_pVsd->m_Param.var = filter->track[ID_TRK_##name];
+	#define DEF_PARAM_CHK(name, type, var, ...)	g_pVsd->m_Param.var = filter->check[ID_CHK_##name];
+	#include "def_param.h"
+}
+
+// AvuUti 設定にコピー
+void CopyParamToAvu(FILTER *filter){
+	#define DEF_PARAM_TRK(name, type, var, ...)	filter->track[ID_TRK_##name] = g_pVsd->m_Param.var;
+	#define DEF_PARAM_CHK(name, type, var, ...)	filter->check[ID_CHK_##name] = g_pVsd->m_Param.var;
+	#include "def_param.h"
+}
+
 bool CVsdFilter::ConfigLoad(const wchar_t *wszFileName){
 	
 	bool ret;
 	
 	if(!(ret = m_Param.Load(wszFileName))) return ret;
 	
-	// AvuUti 設定にコピー
-	#define DEF_PARAM_TRK(name, type, var, ...)	filter->track[ID_TRK_##name] = g_pVsd->m_Param.var;
-	#define DEF_PARAM_CHK(name, type, var, ...)	filter->check[ID_CHK_##name] = g_pVsd->m_Param.var;
-	#include "def_param.h"
-
+	CopyParamToAvu(filter);
+	
 	// mark 復元
 	for(auto i : m_Param.m_Mark) SetFrameMark(i);
 	m_bCalcLapTimeReq = true;
@@ -784,7 +795,17 @@ bool CVsdFilter::ConfigSave(const wchar_t *wszFileName){
 			strFooter += std::format("Trim({}, {})\n", iSelStart, iSelEnd);
 		}
 	}
-
+	
+	// log を読まない位置パラメータは 0 にする
+	if(m_Param.m_wstrLogFile.empty()){
+		m_Param.m_iVsdStart	= 0;
+		m_Param.m_iVsdEnd	= 0;
+	}
+	if(m_Param.m_wstrGPSLogFile.empty()){
+		m_Param.m_iGpsStart	= 0;
+		m_Param.m_iGpsEnd	= 0;
+	}
+	
 	return m_Param.Save(
 		wszFileName,
 		strHeader.c_str(),
@@ -818,6 +839,8 @@ BOOL func_WndProc(HWND hwnd,UINT message,WPARAM wparam,LPARAM lparam,void *editp
 		
 		g_pVsd->m_Param.m_iLapChartStart = 0;
 		g_pVsd->m_Param.m_iLapChartEnd = filter->exfunc->get_frame_n(editp);
+		
+		CopyAvuToParam(filter);
 		
 		// リストボックスアイテム追加
 		SetSkinFileList(GetDlgItem(hwnd, ID_COMBO_SEL_SKIN));
@@ -1124,10 +1147,7 @@ BOOL func_update(FILTER *filter, int status){
 	
 	bReEnter = TRUE;
 	
-	// AviUtl のパラメータを m_Param にコピー
-	#define DEF_PARAM_TRK(name, type, var, ...)	g_pVsd->m_Param.var = filter->track[ID_TRK_##name];
-	#define DEF_PARAM_CHK(name, type, var, ...)	g_pVsd->m_Param.var = filter->check[ID_CHK_##name];
-	#include "def_param.h"
+	CopyAvuToParam(filter);
 	
 	if(
 		status >= FILTER_UPDATE_STATUS_TRACK + ID_TRK_vsd_log_offset &&
