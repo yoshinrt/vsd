@@ -14,13 +14,20 @@
 
 /*** エラー *****************************************************************/
 
-#define JsAnyError(type, msg)	throw std::runtime_error(CScript::ErrMsgOrID(msg))
-#define JsRangeError(msg)		JsAnyError(RangeError, msg)
-#define JsReferenceError(msg)	JsAnyError(ReferenceError, msg)
-#define JsSyntaxError(msg)		JsAnyError(SyntaxError, msg)
-#define JsTypeError(msg)		JsAnyError(TypeError, msg)
-#define JsError(msg)			JsAnyError(Error, msg)
-#define JsErrorNumOfArg()		JsSyntaxError(ERR_NUM_OF_ARG)
+template<typename T>
+[[noreturn]] void ThrowJsError(T msg);
+
+template<typename T>
+[[noreturn]] inline void JsRangeError(T msg){ThrowJsError(msg);}
+template<typename T>
+[[noreturn]] inline void JsReferenceError(T msg){ThrowJsError(msg);}
+template<typename T>
+[[noreturn]] inline void JsSyntaxError(T msg){ThrowJsError(msg);}
+template<typename T>
+[[noreturn]] inline void JsTypeError(T msg){ThrowJsError(msg);}
+template<typename T>
+[[noreturn]] inline void JsError(T msg){ThrowJsError(msg);}
+[[noreturn]] inline void JsErrorNumOfArg(){JsSyntaxError(ERR_NUM_OF_ARG);}
 
 /****************************************************************************/
 
@@ -132,3 +139,8 @@ class CScript {
 		JSValueConst* argv
 	);
 };
+
+template<typename T>
+[[noreturn]] inline void ThrowJsError(T msg){
+	throw std::runtime_error(CScript::ErrMsgOrID(msg));
+}

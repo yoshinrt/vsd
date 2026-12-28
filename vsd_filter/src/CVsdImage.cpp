@@ -15,13 +15,9 @@
 
 /*** マクロ *****************************************************************/
 
-#define SPRINTF_BUF		128
+constexpr int SPRINTF_BUF = 128;
 
 static int ToInt(double d){return (int)(d + 0.5);}
-
-#define ClipX(x1, x2)	(x1 = x1 < m_iClipX1 ? m_iClipX1 : x1, x2 = x2 > m_iClipX2 ? m_iClipX2 : x2)
-#define ClipY(y1, y2)	(y1 = y1 < m_iClipY1 ? m_iClipY1 : y1, y2 = y2 > m_iClipY2 ? m_iClipY2 : y2)
-#define Clip(x1, y1, x2, y2) (ClipX(x1, x2), ClipY(y1, y2))
 
 /*** コンストラクタ・デストラクタ *******************************************/
 

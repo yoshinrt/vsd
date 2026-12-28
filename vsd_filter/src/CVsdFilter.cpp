@@ -14,8 +14,6 @@
 
 /*** macros *****************************************************************/
 
-#define SLineWidth		(m_Param.m_iStartWidth / 10.0)
-
 /*** static member **********************************************************/
 
 HINSTANCE	CVsdFilter::m_hInst 	= nullptr;
@@ -36,7 +34,7 @@ void CVsdFilter::Constructor(void){
 	
 	// SkinDir セット
 	SetSkinFileDir(m_Param.m_wstrSkinFile);
-	m_Param.m_wstrSkinFile = WIDEN(DEFAULT_SKIN);
+	m_Param.m_wstrSkinFile = DEFAULT_SKIN_W;
 	
 	m_Script	= nullptr;
 	
@@ -248,10 +246,10 @@ std::unique_ptr<CLapLog> CVsdFilter::CreateLapTimeAuto(void){
 	x2 = pLog->X0(dLogNum);	// スタート地点
 	y2 = pLog->Y0(dLogNum);
 	
-	x1 = x2 + cos(dAngle + 90 * ToRAD) * SLineWidth / 2;
-	y1 = y2 + sin(dAngle + 90 * ToRAD) * SLineWidth / 2;
-	x2 = x2 + cos(dAngle - 90 * ToRAD) * SLineWidth / 2;
-	y2 = y2 + sin(dAngle - 90 * ToRAD) * SLineWidth / 2;
+	x1 = x2 + cos(dAngle + 90 * ToRAD) * GetStartLineWidth() / 2;
+	y1 = y2 + sin(dAngle + 90 * ToRAD) * GetStartLineWidth() / 2;
+	x2 = x2 + cos(dAngle - 90 * ToRAD) * GetStartLineWidth() / 2;
+	y2 = y2 + sin(dAngle - 90 * ToRAD) * GetStartLineWidth() / 2;
 	
 	/*****/
 	

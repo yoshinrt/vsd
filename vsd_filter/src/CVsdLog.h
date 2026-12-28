@@ -10,13 +10,13 @@
 
 /*** macros *****************************************************************/
 
-#define TIME_NONE		((int)INT_MIN)
-#define WATCHDOG_TIME	(0x70000000)
+inline constexpr int TIME_NONE = INT_MIN;
+inline constexpr int WATCHDOG_TIME = 0x70000000;
 
-#define WATCHDOG_REC_NUM	2		// ログ先頭の番犬分のレコード数
-#define TIME_STOP			3000	// 停車とみなす Log 時間間隔
-#define TIME_STOP_MARGIN	300		// 停車とみなす Log に付加する Log の時間差分
-#define KPH_STOP			4		// TIME_STOP を満たした時，停車とみなす速度
+inline constexpr int WATCHDOG_REC_NUM = 2;		// ログ先頭の番犬分のレコード数
+inline constexpr int TIME_STOP = 3000;			// 停車とみなす Log 時間間隔
+inline constexpr int TIME_STOP_MARGIN = 300;	// 停車とみなす Log に付加する Log の時間差分
+inline constexpr int KPH_STOP = 4;				// TIME_STOP を満たした時，停車とみなす速度
 
 class CVsdFilter;
 

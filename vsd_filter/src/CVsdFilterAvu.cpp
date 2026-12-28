@@ -44,28 +44,29 @@ enum {
 	ID_BUTT_SAVE_CFG,
 };
 
-#define POS_TH_LABEL			30
-#define POS_TH_SLIDER			220
-#define POS_TH_EDIT				294
-#define POS_ADD_LABEL			50
-#define POS_ADD_SLIDER			300
-#define POS_ADD_EDIT			16
-#define POS_CHK_LABEL_L			36
-#define POS_CHK_LABEL_R			186
+constexpr int POS_TH_LABEL = 30;
+constexpr int POS_TH_SLIDER = 220;
+constexpr int POS_TH_EDIT = 294;
+constexpr int POS_ADD_LABEL = 50;
+constexpr int POS_ADD_SLIDER = 300;
+constexpr int POS_ADD_EDIT = 16;
+constexpr int POS_CHK_LABEL_L = 36;
+constexpr int POS_CHK_LABEL_R = 186;
 
-#define POS_SET_BUTT_SIZE		30
+constexpr int POS_SET_BUTT_SIZE = 30;
 
-#define POS_ADD_DIALOG_HEIGHT	(10 + POS_FILE_HEIGHT + POS_FILE_HEIGHT_MARGIN)
-#define POS_FILE_NUM			5
+constexpr int POS_FILE_NUM = 5;
+constexpr int POS_FILE_CAPTION_SIZE = 70;
+constexpr int POS_FILE_BUTT_SIZE = 40;
+constexpr int POS_FILE_CAPTION_POS = 150;
+constexpr int POS_FILE_HEIGHT = 21;
+constexpr int POS_FILE_HEIGHT_MARGIN = 2;
+constexpr int POS_ADD_DIALOG_HEIGHT = 10 + POS_FILE_HEIGHT + POS_FILE_HEIGHT_MARGIN;
+static int GetPosFileNameSize(int clientRight){
+	return clientRight - (POS_FILE_CAPTION_POS + POS_FILE_CAPTION_SIZE + POS_FILE_BUTT_SIZE);
+}
 
-#define POS_FILE_CAPTION_SIZE	70
-#define POS_FILE_NAME_SIZE		(rectClient.right - (POS_FILE_CAPTION_POS + POS_FILE_CAPTION_SIZE + POS_FILE_BUTT_SIZE))
-#define POS_FILE_BUTT_SIZE		40
-#define POS_FILE_CAPTION_POS	150
-#define POS_FILE_HEIGHT			21
-#define POS_FILE_HEIGHT_MARGIN	2
-
-#define OFFSET_ADJUST_WIDTH	(60 * 10 * 1000)	// 10分
+constexpr int OFFSET_ADJUST_WIDTH = 60 * 10 * 1000;	// 10分
 
 
 /*** track / check ID *******************************************************/
@@ -120,7 +121,7 @@ int		check_default[] = {
 	#include "def_checkbox.h"
 };
 
-wchar_t g_szDescription[] = WIDEN(PROG_NAME_J " " PROG_REVISION_STR);
+wchar_t g_szDescription[] = L"VSDメーター合成 " WIDEN(PROG_REVISION_STR);
 
 FILTER_DLL filter = {
 	FILTER_FLAG_EX_INFORMATION | FILTER_FLAG_MAIN_MESSAGE | FILTER_FLAG_EX_INFORMATION,
@@ -437,14 +438,14 @@ void CreateControlFileName(
 		WS_EX_CLIENTEDGE,
 		L"EDIT", wszEdit, WS_CHILD | WS_VISIBLE | ES_READONLY,
 		iX + POS_FILE_CAPTION_SIZE, iY,
-		POS_FILE_NAME_SIZE, POS_FILE_HEIGHT,
+		GetPosFileNameSize(rectClient.right), POS_FILE_HEIGHT,
 		hwnd, (HMENU)(INT_PTR)iID, hInst, nullptr
 	);
 	SendMessage(hwndChild, WM_SETFONT, (WPARAM)hfont, 0);
 	
 	hwndChild = CreateWindow(
 		L"BUTTON", wszButt, WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
-		iX + POS_FILE_CAPTION_SIZE + POS_FILE_NAME_SIZE, iY,
+		iX + POS_FILE_CAPTION_SIZE + GetPosFileNameSize(rectClient.right), iY,
 		POS_FILE_BUTT_SIZE, POS_FILE_HEIGHT,
 		hwnd, (HMENU)(INT_PTR)(iID + 1), hInst, nullptr
 	);
@@ -473,7 +474,7 @@ void CreateControlSkinName(
 		WS_EX_CLIENTEDGE,
 		L"COMBOBOX", nullptr, WS_CHILD | WS_VISIBLE | WS_VSCROLL | CBS_DROPDOWN,
 		iX + POS_FILE_CAPTION_SIZE, iY,
-		POS_FILE_NAME_SIZE + POS_FILE_BUTT_SIZE, POS_FILE_HEIGHT * 10,
+		GetPosFileNameSize(rectClient.right) + POS_FILE_BUTT_SIZE, POS_FILE_HEIGHT * 10,
 		hwnd, (HMENU)(INT_PTR)iID, hInst, nullptr
 	);
 	SendMessage(hwndChild, WM_SETFONT, (WPARAM)hfont, 0);
@@ -529,19 +530,19 @@ void ExtendDialog(HWND hwnd, HINSTANCE hInst){
 		*/
 		
 		// ダイアログ左側を延ばす，EDIT ボックスのサイズを伸ばす
-		#define ResizeControl(name) {\
-			if(rect.rect.right >= POS_TH_ ## name) rect.rect.right += POS_ADD_ ## name; \
-			if(rect.rect.left  >= POS_TH_ ## name) rect.rect.left  += POS_ADD_ ## name; \
-		}
+		auto resizeControl = [&](int threshold, int amount){
+			if(rect.rect.right >= threshold) rect.rect.right += amount;
+			if(rect.rect.left >= threshold) rect.rect.left += amount;
+		};
 		
 		// 右から順番に書くこと
-		ResizeControl(EDIT);
-		ResizeControl(SLIDER);
+		resizeControl(POS_TH_EDIT, POS_ADD_EDIT);
+		resizeControl(POS_TH_SLIDER, POS_ADD_SLIDER);
 		// チェックボックスのラベル判定
 		if(rect.rect.left < POS_CHK_LABEL_L && POS_CHK_LABEL_R < rect.rect.right){
 			rect.rect.right = POS_FILE_CAPTION_POS;
 		}else{
-			ResizeControl(LABEL);
+			resizeControl(POS_TH_LABEL, POS_ADD_LABEL);
 		}
 		
 		// 実際にリサイズ
@@ -588,7 +589,7 @@ void ExtendDialog(HWND hwnd, HINSTANCE hInst){
 	hwndChild = CreateWindow(
 		L"STATIC", L"VSD for GPS " PROG_REVISION_STR, WS_CHILD | WS_VISIBLE,
 		POS_FILE_CAPTION_POS + POS_FILE_CAPTION_SIZE, y,
-		POS_FILE_NAME_SIZE / 2, POS_FILE_HEIGHT,
+		GetPosFileNameSize(rectClient.right) / 2, POS_FILE_HEIGHT,
 		hwnd, 0, hInst, nullptr
 	);
 	SendMessage(hwndChild, WM_SETFONT, (WPARAM)hfont, 0);
@@ -735,7 +736,7 @@ bool CVsdFilter::ConfigLoad(const wchar_t *wszFileName){
 	for(auto i : m_Param.m_Mark) SetFrameMark(i);
 	m_bCalcLapTimeReq = true;
 	
-	if(m_Param.m_wstrSkinFile.empty()) m_Param.m_wstrSkinFile = WIDEN(DEFAULT_SKIN);
+	if(m_Param.m_wstrSkinFile.empty()) m_Param.m_wstrSkinFile = DEFAULT_SKIN_W;
 	SetSkinFileDir(m_Param.m_wstrSkinFile);
 	
 	return true;

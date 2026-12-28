@@ -323,6 +323,21 @@ class CVsdImage {
 			(y1 < m_iClipY1 || y1 > m_iClipY2)
 		);
 	}
+
+	void ClipX(int& x1, int& x2) const {
+		x1 = x1 < m_iClipX1 ? m_iClipX1 : x1;
+		x2 = x2 > m_iClipX2 ? m_iClipX2 : x2;
+	}
+
+	void ClipY(int& y1, int& y2) const {
+		y1 = y1 < m_iClipY1 ? m_iClipY1 : y1;
+		y2 = y2 > m_iClipY2 ? m_iClipY2 : y2;
+	}
+
+	void Clip(int& x1, int& y1, int& x2, int& y2) const {
+		ClipX(x1, x2);
+		ClipY(y1, y2);
+	}
 	
 	//////////////////////////////////////////////////////////////////////////
 	

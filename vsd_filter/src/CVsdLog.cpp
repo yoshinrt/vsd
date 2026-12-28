@@ -12,9 +12,9 @@
 
 /*** macros *****************************************************************/
 
-#define GRAVITY				9.80665
-#define CALIB_MARK_SPEED	600
-#define MAX_TURN_R			200
+constexpr double GRAVITY = 9.80665;
+constexpr int CALIB_MARK_SPEED = 600;
+constexpr int MAX_TURN_R = 200;
 
 /*** コンストラクタ *********************************************************/
 

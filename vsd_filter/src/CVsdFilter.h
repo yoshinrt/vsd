@@ -24,14 +24,17 @@
 
 /****************************************************************************/
 
-#define PROG_NAME		"VSDFilter"
-#define PROG_NAME_J		"VSDメーター合成"
-#define PROG_NAME_J_W	WIDEN(PROG_NAME_J)
-#define PROG_NAME_LONG	"`VSDFilter' vehicle data logger overlay plugin"
+inline constexpr char PROG_NAME[] = "VSDFilter";
+inline constexpr char PROG_NAME_J[] = "VSDメーター合成";
+inline constexpr wchar_t PROG_NAME_J_W[] = L"VSDメーター合成";
+inline constexpr char PROG_NAME_LONG[] = "`VSDFilter' vehicle data logger overlay plugin";
 
-#define DEFAULT_SKIN	"standard_r.js"
-#define PLUGIN_DIR		"vsd_plugins"
-#define LOG_READER_DIR	"_log_reader"
+inline constexpr char DEFAULT_SKIN[] = "standard_r.js";
+inline constexpr wchar_t DEFAULT_SKIN_W[] = L"standard_r.js";
+inline constexpr char PLUGIN_DIR[] = "vsd_plugins";
+inline constexpr wchar_t PLUGIN_DIR_W[] = L"vsd_plugins\\";
+inline constexpr char LOG_READER_DIR[] = "_log_reader";
+inline constexpr wchar_t LOG_READER_DIR_W[] = L"_log_reader";
 
 // パラメータを変換
 #define GetLogIndex(frame, to, prev) \
@@ -270,11 +273,15 @@ class CVsdFilter : public CVsdImage
 	
 	// プラグイン dll dir 取得
 	std::wstring &SetPluginDir(void){
-		m_wstrPluginDir = StrTokFile(GetModuleFileNameDirectString(m_hInst), STF_PATH2) + WIDEN(PLUGIN_DIR "\\");
+		m_wstrPluginDir = StrTokFile(GetModuleFileNameDirectString(m_hInst), STF_PATH2) + PLUGIN_DIR_W;
 		return m_wstrPluginDir;
 	}
 	
 	CVsdParam m_Param;
+
+	double GetStartLineWidth() const {
+		return m_Param.m_iStartWidth / 10.0;
+	}
 	
 	std::unique_ptr<CVsdLog> m_VsdLog;
 	std::unique_ptr<CVsdLog> m_GpsLog;

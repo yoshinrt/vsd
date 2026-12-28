@@ -11,9 +11,15 @@
 #include "CScript.h"
 #include "util.h"
 
-#define JsErrorClosedHandle()		JsError("operation not permitted on closed handle")
-#define JsErrorZipNotSupported()	JsError("operation not supported on zip-mode")
-#define JsErrorZipNotOpened()		JsError("file in zip not opened, execute ZipNextFile() first.")
+static void JsErrorClosedHandle(){
+	JsError("operation not permitted on closed handle");
+}
+static void JsErrorZipNotSupported(){
+	JsError("operation not supported on zip-mode");
+}
+static void JsErrorZipNotOpened(){
+	JsError("file in zip not opened, execute ZipNextFile() first.");
+}
 
 /*** ファイルオープン *******************************************************/
 

@@ -41,7 +41,7 @@ CVsdFilter::CVsdFilter(
 	
 	const char *p;
 	
-	if(!GenericVideoFilter::vi.IsYUY2()) env->ThrowError(PROG_NAME ": requires YUY2 input.");
+	if(!GenericVideoFilter::vi.IsYUY2()) env->ThrowError("%s: requires YUY2 input.", PROG_NAME);
 	
 	// 引数指定により初期化
 	#define DEF_PARAM_STR(name, type, var, init, ...)	if(args[ARGID_ ## name].Defined()) m_Param.var = AnsiToWide(args[ARGID_ ## name].AsString(""));
@@ -56,21 +56,21 @@ CVsdFilter::CVsdFilter(
 	// ラップチャート
 	if(!m_Param.m_wstrLapChart.empty()){
 		if(!LapChartRead(m_Param.m_wstrLapChart.c_str())){
-			env->ThrowError(PROG_NAME ": read lap chart \"%s\" failed.", m_Param.m_wstrLapChart.c_str());
+			env->ThrowError("%s: read lap chart \"%s\" failed.", PROG_NAME, m_Param.m_wstrLapChart.c_str());
 		}
 	}
 	
 	// ログリード
 	if(!m_Param.m_wstrLogFile.empty()){
 		if(!ReadLog(m_VsdLog, m_Param.m_wstrLogFile.c_str(), m_Param.m_wstrLogFileReader.c_str())){
-			env->ThrowError(PROG_NAME ": read log \"%s\" failed.", m_Param.m_wstrLogFile.c_str());
+			env->ThrowError("%s: read log \"%s\" failed.", PROG_NAME, m_Param.m_wstrLogFile.c_str());
 		}
 	}
 	
 	// GPS ログリード
 	if (!m_Param.m_wstrGPSLogFile.empty()) {
 		if (!ReadLog(m_GpsLog, m_Param.m_wstrGPSLogFile.c_str(), m_Param.m_wstrGPSLogFileReader.c_str())) {
-			env->ThrowError(PROG_NAME ": read GPS log \"%s\" failed.", m_Param.m_wstrGPSLogFile.c_str());
+			env->ThrowError("%s: read GPS log \"%s\" failed.", PROG_NAME, m_Param.m_wstrGPSLogFile.c_str());
 		}
 	}
 
@@ -78,7 +78,7 @@ CVsdFilter::CVsdFilter(
 	if(!m_Param.m_wstrSkinFile.empty()){
 		SetSkinFileDir(m_Param.m_wstrSkinFile.c_str());
 	}else{
-		SetSkinFileDir(WIDEN(DEFAULT_SKIN));
+		SetSkinFileDir(DEFAULT_SKIN_W);
 	}
 }
 
@@ -248,5 +248,6 @@ extern "C" __declspec(dllexport) const char* __stdcall AvisynthPluginInit3(
 		Create_VSDFilter, 0
 	);
 	
-	return PROG_NAME_LONG " " PROG_REVISION_STR;
+	static const std::string pluginInfo = std::string(PROG_NAME_LONG) + " " + PROG_REVISION_STR;
+	return pluginInfo.c_str();
 }

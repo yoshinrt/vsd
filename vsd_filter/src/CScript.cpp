@@ -445,7 +445,7 @@ UINT CScript::InitLogReader(void){
 
 		// スクリプトロード
 		std::wstring wstrPath(m_pVsd->m_wstrPluginDir);
-		wstrPath += WIDEN(LOG_READER_DIR);
+		wstrPath += LOG_READER_DIR_W;
 		
 		if (!ListTree(wstrPath, L"*", LogReaderCallback, this)) {
 			m_uError = ERR_CANT_OPEN_FILE;

@@ -11,13 +11,13 @@
 
 /*** macros *****************************************************************/
 
-#define SPRINTF_BUF		128
-#define DEFAULT_FONT	"ＭＳ ゴシック"
+constexpr int SPRINTF_BUF = 128;
+constexpr wchar_t DEFAULT_FONT[] = L"ＭＳ ゴシック";
 
 /*** パラメータ調整用スピードグラフ *****************************************/
 
-#define GRAPH_SCALE	(1.0 / SLIDER_TIME * 2)	// 1dot あたりの log 時間
-#define GRAPH_STEP	1						// x をこれ dot ずつのステップで描く
+constexpr double GRAPH_SCALE = 1.0 / SLIDER_TIME * 2;	// 1dot あたりの log 時間
+constexpr int GRAPH_STEP = 1;							// x をこれ dot ずつのステップで描く
 
 void CVsdFilter::DrawGraphSingle(
 	int x1, int y1, int x2, int y2,
@@ -693,16 +693,16 @@ void CVsdFilter::DrawLapTimeLog(
 
 /*** 全車ラップタイム表示 ***************************************************/
 
-#define RACELAP_POS_W	2
-#define RACELAP_CAR_W	10
-#define RACELAP_CAR_L	(RACELAP_POS_W + 1)
-#define RACELAP_LAP_R	(RACELAP_CAR_L + RACELAP_CAR_W)
-#define RACELAP_TIME_L	(RACELAP_LAP_R + 1)
-#define RACELAP_TIME_W	9
-#define RACELAP_TIME_R	(RACELAP_TIME_L + RACELAP_TIME_W)
-#define RACELAP_GAP_L	(RACELAP_TIME_R + 1)
-#define RACELAP_GAP_W	7
-#define RACELAP_GAP_R	(RACELAP_GAP_L + RACELAP_GAP_W)
+constexpr int RACELAP_POS_W = 2;
+constexpr int RACELAP_CAR_W = 10;
+constexpr int RACELAP_CAR_L = RACELAP_POS_W + 1;
+constexpr int RACELAP_LAP_R = RACELAP_CAR_L + RACELAP_CAR_W;
+constexpr int RACELAP_TIME_L = RACELAP_LAP_R + 1;
+constexpr int RACELAP_TIME_W = 9;
+constexpr int RACELAP_TIME_R = RACELAP_TIME_L + RACELAP_TIME_W;
+constexpr int RACELAP_GAP_L = RACELAP_TIME_R + 1;
+constexpr int RACELAP_GAP_W = 7;
+constexpr int RACELAP_GAP_R = RACELAP_GAP_L + RACELAP_GAP_W;
 
 void CVsdFilter::DrawRaceLapTime(
 	int x, int y, UINT uAlign, int iNum, CVsdFont& Font,
