@@ -13,11 +13,11 @@
 
 /*** macros *****************************************************************/
 
-#define CONFIG_EXT		"avs"
+#define CONFIG_EXT	"avs"
 
-#define	FILE_CFG_EXT		"Config File (*." CONFIG_EXT ")\0*." CONFIG_EXT "\0AllFile (*.*)\0*.*\0"
-#define	FILE_SKIN_EXT		"Skin File (*.js)\0*.js\0AllFile (*.*)\0*.*\0"
-#define FILE_LAPCHART_EXT	"Lap Chart (*.txt)\0*.txt\0AllFile (*.*)\0*.*\0"
+constexpr char FILE_CFG_EXT[]		= "Config File (*." CONFIG_EXT ")\0*." CONFIG_EXT "\0AllFile (*.*)\0*.*\0";
+constexpr char FILE_SKIN_EXT[]		= "Skin File (*.js)\0*.js\0AllFile (*.*)\0*.*\0";
+constexpr char FILE_LAPCHART_EXT[]	= "Lap Chart (*.txt)\0*.txt\0AllFile (*.*)\0*.*\0";
 
 /*** new type ***************************************************************/
 

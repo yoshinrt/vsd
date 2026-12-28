@@ -1267,8 +1267,6 @@ enum {
 	EDGE_H_DEL_END	= 3,	// 水平ライン & ライン終点を削除
 };
 
-#define GetCoordinateI(n) ToInt((pixs[n] + 0.5))
-
 /*
 	PolyFill : 多角形描画(アクティブ・非アクティブの判断をフラグで行う)
 	
@@ -1283,10 +1281,10 @@ void CVsdImage::DrawPolygon(const std::vector<double>& pixs, CPixel yc, UINT uFl
 		
 		for(int i = 0; i < uCnt; i = i + 2){
 			DrawLine1(
-				GetCoordinateI(i),
-				GetCoordinateI(i + 1),
-				GetCoordinateI((i + 2) % uCnt),
-				GetCoordinateI((i + 3) % uCnt),
+				pixs[i],
+				pixs[i + 1],
+				pixs[(i + 2) % uCnt],
+				pixs[(i + 3) % uCnt],
 				yc
 			);
 			if((uFlag & IMG_NOCLOSE) && i == uCnt - 4) break;

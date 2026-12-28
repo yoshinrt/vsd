@@ -24,17 +24,14 @@
 
 /****************************************************************************/
 
-inline constexpr char PROG_NAME[] = "VSDFilter";
-inline constexpr char PROG_NAME_J[] = "VSDメーター合成";
-inline constexpr wchar_t PROG_NAME_J_W[] = L"VSDメーター合成";
-inline constexpr char PROG_NAME_LONG[] = "`VSDFilter' vehicle data logger overlay plugin";
+inline constexpr char PROG_NAME[]			= "VSDFilter";
+inline constexpr char PROG_NAME_J[]			= "VSDメーター合成";
+inline constexpr wchar_t PROG_NAME_J_W[]	= L"VSDメーター合成";
+inline constexpr char PROG_NAME_LONG[]		= "`VSDFilter' vehicle data logger overlay plugin";
 
-inline constexpr char DEFAULT_SKIN[] = "standard_r.js";
-inline constexpr wchar_t DEFAULT_SKIN_W[] = L"standard_r.js";
-inline constexpr char PLUGIN_DIR[] = "vsd_plugins";
-inline constexpr wchar_t PLUGIN_DIR_W[] = L"vsd_plugins\\";
-inline constexpr char LOG_READER_DIR[] = "_log_reader";
-inline constexpr wchar_t LOG_READER_DIR_W[] = L"_log_reader";
+inline constexpr wchar_t DEFAULT_SKIN_W[]	= L"standard_r.js";
+inline constexpr wchar_t PLUGIN_DIR_W[]		= L"vsd_plugins\\";
+inline constexpr wchar_t LOG_READER_DIR_W[]	= L"_log_reader";
 
 // パラメータを変換
 #define GetLogIndex(frame, to, prev) \
